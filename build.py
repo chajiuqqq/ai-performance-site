@@ -81,7 +81,7 @@ def fallback_tile(report, prefix=''):
 def home_card(report):
     metrics = ''.join(f'<div><dt>C{c} 合计输出</dt><dd>{number(report["values"].get(c))}</dd></div>' for c in (1, 8))
     report_id = report['id']
-    return f'''<article class="report-card" data-family="{report['family']}" data-tp="{report['tp']}">
+    return f'''<article class="report-card" data-family="{report['family']}" data-tp="{report['tp']}" data-model="{e(report['model'])}">
 <div class="card-meta"><span class="badge">TP{report['tp']}</span><time datetime="{report['date']}">{report['date']}</time></div>
 <div class="hardware"><span aria-hidden="true">▦</span> {e(report['hardware'])}</div>
 <h3>{e(report['model'])}</h3><p class="variant">{e(report['variant'])}</p><p class="topology">{e(report['topology'])}</p>
@@ -92,17 +92,20 @@ def home_card(report):
 def render_home():
     gpu_options = ''.join(f'<option value="{key}">{e(label)}</option>' for key, label in FAMILIES.items())
     tp_options = ''.join(f'<option value="{tp}">TP{tp}</option>' for tp in sorted({r['tp'] for r in REPORTS}))
+    models = sorted({r['model'] for r in REPORTS})
+    model_options = ''.join(f'<option value="{e(model)}">{e(model)}</option>' for model in models)
     featured = original_tiles(('gb10', 'tp234-html', 'three-way'))
     cards = ''.join(map(home_card, REPORTS))
     content = f'''
 <section class="hero"><div class="hero-body"><h1>AI 推理性能实测</h1>
-<p>不同硬件和部署拓扑下的模型实测。按硬件或 TP 筛选，查看并发吞吐、上下文表现及部署配置。</p>
+<p>不同硬件和部署拓扑下的模型实测。按硬件、TP 或模型筛选，查看并发吞吐、上下文表现及部署配置。</p>
 <div class="hero-links"><a class="button" href="#reports">浏览实测报告 ↓</a><a class="button secondary" href="gallery.html">查看性能图集 →</a></div></div>
 <dl class="hero-summary"><div><dt>硬件平台</dt><dd>{len(FAMILIES)}</dd></div><div><dt>实测条目</dt><dd>{len(REPORTS):02}</dd></div><div><dt>归档范围</dt><dd>2026.10–11</dd></div></dl></section>
 <section id="reports"><div class="section-heading"><div><h2>实测报告</h2><p>首页展示短提示 Decode。各报告的模型、输入长度和测试口径见详情。</p></div></div>
 <div class="filters" hidden><label>硬件 <select id="hardware"><option value="">全部硬件</option>{gpu_options}</select></label>
-<label>并行 <select id="topology"><option value="">全部 TP</option>{tp_options}</select></label><span aria-live="polite" id="result-count"></span></div>
-<div class="report-grid">{cards}</div><p class="notice" id="empty" hidden>该组合暂无实测报告。可以切换硬件或 TP。</p></section>
+<label>并行 <select id="topology"><option value="">全部 TP</option>{tp_options}</select></label>
+<label>模型 <select id="model"><option value="">全部模型</option>{model_options}</select></label><span aria-live="polite" id="result-count"></span></div>
+<div class="report-grid">{cards}</div><p class="notice" id="empty" hidden>该组合暂无实测报告。可以调整筛选条件。</p></section>
 <section id="charts"><div class="section-heading"><div><h2>性能图</h2><p>点击预览可打开全尺寸 PNG。</p></div><a class="subtle-link" href="gallery.html">全部图集 →</a></div><div class="gallery">{featured}</div></section>'''
     save('index.html', page('实测报告', content, script='<script defer src="assets/filter.js"></script>'))
 
