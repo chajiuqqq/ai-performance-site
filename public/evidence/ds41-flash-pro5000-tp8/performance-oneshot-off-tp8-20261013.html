@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DS4.1 Flash / TP8 PRO 5000：关闭 B12X PCIe oneshot 后的高并发、长上下文与冷 prefill 验证 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DS4.1 Flash / TP8 PRO 5000：关闭 B12X PCIe oneshot 后的高并发、长上下文与冷 prefill 验证</h1><p class="doc-meta"><a href="performance-oneshot-off-tp8-20261013.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E9%85%8D%E7%BD%AE">配置</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84">测试口径</a></li><li><a href="#%E5%90%88%E8%AE%A1-tpstoks%E4%BA%94%E8%BD%AE%E4%B8%AD%E4%BD%8D%E6%95%B0">合计 TPS（tok/s，五轮中位数）</a></li><li><a href="#%E5%88%86%E8%A7%A3%E6%89%A7%E8%A1%8C%E6%AD%A5%E9%80%9F%E6%AF%8F%E6%AD%A5%E4%BA%A7%E5%87%BA%E4%B8%8E%E5%BB%B6%E8%BF%9F">分解：执行步速、每步产出与延迟</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85">冷预填充</a></li><li><a href="#%E5%88%A4%E5%AE%9A">判定</a></li><li><a href="#%E5%B1%80%E9%99%90%E4%B8%8E%E6%9C%AA%E9%AA%8C%E8%AF%81%E9%A1%B9">局限与未验证项</a></li><li><a href="#%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE">原始数据</a></li></ul></details>
+<p>测试日期：2026-10-13（UTC）。服务 <code>benchmark-host.invalid:8000</code>，8 × RTX PRO 5000 72GB，
+容器 <code>ds41-flash-tp8</code>，镜像 <code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code>。</p>
+<p>结论：把 B12X PCIe oneshot 的普通阈值与 fused 阈值同时置 0 后，补测 C1–C32 全并发、
+0/4K/32K/121856 四档上下文与冷预填充，<strong>没有发现高并发或长上下文方向的退化</strong>。
+ctx=0 的 C1 从约 48 提升到 185 tok/s（×3.9），C2 从约 72 提升到 331（×4.6），
+C8 从约 423 提升到 632（×1.5）；C16/C32 与关闭前基本持平甚至略升
+（784/1252 对 765/1240）。121856 档的衰减与关闭前同量级（C32 −5.5%，
+上一版为 −4.5%），冷 prefill 吞吐不变。据此把该设置写入 <code>compose.yaml</code>。</p>
+<p>本报告是 <a href="performance-oneshot-ab-20261013.html">oneshot 阈值 A/B</a> 的后续：A/B 只用
+C1/C2/C8、context=0 证明了收益，本轮把它扩展到高并发与长上下文，确认可以固化。</p>
+<h2 id="配置">配置</h2>
+<p>只改两个环境变量，其余保持原部署：TP8/DCP1、<code>--adaptive-verification=true</code>
+<code>--adaptive-verification-cost-scale 0.5</code>、probabilistic 草稿采样、RAM Engram、
+131072 context、32 request slots、4096 prefill budget、<code>B12X_AUTOTUNE=1</code>、GPU-only
+prefix cache、每卡 300 W 功率上限。启动日志确认
+<code>Using B12X PCIe all-reduce (algorithm=oneshot, one-shot max=0, fused max=0,
+two-shot bf16 max=off, DMA min=6291456)</code>；容器内环境变量
+<code>VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE=0</code>、<code>VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE=0</code>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th style="text-align: right;">本部署（off）</th>
+<th style="text-align: right;">原部署（on）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">98304（96 KiB）</td>
+</tr>
+<tr>
+<td><code>VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">98304（96 KiB）</td>
+</tr>
+</tbody>
+</table></div>
+<p>启动到就绪 419 秒（B12X 调优计划与编译产物已在 runtime 卷中缓存）。
+本轮启动的 KV cache 为 5,244,362 logical tokens，测试时 <code>--kv-budget 5244362</code>。</p>
+<h2 id="测试口径">测试口径</h2>
+<p>镜像内 <code>llm_decode_bench.py</code> v0.7.9，远端 loopback 客户端，15 秒预热、30 秒稳态窗口，
+respect EOS，max_tokens=8192、temperature 1、top_p 0.95，OpenAI stream continuous
+usage 计数。矩阵为 context = 0 / 4K / 32K / 121856，并发 1,2,4,8,16,32，外加冷
+prefill 8K/32K；<strong>每格五轮取中位数</strong>（runner 默认），任一轮无效则整格判 INVALID。
+全部 24 个 decode 单元格与 2 个 prefill 单元格五轮均 <code>ok</code>：无请求错误、无容量限制、
+无循环输出、无预热超时、无 underfilled。用共享 runner 原样执行：</p>
+<pre><code class="language-bash">python3 ../benchmark/run.py /cache/bench-oneshot-off-ctx-20261013 \
+  --suite full --rounds 5 --kv-budget 5244362 \
+  --local-dir /home/user/ds41-flash-tp8/bench-oneshot-off-ctx-20261013
+</code></pre>
+<p>“128K”档受 131072 total limit 约束，为输出预留空间后输入目标为 121856 tokens
+（实际输入 121856），不是完整 131072-token 输入。</p>
+<h2 id="合计-tpstoks五轮中位数">合计 TPS（tok/s，五轮中位数）</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">ctx=0</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">121856</th>
+<th style="text-align: right;">121856 vs 0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">185.36</td>
+<td style="text-align: right;">199.95</td>
+<td style="text-align: right;">185.82</td>
+<td style="text-align: right;">192.30</td>
+<td style="text-align: right;">+3.7%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">330.68</td>
+<td style="text-align: right;">340.22</td>
+<td style="text-align: right;">331.91</td>
+<td style="text-align: right;">335.63</td>
+<td style="text-align: right;">+1.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">464.36</td>
+<td style="text-align: right;">457.10</td>
+<td style="text-align: right;">457.74</td>
+<td style="text-align: right;">449.25</td>
+<td style="text-align: right;">-3.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">631.67</td>
+<td style="text-align: right;">636.26</td>
+<td style="text-align: right;">626.57</td>
+<td style="text-align: right;">618.14</td>
+<td style="text-align: right;">-2.1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">784.49</td>
+<td style="text-align: right;">805.08</td>
+<td style="text-align: right;">792.11</td>
+<td style="text-align: right;">760.41</td>
+<td style="text-align: right;">-3.1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1252.36</td>
+<td style="text-align: right;">1255.66</td>
+<td style="text-align: right;">1242.47</td>
+<td style="text-align: right;">1183.06</td>
+<td style="text-align: right;">-5.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>与上一版 <a href="performance-context-cs05-20261010.html">context sweep（oneshot on，cost-scale 0.5）</a>
+的 ctx=0 逐点对比，长上下文没有引入新的退化：0→4K→32K 在波动内基本持平，
+121856 档 C16/C32 的 −3% ~ −5.5% 与关闭前记录的 −3.5% ~ −4.5% 同量级。</p>
+<h3 id="与关闭-oneshot-前的对比">与关闭 oneshot 前的对比</h3>
+<p>C1/C2/C8 用同一测试口径的 <a href="performance-oneshot-ab-20261013.html">A/B 五轮 on 组</a>；
+C16/C32 取上一版 context sweep 单轮值，仅作量级参考。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">oneshot on（参考）</th>
+<th style="text-align: right;">oneshot off（本轮）</th>
+<th style="text-align: right;">提升</th>
+<th>on 值来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">47.70</td>
+<td style="text-align: right;">185.36</td>
+<td style="text-align: right;">×3.89</td>
+<td>A/B on 组（5 轮）</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">72.36</td>
+<td style="text-align: right;">330.68</td>
+<td style="text-align: right;">×4.57</td>
+<td>A/B on 组（5 轮）</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">464.36</td>
+<td style="text-align: right;">—</td>
+<td>—</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">422.78</td>
+<td style="text-align: right;">631.67</td>
+<td style="text-align: right;">×1.49</td>
+<td>A/B on 组（5 轮）</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">764.76</td>
+<td style="text-align: right;">784.49</td>
+<td style="text-align: right;">×1.03</td>
+<td>context-cs05（单轮）</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1240.03</td>
+<td style="text-align: right;">1252.36</td>
+<td style="text-align: right;">×1.01</td>
+<td>context-cs05（单轮）</td>
+</tr>
+</tbody>
+</table></div>
+<p>本轮 ctx=0 的 C1/C2/C8 与 A/B off 组五轮中位数（186.08 / 331.75 / 634.63）
+在 1% 以内复现，说明 off 配置本身可重复。</p>
+<h2 id="分解执行步速每步产出与延迟">分解：执行步速、每步产出与延迟</h2>
+<p>步速用 <code>server_steps_per_s</code>，接受长度用 <code>server_accept_len_effective</code>（均由 token
+计数推导，非 GPU profiler 直测）。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>ctx</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">步速 steps/s</th>
+<th style="text-align: right;">有效接受长度</th>
+<th style="text-align: right;">自适应草稿深度</th>
+<th style="text-align: right;">TTFT p50 (s)</th>
+<th style="text-align: right;">TPOT p50 (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">74.15</td>
+<td style="text-align: right;">2.51</td>
+<td style="text-align: right;">6.11</td>
+<td style="text-align: right;">0.292</td>
+<td style="text-align: right;">5.46</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">133.50</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">3.40</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">6.19</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">289.50</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">2.18</td>
+<td style="text-align: right;">0.579</td>
+<td style="text-align: right;">12.55</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">551.00</td>
+<td style="text-align: right;">2.28</td>
+<td style="text-align: right;">2.65</td>
+<td style="text-align: right;">0.694</td>
+<td style="text-align: right;">24.69</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">72.47</td>
+<td style="text-align: right;">2.56</td>
+<td style="text-align: right;">6.44</td>
+<td style="text-align: right;">0.335</td>
+<td style="text-align: right;">5.37</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">534.90</td>
+<td style="text-align: right;">2.32</td>
+<td style="text-align: right;">2.67</td>
+<td style="text-align: right;">1.192</td>
+<td style="text-align: right;">25.05</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">71.07</td>
+<td style="text-align: right;">2.69</td>
+<td style="text-align: right;">6.42</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">5.16</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">514.30</td>
+<td style="text-align: right;">2.30</td>
+<td style="text-align: right;">2.64</td>
+<td style="text-align: right;">3.082</td>
+<td style="text-align: right;">26.13</td>
+</tr>
+</tbody>
+</table></div>
+<p>要点：四档上下文的接受长度在同并发下差异 ≤0.2 tokens，说明长上下文的轻微吞吐下滑
+来自 KV 读取与调度，而非投机效率。TTFT 仍是上下文长度最直接的代价：C32 从 ctx=0 的
+0.69 秒升到 121856 档的 3.08 秒，与上一版（0.75 → 3.00 秒）一致。</p>
+<h2 id="冷预填充">冷预填充</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">名义长度</th>
+<th style="text-align: right;">实际输入 tokens</th>
+<th style="text-align: right;">TTFT (s)</th>
+<th style="text-align: right;">输入 tokens / TTFT (tok/s)</th>
+<th style="text-align: right;">样本数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">8194</td>
+<td style="text-align: right;">0.796</td>
+<td style="text-align: right;">10292</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32770</td>
+<td style="text-align: right;">3.099</td>
+<td style="text-align: right;">10574</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>与上一版（9547 / 10151 tok/s）一致，说明关闭 oneshot 不影响 prefill 路径
+（prefill 不走小消息 oneshot all-reduce）。</p>
+<h2 id="判定">判定</h2>
+<ul>
+<li>高并发未退化：C16/C32 在 ctx=0 与 121856 档都不低于关闭前；C32 仍是全表吞吐最高点。</li>
+<li>长上下文未退化：0→121856 的衰减 ≤5.5%，与上一版同量级。</li>
+<li>冷 prefill 未退化：8K/32K prefill 吞吐与上一版一致。</li>
+<li>小并发大幅提升：C1 ×3.9、C2 ×4.6、C8 ×1.5。</li>
+</ul>
+<p>因此把 <code>VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE</code> 与
+<code>VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE</code> 置 0 写入 <code>compose.yaml</code>
+并重启生效（见 <a href="README.html">README</a> 的操作段）。</p>
+<h2 id="局限与未验证项">局限与未验证项</h2>
+<ul>
+<li>本轮为单次启动的五轮测量，未做多启动重复；执行路径的启动间差异不能排除。</li>
+<li>视觉路径、thinking=true 的长链路质量、以及超过 32 并发的排队行为未测。</li>
+<li>只测了 0/4K/32K/121856 四档；更大输入长度受 131072 总上限约束。</li>
+<li><code>server_steps_per_s</code> 与接受长度由 token 计数推导，不是 GPU profiler 直接测量。</li>
+<li>关闭 oneshot 后小消息改走 PYNCCL；本轮未做 PYNCCL 与其它 B12X 传输路径的对照，
+  不能断定在所有负载下都是最优。</li>
+</ul>
+<h2 id="原始数据">原始数据</h2>
+<p><code>bench-oneshot-off-ctx-20261013/</code>：<code>decode-{1..5}.json</code>、<code>decode-4k-{1..5}.json</code>、
+<code>decode-32k-{1..5}.json</code>、<code>decode-128k-{1..5}.json</code>、<code>prefill-{1..5}.json</code>、对应
+<code>.log</code>、<code>samples.csv</code>、<code>summary.md</code>、<code>manifest.json</code>、<code>run.log</code>、<code>server-env.txt</code>
+（GPU 与容器快照）、<code>extract.py</code>（中位数提取）。服务器副本位于
+<code>/home/user/ds41-flash-tp8/bench-oneshot-off-ctx-20261013/</code>。</p>
+<p>复现：<code>oneshot_off_extract.py</code> 生成上文的中位数表；
+<code>oneshot_ab.py</code> 生成 A/B 对照。测试前后 NVFP4 部署保持停止状态。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

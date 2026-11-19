@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Qwen3.6-35B-A3B · NVFP4-Fast · MTP2 · seq16 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<p class="breadcrumbs"><a href="../index.html#reports">← 实测报告</a></p>
+<section class="detail-hero"><div class="card-meta"><span class="badge">TP1</span><time datetime="2026-11-18">2026-11-18</time></div>
+<h1>Qwen3.6-35B-A3B</h1><p class="detail-hardware">1 × NVIDIA GB10 · TP1 · 128 GB 统一内存</p><p>NVFP4-Fast · MTP2 · seq16</p>
+<a class="button" href="../evidence/qwen36-gb10/REPORT.html">阅读完整实测报告 →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>实测数据</h2><p>77-token 短提示单轮。报告同时记录了 248,180-token 实际输入的 Decode 与独立冷 Prefill。</p></div></div><div class="snapshot"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:23.95489%"></i></div><span>72.43</span></div></div></li><li><strong>C2</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:38.37148%"></i></div><span>116.02</span></div></div></li><li><strong>C4</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:60.12369%"></i></div><span>181.79</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:100.00000%"></i></div><span>302.36</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>3,932,160 tokens</strong></p></div><div class="table-scroll"><table><thead><tr><th>并发</th><th>合计输出 (tok/s)</th></tr></thead><tbody><tr><th scope="row">C1</th><td>72.43</td></tr><tr><th scope="row">C2</th><td>116.02</td></tr><tr><th scope="row">C4</th><td>181.79</td></tr><tr><th scope="row">C8</th><td>302.36</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="section-heading"><h2>部署配置与测试记录</h2><a class="subtle-link" href="../archive.html#qwen36-gb10">浏览归档 →</a></div>
+<div class="snapshot"><div><h3>报告和测试口径</h3><ul class="doc-list"><li><a href="../evidence/qwen36-gb10/REPORT.html">Qwen3.6-35B-A3B (NVFP4-Fast + MTP2) — NVIDIA GB10 基础性能测试报告</a></li><li><a href="../evidence/qwen36-gb10/results/run-20261118-seq16/summary.html">Decode 上下文基准</a></li></ul></div><div><h3>配置快照</h3><p>服务参数、镜像、量化和调度设置见下方报告中的配置章节。</p></div></div></section>
+<section><div class="section-heading"><h2>性能图</h2></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="../evidence/qwen36-gb10/cards/qwen36-35b-a3b-gb10-performance-card.png" aria-label="查看原图 · GB10 · Qwen3.6-35B-A3B">
+<img src="../evidence/qwen36-gb10/cards/qwen36-35b-a3b-gb10-performance-card.png" alt="GB10 · Qwen3.6-35B-A3B" loading="lazy" decoding="async"></a>
+<figcaption><strong>GB10 · Qwen3.6-35B-A3B</strong><span>吞吐、上下文、遥测</span></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

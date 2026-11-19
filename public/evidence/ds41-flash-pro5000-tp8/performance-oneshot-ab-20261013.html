@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DS4.1 Flash / TP8 PRO 5000：B12X PCIe oneshot 阈值 A/B · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DS4.1 Flash / TP8 PRO 5000：B12X PCIe oneshot 阈值 A/B</h1><p class="doc-meta"><a href="performance-oneshot-ab-20261013.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E5%81%87%E8%AE%BE%E4%B8%8E%E4%BE%9D%E6%8D%AE">假设与依据</a></li><li><a href="#%E9%85%8D%E7%BD%AE">配置</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84">测试口径</a></li><li><a href="#%E7%BB%93%E6%9E%9C">结果</a></li><li><a href="#%E5%88%86%E8%A7%A3%E6%89%A7%E8%A1%8C%E6%AD%A5%E9%80%9F%E4%B8%8E%E6%AF%8F%E6%AD%A5%E4%BA%A7%E5%87%BA">分解：执行步速与每步产出</a></li><li><a href="#%E4%B8%8E%E6%96%87%E6%A1%A3-tp4-pro-6000-%E7%9A%84%E5%89%A9%E4%BD%99%E5%B7%AE%E8%B7%9D">与文档 TP4 / PRO 6000 的剩余差距</a></li><li><a href="#%E8%BE%B9%E7%95%8C%E4%B8%8E%E5%90%8E%E7%BB%AD">边界与后续</a></li><li><a href="#%E6%81%A2%E5%A4%8D%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95">恢复过程记录</a></li><li><a href="#%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE">原始数据</a></li></ul></details>
+<p>测试日期：2026-10-13（UTC）。服务 <code>benchmark-host.invalid:8000</code>，8 × RTX PRO 5000 72GB，
+容器 <code>ds41-flash-tp8</code>，镜像 <code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code>。</p>
+<p>结论：<strong>关闭 B12X PCIe oneshot（普通与 fused 阈值同时置 0）后，C1 提升 3.9 倍、
+C2 提升 4.6 倍、C8 提升 1.5 倍。</strong> 这是本地小并发 decode 的首要瓶颈，方向与
+"无 PCIe switch、双路 Xeon 6515P、TP8 跨 UPI" 的拓扑相符：oneshot 路径在这台机器上
+既拖慢每步执行，又让自适应验证把草稿裁到 K1，两个效应叠加。</p>
+<h2 id="假设与依据">假设与依据</h2>
+<p>启动日志记录 <code>Using B12X PCIe all-reduce (algorithm=oneshot, one-shot max=98304,
+fused max=98304, two-shot bf16 max=off, DMA min=6291456)</code>。模型 <code>hidden_size=5120</code>，
+固定 K7 验证时 BF16 激活约 80 KiB（K1）到 160 KiB（K2），正好跨越 96 KiB 阈值；
+而此前实测固定 K7 的 C1 仅约 9.7 tok/s、C2 却约 259 tok/s，提示通信路径随消息大小切换。
+镜像源码 <code>b12x_pcie_all_reduce.py</code> 确认路径选择使用 <code>inp.nbytes</code> 与阈值比较。</p>
+<h2 id="配置">配置</h2>
+<p>只改两个环境变量，其余保持原部署：TP8/DCP1、<code>adaptive-verification=true</code>
+<code>--adaptive-verification-cost-scale 0.5</code>、probabilistic 草稿采样、RAM Engram、
+131072 context、32 slots、4096 prefill budget、<code>B12X_AUTOTUNE=1</code>、GPU-only prefix cache。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>组</th>
+<th style="text-align: right;"><code>VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE</code></th>
+<th style="text-align: right;"><code>VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>on（原配置）</td>
+<td style="text-align: right;">98304（96 KiB）</td>
+<td style="text-align: right;">98304（96 KiB）</td>
+</tr>
+<tr>
+<td>off</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>VLLM_PCIE_TWOSHOT_ALLREDUCE_MAX_SIZE</code> 保持 <code>off</code>，<code>VLLM_PCIE_DMA_MIN_BYTES</code> 保持 6 MB。
+两组启动日志分别确认 <code>one-shot max=98304, fused max=98304</code> 与
+<code>one-shot max=0, fused max=0</code>。</p>
+<h2 id="测试口径">测试口径</h2>
+<p>镜像内 <code>llm_decode_bench.py</code> v0.7.9，远端 loopback 客户端，15 秒预热、30 秒稳态窗口，
+context=0（实际约 91-token 提示词），respect EOS，max_tokens=8192，temperature 1，
+top_p 0.95，OpenAI continuous usage 计数。每并发五轮取中位数。两组各 15 个窗口
+全部有效：无请求错误、容量限制、循环输出、预热超时、underfilled，平均等待队列为 0。
+每卡功率上限 300 W，测试期间未改时钟。</p>
+<h2 id="结果">结果</h2>
+<p>单位 tok/s，括号为五轮实测范围。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">oneshot on</th>
+<th style="text-align: right;">oneshot off</th>
+<th style="text-align: right;">提升</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">47.70（47.11–49.42）</td>
+<td style="text-align: right;">186.08（180.96–191.14）</td>
+<td style="text-align: right;">×3.90</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">72.36（69.13–78.59）</td>
+<td style="text-align: right;">331.75（330.28–348.97）</td>
+<td style="text-align: right;">×4.58</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">422.78（414.78–431.18）</td>
+<td style="text-align: right;">634.63（625.75–640.06）</td>
+<td style="text-align: right;">×1.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐轮原始值：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th>on</th>
+<th>off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>47.4 / 49.4 / 47.1 / 47.7 / 48.2</td>
+<td>191.1 / 186.1 / 182.4 / 187.4 / 181.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>69.1 / 78.6 / 70.8 / 72.4 / 72.4</td>
+<td>349.0 / 334.5 / 331.7 / 330.3 / 330.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>421.5 / 414.8 / 422.8 / 423.7 / 431.2</td>
+<td>639.7 / 625.8 / 634.6 / 640.1 / 627.5</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>on</code> 组的 C1 与此前 <code>cost-scale 0.5</code> 记录（47.5 / 48.3）一致，说明本轮 A 组复现了原基线。</p>
+<h2 id="分解执行步速与每步产出">分解：执行步速与每步产出</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th>指标</th>
+<th style="text-align: right;">oneshot on</th>
+<th style="text-align: right;">oneshot off</th>
+<th style="text-align: right;">倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>估算步速 steps/s</td>
+<td style="text-align: right;">28.99</td>
+<td style="text-align: right;">72.45</td>
+<td style="text-align: right;">×2.50</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>有效接受长度</td>
+<td style="text-align: right;">1.64</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">×1.57</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>实际草稿深度</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">6.46</td>
+<td style="text-align: right;">×6.46</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>估算步速 steps/s</td>
+<td style="text-align: right;">64.35</td>
+<td style="text-align: right;">133.20</td>
+<td style="text-align: right;">×2.07</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>有效接受长度</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">2.52</td>
+<td style="text-align: right;">×2.28</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>实际草稿深度</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">3.42</td>
+<td style="text-align: right;">×1.52</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>估算步速 steps/s</td>
+<td style="text-align: right;">177.14</td>
+<td style="text-align: right;">290.38</td>
+<td style="text-align: right;">×1.64</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>有效接受长度</td>
+<td style="text-align: right;">2.39</td>
+<td style="text-align: right;">2.19</td>
+<td style="text-align: right;">×0.91</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>实际草稿深度</td>
+<td style="text-align: right;">7.00</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">×0.31</td>
+</tr>
+</tbody>
+</table></div>
+<p>TTFT p50（秒）几乎不受影响：C1 0.31 → 0.29，C2 0.46 → 0.43，C8 0.63 → 0.58。</p>
+<p>两点值得注意：</p>
+<ol>
+<li><strong>C1/C2 的落差同时来自执行步速和每步产出。</strong> 关闭 oneshot 后 C1 草稿深度从 K1
+   升到 6.46，有效接受长度从 1.64 升到 2.57。自适应验证按执行代价决定裁多少草稿，
+   而 oneshot 路径让验证步被估得极贵，于是控制器把草稿裁到 K1。这是"越慢越不敢草拟"
+   的负反馈，与此前固定 K7 反而更慢的现象一致。</li>
+<li><strong>C8 主要是纯执行提升。</strong> 关闭 oneshot 后接受长度反而略降（2.39 → 2.19），
+   步速仍提升 1.64 倍，吞吐提升 1.5 倍。C8 的草稿深度从 7.00 降到 2.17，
+   说明控制器的判决随执行代价整体改变，本轮未做控制器内部定位。</li>
+</ol>
+<h2 id="与文档-tp4-pro-6000-的剩余差距">与文档 TP4 / PRO 6000 的剩余差距</h2>
+<p>修掉 oneshot 后，与 <span class="unavailable" title="该附件未收录于静态站">Karmic Kraken 记录</span>
+（4 × PRO 6000 Max-Q、VRAM +6000、TP4、greedy 草稿采样，C1 249.1、C8 805.5）相比：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">文档 C1</th>
+<th style="text-align: right;">本轮 C1（off）</th>
+<th style="text-align: right;">比值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输出 tok/s</td>
+<td style="text-align: right;">249.05</td>
+<td style="text-align: right;">186.08</td>
+<td style="text-align: right;">1.34</td>
+</tr>
+<tr>
+<td>估算步速 steps/s</td>
+<td style="text-align: right;">98.68</td>
+<td style="text-align: right;">72.45</td>
+<td style="text-align: right;">1.36</td>
+</tr>
+<tr>
+<td>有效接受长度</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">2.57</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>加上文档 C8 verifier 361.87 对本地 290.38（比值 1.25），剩余差距已从约 5 倍收敛到
+约 1.25–1.36 倍，且集中执行速度而非投机效率。该比值与两张卡的显存带宽比
+（PRO 5000 1344 GB/s 对 PRO 6000 Max-Q 1792 GB/s，1.33 倍）接近，但本轮没有做
+TP4/TP8、显卡型号、显存超频的消融实验，不能据此断定是单一原因。</p>
+<h2 id="边界与后续">边界与后续</h2>
+<ul>
+<li>本轮只测 context=0 与 C1/C2/C8，未覆盖长上下文、C16/C32、冷 prefill 与视觉路径。</li>
+<li>每组每并发五轮、每组一次启动，未做多启动重复；单次启动的执行路径差异不能排除。</li>
+<li><code>server_steps_per_s</code> 与接受长度由 token 计数推导，不是 GPU profiler 直接测量。</li>
+<li>阈值置 0 让 B12X oneshot 完全退出，小消息改走 PYNCCL；这是否在所有负载下都最优，
+  需要补测长上下文与高并发。</li>
+</ul>
+<p>建议下一步：在保持本轮 off 配置的前提下补测 C16/C32、32K/121856 上下文与冷 prefill，
+确认长上下文与高并发没有反向退化，再把该设置写入 <code>compose.yaml</code>。</p>
+<h2 id="恢复过程记录">恢复过程记录</h2>
+<p>对照结束后脚本按计划用原 <code>compose.yaml</code> 重建容器，但 Docker 未能在超时内停止旧容器，
+<code>docker compose up</code> 报 <code>cannot stop container ... did not receive an exit event</code>。
+实际结果是原配置容器已创建成功、旧 <code>off</code> 容器已删除，只有改名步骤未完成，容器以
+<code>2fbab6fde07e_ds41-flash-tp8</code> 命名。已用 <code>docker rename</code> 修正为 <code>ds41-flash-tp8</code>，
+Compose 标签与 config-hash 完整，日志确认恢复为 <code>one-shot max=98304, fused max=98304</code>，
+<code>/health</code> 200、两种思考模式 smoke 通过、restart count 0。恢复耗时约 390 秒。</p>
+<h2 id="原始数据">原始数据</h2>
+<p><code>bench-oneshot-ab-20261013/</code>：<code>on/</code> 与 <code>off/</code> 各含五份 <code>decode-N.json</code>、对应日志、
+启动日志、容器与 GPU 快照、smoke 输出、阈值 override 与解析后的 Compose；
+顶层含 <code>status.json</code>、CPU 与 <code>nvidia-smi topo -m</code> 记录、停 NVFP4 前的日志、
+<code>compose-original.yaml</code> 与 <code>compose-nvfp4.yaml</code>。服务器副本位于
+<code>/home/user/ds41-flash-tp8/bench-oneshot-ab-20261013T0925Z/</code>。</p>
+<p>复现脚本：<span class="unavailable" title="该附件未收录于静态站">oneshot_ab.py</span>。测试前后 NVFP4 部署保持停止状态。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

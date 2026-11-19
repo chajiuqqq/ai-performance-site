@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>三方对比卡片：满血版优化前 / 优化后 / NVFP4 优化后 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../../index.html#reports">实测报告</a><a href="../../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>三方对比卡片：满血版优化前 / 优化后 / NVFP4 优化后</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%96%87%E4%BB%B6">文件</a></li><li><a href="#%E6%95%B0%E5%80%BC%E6%9D%A5%E6%BA%90">数值来源</a></li><li><a href="#%E5%8F%A3%E5%BE%84%E4%B8%8E%E8%BE%B9%E7%95%8C">口径与边界</a></li></ul></details>
+<p>8 × RTX PRO 5000 72GB、TP8，同一台机器上的三组配置实测。深蓝竖版 1152×2048，
+数字、坐标与比例都由 <code>data.json</code> 生成，便于复核。</p>
+<h2 id="文件">文件</h2>
+<ul>
+<li><code>three-way-comparison.png</code> — 最终卡片，1152×2048</li>
+<li><code>three-way-comparison@2x.png</code> — 2× 高清版，2304×4096</li>
+<li><code>three-way-comparison.html</code> — 浏览器实际渲染并导出 PNG 的 HTML</li>
+<li><code>card.html</code> — 带 <code>__DATA_JSON__</code> 占位符的模板</li>
+<li><code>build.py</code> — 把 <code>data.json</code> 注入模板生成 <code>three-way-comparison.html</code></li>
+<li><code>data.json</code> — 卡片数据（下方来源）</li>
+</ul>
+<p>重新生成：</p>
+<pre><code class="language-bash">python3 build.py
+python3 /home/user/.codex/skills/html-performance-card/scripts/export_png.py \
+  "$(pwd)/three-way-comparison.html" "$(pwd)/three-way-comparison.png" \
+  --width 1152 --height 2048 --selector '#poster' --browser /snap/bin/chromium --mobile-check
+</code></pre>
+<h2 id="数值来源">数值来源</h2>
+<p>单位均为合计输出 tok/s，每格为稳态窗口中位数。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>画面标签</th>
+<th>来源</th>
+<th>采样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>满血·优化前</td>
+<td>橙</td>
+<td><span class="unavailable" title="该附件未收录于静态站">performance-adaptive-cost-scale-20261010.md</span>（cost-scale 0.5、oneshot on）</td>
+<td>单次启动，每并发 2 × 30 s 窗口</td>
+</tr>
+<tr>
+<td>满血·优化后</td>
+<td>蓝</td>
+<td><span class="unavailable" title="该附件未收录于静态站">performance-oneshot-off-tp8-20261013.md</span>（oneshot off）</td>
+<td>5 × 30 s 窗口中位数</td>
+</tr>
+<tr>
+<td>NVFP4·优化后</td>
+<td>绿</td>
+<td><a href="../../../ds41-flash-nvfp4-pro5000-tp8/reports/performance-oneshot-off-20261013.html">performance-oneshot-off-20261013.md</a>（NVFP4 + overlay、oneshot off）</td>
+<td>5 × 30 s 窗口中位数</td>
+</tr>
+</tbody>
+</table></div>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">满血·优化前</th>
+<th style="text-align: right;">满血·优化后</th>
+<th style="text-align: right;">NVFP4·优化后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">47.90</td>
+<td style="text-align: right;">185.36</td>
+<td style="text-align: right;">203.04</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">61.30</td>
+<td style="text-align: right;">330.68</td>
+<td style="text-align: right;">343.04</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">311.20</td>
+<td style="text-align: right;">464.36</td>
+<td style="text-align: right;">471.90</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">414.15</td>
+<td style="text-align: right;">631.67</td>
+<td style="text-align: right;">644.93</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">765.60</td>
+<td style="text-align: right;">784.49</td>
+<td style="text-align: right;">799.09</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1253.35</td>
+<td style="text-align: right;">1252.36</td>
+<td style="text-align: right;">1260.11</td>
+</tr>
+</tbody>
+</table></div>
+<p>共享逻辑 KV 容量：满血版 5,244,362、NVFP4 7,450,435 tokens。冷 prefill（输入 tokens / TTFT）：
+满血版 8K/32K = 10292/10574，NVFP4 = 10447/10884；优化前的 9719/9992 取自同一 cost-scale 0.5 单次启动。</p>
+<h2 id="口径与边界">口径与边界</h2>
+<ul>
+<li>三组非同时 A/B：优化前为 2026-10-10 单次启动，另两组为 2026-10-14 UTC 各五轮。</li>
+<li>冷 prefill 不经过 oneshot 小消息路径，其差异视为轮次波动，不归因于 oneshot 改动。</li>
+<li>共享 runner 把 NVFP4 的 3 个单元格标为 <code>capacity_limited</code>（某轮瞬时排队）；其 TPS 与其余轮一致，卡片按五轮中位数采纳。</li>
+<li>每卡吞吐可由总吞吐除以 8 得到，不代表单请求速度；吞吐含推测解码接受长度影响。</li>
+</ul></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

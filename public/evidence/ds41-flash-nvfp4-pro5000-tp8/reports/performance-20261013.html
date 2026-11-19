@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek V4.1 Flash NVFP4 / TP8 RTX PRO 5000: decode and prefill · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds41-flash-nvfp4-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DeepSeek V4.1 Flash NVFP4 / TP8 RTX PRO 5000: decode and prefill</h1><p class="doc-meta"><a href="performance-20261013.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#runtime-and-methodology">Runtime and methodology</a></li><li><a href="#short-prompt-decode">Short-prompt decode</a></li><li><a href="#cold-prefill">Cold prefill</a></li><li><a href="#memory-and-startup">Memory and startup</a></li><li><a href="#functional-validation-and-artifacts">Functional validation and artifacts</a></li><li><a href="#additional-context-run">Additional context run</a></li></ul></details>
+<p>Measured 2026-10-13 (America/New_York; server logs use UTC), on
+<code>benchmark-host.invalid:8000</code>, eight RTX PRO 5000 72GB Blackwell GPUs.</p>
+<p>NVFP4 has similar throughput to the historical original-checkpoint deployment.
+At C1/C2 it is about 5%/7.5% slower; C4 is about 4.7% higher and C8-C32 is
+within about 2%. These are short benchmark windows, not statistical evidence
+that the small differences generalize. The clearer benefit of this runtime
+path is its larger measured logical KV capacity: 7,442,674 versus 5,263,024
+tokens, about 41% more.</p>
+<h2 id="runtime-and-methodology">Runtime and methodology</h2>
+<p>The image is pinned to
+<code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code>,
+vLLM <code>0.1.dev21823+g19f2c20ed</code>, with driver 595.99.02. The
+<a href="../README.html#required-compatibility-overlay">required compatibility overlay</a>
+corrects the image's native V4.1 MoE dispatch. The unmodified image failed
+loading NVFP4 activation scales; the successful run uses the overlay.</p>
+<p>The checkpoint is <code>nvidia/DeepSeek-V4.1-Flash-NVFP4</code>, revision
+<code>3431dde3247c13b5957f682b1e3c6fcae2566079</code>. All 84 downloaded files matched
+recorded sizes and all 48 indexed shards were present. No checkpoint tensors
+were rewritten.</p>
+<p>TP8/DCP1; RAM Engram; DSpark K7; adaptive verification with cost-scale 0.5;
+<code>B12X_AUTOTUNE=1</code>; native B12X attention, linears and PCIe collectives;
+131072 total context; 32 request slots; 4096 prefill budget; GPU memory
+utilization 0.95; GPU prefix caching. Target experts use NVFP4, while the
+three embedded DSpark layers keep their source MXFP4 precision.</p>
+<p><code>llm_decode_bench.py</code> v0.7.9, loopback client, 15-second initial warmup and
+30-second fully occupied steady windows, temperature 1, default top-p 0.95,
+respect EOS, max output 8192, exact token calibration. Short-prompt context
+is zero extra padding, with about 91 actual input tokens. Aggregate TPS is
+measured over the steady window; TPOT excludes TTFT.</p>
+<p>The <code>tuned</code> suite provides two windows per concurrency: the full gradient,
+the C1/C4/C8 repeat, and the C2/C16/C32 repeat. This report compares their
+medians to the two-window medians in the historical
+<a href="../../ds41-flash-pro5000-tp8/performance-adaptive-cost-scale-20261010.html">original cost-scale 0.5 run</a>.
+It is a historical comparison; the original model was not rerun in this session.
+The additional short-prompt window and context sweep are reported separately.</p>
+<h2 id="short-prompt-decode">Short-prompt decode</h2>
+<p>TPS is aggregate output tokens/second. TTFT is the median of each window's
+request TTFT p50; its small sample count does not establish production
+latency percentiles.</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Concurrency</th>
+<th style="text-align: right;">Original TPS</th>
+<th style="text-align: right;">NVFP4 TPS</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">NVFP4 TTFT p50 (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">47.92</td>
+<td style="text-align: right;">45.48</td>
+<td style="text-align: right;">-5.1%</td>
+<td style="text-align: right;">0.347</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">61.26</td>
+<td style="text-align: right;">56.68</td>
+<td style="text-align: right;">-7.5%</td>
+<td style="text-align: right;">0.518</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">311.18</td>
+<td style="text-align: right;">325.72</td>
+<td style="text-align: right;">+4.7%</td>
+<td style="text-align: right;">0.593</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">414.14</td>
+<td style="text-align: right;">422.88</td>
+<td style="text-align: right;">+2.1%</td>
+<td style="text-align: right;">0.651</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">765.60</td>
+<td style="text-align: right;">773.65</td>
+<td style="text-align: right;">+1.1%</td>
+<td style="text-align: right;">0.665</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1253.34</td>
+<td style="text-align: right;">1250.15</td>
+<td style="text-align: right;">-0.3%</td>
+<td style="text-align: right;">0.759</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 12 formal windows passed the shared summary's validity checks: no request
+errors, loops, capacity limits, underfilled concurrency, or warmup timeouts.
+The short-prompt suite returned zero and retained the achieved concurrency,
+queue, verifier-step, and acceptance statistics in its JSON and CSV.</p>
+<h2 id="cold-prefill">Cold prefill</h2>
+<p>Client prefill rate is actual input tokens divided by TTFT, including service
+overhead before the first output token. It is not pure GPU kernel throughput.</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Nominal input</th>
+<th style="text-align: right;">Actual input</th>
+<th style="text-align: right;">Original tok/s</th>
+<th style="text-align: right;">NVFP4 tok/s</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">NVFP4 TTFT (s)</th>
+<th style="text-align: right;">Samples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">8194</td>
+<td style="text-align: right;">9719</td>
+<td style="text-align: right;">9611</td>
+<td style="text-align: right;">-1.1%</td>
+<td style="text-align: right;">0.853</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32770</td>
+<td style="text-align: right;">9992</td>
+<td style="text-align: right;">9813</td>
+<td style="text-align: right;">-1.8%</td>
+<td style="text-align: right;">3.339</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>The small prefill changes are close to the previous run-to-run variation.
+The full context suite includes a second prefill measurement; its raw data
+is retained independently rather than substituted into this matched suite.</p>
+<h2 id="memory-and-startup">Memory and startup</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Startup accounting</th>
+<th style="text-align: right;">Original cost-scale 0.5</th>
+<th style="text-align: right;">NVFP4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model-loading allocation per GPU</td>
+<td style="text-align: right;">50.14 GiB</td>
+<td style="text-align: right;">44.87 GiB</td>
+</tr>
+<tr>
+<td>Available KV memory per GPU</td>
+<td style="text-align: right;">12.81 GiB</td>
+<td style="text-align: right;">18.12 GiB</td>
+</tr>
+<tr>
+<td>Logical shared KV tokens</td>
+<td style="text-align: right;">5,263,024</td>
+<td style="text-align: right;">7,442,674</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are allocations reported by the two serving paths, not checkpoint
+file sizes. At readiness NVFP4 used 70,131-70,195 MiB per GPU including
+allocated KV and graphs. The power limit remained 300 W. No clock override
+was introduced for this deployment.</p>
+<p>The successful patched container started at 06:18:12 UTC; health was observed
+at 06:54:34 UTC, about 36 minutes later. The new volume required first-time
+B12X tuning. A cached restart has not been timed.</p>
+<h2 id="functional-validation-and-artifacts">Functional validation and artifacts</h2>
+<p>All eight smoke groups passed: health/discovery, nonstream arithmetic,
+streaming without thinking, streaming with reasoning and the answer 391,
+parsed tool calling, a red-image check, four concurrent arithmetic requests,
+and final health. Tailscale client health/discovery also returned HTTP 200.
+This does not measure quantization accuracy on a benchmark dataset.</p>
+<p>Raw short-prompt data:
+<span class="unavailable" title="该附件未收录于静态站">bench-tuned-20261013T065442Z/</span>:
+<code>decode.json</code>, <code>decode-repeat.json</code>, <code>decode-repeat-high.json</code>, <code>prefill.json</code>,
+complete tool logs, <code>manifest.json</code>, <code>samples.csv</code>, and <code>summary.md</code>.</p>
+<p>Startup and smoke evidence: <code>../evidence/oneshot-on/server-startup.log</code>, <code>../evidence/oneshot-on/ready-gpu.csv</code>,
+<code>../evidence/oneshot-on/ready-container.json</code>, <code>../evidence/oneshot-on/smoke.json</code>, <code>../evidence/oneshot-on/smoke.log</code>, <code>../evidence/oneshot-on/client-discovery.json</code>,
+<code>../evidence/checkpoint/checkpoint-validation.json</code>, and <code>../evidence/compatibility/check-overlay.log</code>.</p>
+<p>Remote artifacts are under <code>/home/user/ds41-flash-nvfp4-tp8/</code>. The benchmark
+also retains its container-side output at <code>/cache/bench-tuned-20261013T065442Z</code>.</p>
+<p>Reproduce using a new result directory:</p>
+<pre><code class="language-bash">python3 /home/user/benchmark/run.py /cache/bench-nvfp4-new \
+  --container ds41-flash-nvfp4-tp8 --model DeepSeek-V4.1-Flash-NVFP4 \
+  --suite tuned --rounds 1 --kv-budget 7442674 \
+  --local-dir /home/user/ds41-flash-nvfp4-tp8/bench-nvfp4-new
+</code></pre>
+<p>Use the actual KV budget from the current startup logs after changing settings.</p>
+<h2 id="additional-context-run">Additional context run</h2>
+<p>The <a href="performance-context-20261013.html">full context report</a> retains the third
+short-prompt window and all 4K/32K/121856-input windows. All 24 additional
+decode cells passed, bringing the total to 36 valid formal windows.
+At 121856 input tokens C32 delivered 1180.90 tok/s with TTFT p50 3.289 seconds.</p>
+<p>C2 stays at 55-58 tok/s across this matrix. That is below the historical
+original context sweep's roughly 83 tok/s, a larger gap than the matched
+tuned-suite comparison above. The original suites themselves differed
+substantially at C2, so these historical comparisons do not establish the
+cause. No NVFP4-specific adaptive-cost sweep was performed.</p>
+<p>The second cold prefill run measured 9706/10339 tok/s for 8K/32K. Together
+with the first run, NVFP4's two-window medians are 9658.5/10076 tok/s.
+The workflow finished at 07:24:00 UTC with the successful patched container
+healthy, zero restarts, and no OOM. NVFP4 remains serving on port 8000.</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Decode 上下文基准 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>Decode 上下文基准</h1><p class="doc-meta"><a href="summary.md" download>下载 Markdown ↓</a></p>
+<p>每格为各轮统计值的中位数；任一轮无效则整格标记 INVALID，原始值保留在 samples.csv。
+TPOT 来自 inter_token_latency（排除 TTFT），单请求 TPS 来自 output_tps_per_user；合计 TPS 使用稳态窗口。
+TPOT p50/p90 是请求平均 TPOT 的分位数，再跨轮取中位数；不是所有 token 间隔的分位数。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">目标输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">轮数</th>
+<th style="text-align: right;">实际输入</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">单请求 TPS</th>
+<th style="text-align: right;">TPOT avg ms</th>
+<th style="text-align: right;">TPOT p50 ms</th>
+<th style="text-align: right;">TPOT p90 ms</th>
+<th style="text-align: right;">TPS vs 0</th>
+<th style="text-align: right;">TPOT vs 0</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">47.92</td>
+<td style="text-align: right;">48.52</td>
+<td style="text-align: right;">20.61</td>
+<td style="text-align: right;">20.61</td>
+<td style="text-align: right;">20.61</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">61.26</td>
+<td style="text-align: right;">32.52</td>
+<td style="text-align: right;">30.76</td>
+<td style="text-align: right;">30.76</td>
+<td style="text-align: right;">31.15</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">311.18</td>
+<td style="text-align: right;">79.95</td>
+<td style="text-align: right;">12.58</td>
+<td style="text-align: right;">12.52</td>
+<td style="text-align: right;">13.11</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">414.14</td>
+<td style="text-align: right;">53.67</td>
+<td style="text-align: right;">18.67</td>
+<td style="text-align: right;">18.52</td>
+<td style="text-align: right;">19.74</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">765.60</td>
+<td style="text-align: right;">49.78</td>
+<td style="text-align: right;">20.13</td>
+<td style="text-align: right;">19.97</td>
+<td style="text-align: right;">20.91</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">1253.34</td>
+<td style="text-align: right;">40.42</td>
+<td style="text-align: right;">24.79</td>
+<td style="text-align: right;">24.83</td>
+<td style="text-align: right;">26.12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

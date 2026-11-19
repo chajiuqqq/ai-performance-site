@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DS4.1 Flash / 8 × RTX PRO 5000 72GB：快速性能测试 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DS4.1 Flash / 8 × RTX PRO 5000 72GB：快速性能测试</h1><p class="doc-meta"><a href="performance-20261010.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84">测试口径</a></li><li><a href="#%E7%A8%B3%E6%80%81-decode-%E9%A6%96%E8%BD%AE">稳态 Decode 首轮</a></li><li><a href="#%E5%A4%8D%E6%B5%8B">复测</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85">冷预填充</a></li><li><a href="#%E7%BB%93%E8%AE%BA%E5%92%8C%E8%BE%B9%E7%95%8C">结论和边界</a></li><li><a href="#%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%A4%8D%E7%8E%B0">原始数据与复现</a></li></ul></details>
+<p>测试日期：2026-10-10，服务 <code>benchmark-host.invalid:8000</code>。未更改部署配置或重启服务。</p>
+<h2 id="测试口径">测试口径</h2>
+<p>采用镜像内 <code>/opt/lil/bench/llm_decode_bench.py</code> v0.7.9，参考仓库 <code>benchmarks/karmic-kraken-serving.md</code> 的 30 秒稳态窗口和 client ISL/TTFT 预填充口径。</p>
+<ul>
+<li>TP8/DCP1，RAM Engram，adaptive DSpark K7，131072 context，32 slots，4096 prefill budget，GPU-only prefix cache，<code>B12X_AUTOTUNE=0</code>。</li>
+<li>当前镜像为 <code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code>。当前镜像的 draft_sample_method 为 probabilistic；参考文档的历史镜像为 greedy。</li>
+<li>本机 loopback 客户端，temperature=1，沿用 top_p=0.95，respect EOS，max_tokens=8192。</li>
+<li>Decode：预热 15 秒；各并发等级等待全并发就绪后计量 30 秒。context=0 指零额外填充上下文，实际请求含约 91 tokens 的测试提示词。</li>
+<li>TPS 使用 OpenAI stream continuous usage 的 token 计数，Prometheus 计数用于交叉验证。按窗口终止长输出，因而不报告完整请求完成延迟。</li>
+<li>每个并发窗口只有约 C 个初始流式请求；TTFT p50/p90 的样本量较少，尤其 C1 只有一个样本，不能当作稳定的延迟分布。</li>
+<li>Prefill：单并发，每个长度测 30 秒，唯一前缀避免 prefix-cache 命中，使用 /tokenize 精确校准。实际 usage 包含额外特殊 tokens。</li>
+<li>每项一轮，C1/C4/C8 再复测一轮；没有执行文档的五轮取中位数流程。</li>
+</ul>
+<h2 id="稳态-decode-首轮">稳态 Decode 首轮</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS (tok/s)</th>
+<th style="text-align: right;">合计/C (tok/s)</th>
+<th style="text-align: right;">TTFT p50 (s)</th>
+<th style="text-align: right;">TTFT p90 (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">45.1</td>
+<td style="text-align: right;">45.1</td>
+<td style="text-align: right;">0.315</td>
+<td style="text-align: right;">0.315</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">77.6</td>
+<td style="text-align: right;">38.8</td>
+<td style="text-align: right;">0.480</td>
+<td style="text-align: right;">0.593</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100.2</td>
+<td style="text-align: right;">25.1</td>
+<td style="text-align: right;">0.327</td>
+<td style="text-align: right;">0.529</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">403.7</td>
+<td style="text-align: right;">50.5</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">0.664</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">779.8</td>
+<td style="text-align: right;">48.7</td>
+<td style="text-align: right;">0.643</td>
+<td style="text-align: right;">0.644</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1149.1</td>
+<td style="text-align: right;">35.9</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.734</td>
+</tr>
+</tbody>
+</table></div>
+<p>“合计/C”是同时运行的请求平均分摊吞吐，非每请求速度的分位数，也不含启动 TTFT。</p>
+<h2 id="复测">复测</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS (tok/s)</th>
+<th style="text-align: right;">合计/C (tok/s)</th>
+<th style="text-align: right;">TTFT p50 (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">46.6</td>
+<td style="text-align: right;">46.6</td>
+<td style="text-align: right;">0.302</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">94.1</td>
+<td style="text-align: right;">23.5</td>
+<td style="text-align: right;">0.630</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">385.7</td>
+<td style="text-align: right;">48.2</td>
+<td style="text-align: right;">0.600</td>
+</tr>
+</tbody>
+</table></div>
+<p>复测保留全部结果。C1/C4/C8 吞吐相对首轮差异约 3%–6%，C4 TTFT 波动明显。</p>
+<h2 id="冷预填充">冷预填充</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">名义长度</th>
+<th style="text-align: right;">实际输入 tokens</th>
+<th style="text-align: right;">TTFT (s)</th>
+<th style="text-align: right;">输入 tokens / TTFT (tok/s)</th>
+<th style="text-align: right;">样本数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">8194</td>
+<td style="text-align: right;">0.802</td>
+<td style="text-align: right;">10221</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32770</td>
+<td style="text-align: right;">3.031</td>
+<td style="text-align: right;">10812</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>client ISL/TTFT 包括第一 token 前的服务开销及推测解码收尾，不是纯 GPU prefill 内核速度。上表为脚本汇总值，不是单个请求；单独的 Prometheus prefill validation 未生成样本。</p>
+<h2 id="结论和边界">结论和边界</h2>
+<p>当前 C1 约 45–47 tok/s、短提示 TTFT 约 0.3 秒；C8 合计约 386–404 tok/s；本轮最大合计吞吐出现在 C32，约 1149 tok/s。C16 的每请求平均速度高于 C32，但请求样本和草稿接受率会影响这个比较，未测试超过 32 并发的排队情况。</p>
+<p>全部 9 个 decode 窗口均无请求错误、循环输出、预热超时或容量受限标记；各窗口实际并发达到目标，平均等待队列为 0。测试结束后服务健康，restart count=0。</p>
+<p>文档历史条件为 4 × RTX PRO 6000 Max-Q、显存超频、不同镜像/草稿采样策略和五轮统计，报告 C1 249.1、C8 805.5、32K prefill 17982 tok/s。本次硬件是 8 × PRO 5000、TP8、关闭穷举调优；不能把差距直接归因于显卡型号、TP8 或自动调优中的某一项。</p>
+<p>首轮 C1 effective accepted length 为 1.52 tokens/估算 engine step，C8 为 2.43；复测为 1.60 和 2.32。DSpark 实际草稿深度会自适应变化，K7 只是上限。这些数据说明吞吐含执行速度与接受率两部分，但本轮未做根因定位。benchmark 的 steps/s 是由输出和 speculative counters 推导的估计，不是 GPU profiler 的直接计数。</p>
+<p>测试中的 GPU 快照显示各卡 300W power limit，PCIe Gen5 ×16，显存时钟 13365MHz；未进行时钟或驱动修改。</p>
+<h2 id="原始数据与复现">原始数据与复现</h2>
+<p>本目录：<code>decode.json</code>、<code>decode-repeat.json</code>、<code>prefill.json</code>。远端同名文件：<code>/home/user/ds41-flash-tp8/bench-20261010/</code>。</p>
+<p>运行 <code>bash bench.sh /cache/bench-new-run</code> 可重跑首轮并发梯度及 prefill。复测沿用相同参数，将 concurrency 改为 <code>1,4,8</code> 并将 output 改为独立文件。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4.1-Flash-1017 · UNCENSORED-FP8 · 128K / 32 槽 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<p class="breadcrumbs"><a href="../index.html#reports">← 实测报告</a></p>
+<section class="detail-hero"><div class="card-meta"><span class="badge">TP8</span><time datetime="2026-11-11">2026-11-11</time></div>
+<h1>DeepSeek-V4.1-Flash-1017</h1><p class="detail-hardware">8 × RTX PRO 5000 · TP8 / DCP1 / PP1 · 双路跨 UPI</p><p>UNCENSORED-FP8 · 128K / 32 槽</p>
+<a class="button" href="../evidence/ds41-flash-tp8/REPORT.html">阅读完整实测报告 →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>实测数据</h2><p>固定 128 输入 / 512 输出，保留两轮读数。另有 1M / 8 槽配置的启动及短请求验证。</p></div></div><div class="snapshot"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<p class="chart-legend"><span>■ 第 1 轮</span><span>■ 第 2 轮</span></p><ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:19.12142%"></i></div><span>164.1</span></div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-2" style="width:19.38942%"></i></div><span>166.4</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:46.46935%"></i></div><span>398.8</span></div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-2" style="width:49.56887%"></i></div><span>425.4</span></div></div></li><li><strong>C32</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:96.43440%"></i></div><span>827.6</span></div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-2" style="width:100.00000%"></i></div><span>858.2</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>5,218,026 tokens</strong></p></div><div class="table-scroll"><table><thead><tr><th>并发</th><th>合计输出 (tok/s)</th></tr></thead><tbody><tr><th scope="row">C1</th><td>164.1 / 166.4</td></tr><tr><th scope="row">C8</th><td>398.8 / 425.4</td></tr><tr><th scope="row">C32</th><td>827.6 / 858.2</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="section-heading"><h2>部署配置与测试记录</h2><a class="subtle-link" href="../archive.html#ds41-flash-tp8">浏览归档 →</a></div>
+<div class="snapshot"><div><h3>报告和测试口径</h3><ul class="doc-list"><li><a href="../evidence/ds41-flash-tp8/REPORT.html">DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8 — TP8 部署与测试报告</a></li><li><a href="../evidence/ds41-flash-tp8/README.html">DeepSeek V4.1 Flash UNCENSORED FP8 / RTX PRO 5000 TP8</a></li></ul></div><div><h3>配置快照</h3><ul class="doc-list"><li><a href="../evidence/ds41-flash-tp8/compose.yaml">compose.yaml</a></li></ul></div></div></section>
+<section><div class="section-heading"><h2>性能图</h2></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="../cards/pro5000-1017.png" aria-label="查看原图 · DeepSeek-V4.1-Flash-1017 · UNCENSORED-FP8 · 128K / 32 槽">
+<img src="../cards/pro5000-1017.png" alt="DeepSeek-V4.1-Flash-1017 · UNCENSORED-FP8 · 128K / 32 槽" loading="lazy" decoding="async"></a>
+<figcaption><strong>DeepSeek-V4.1-Flash-1017 · UNCENSORED-FP8 · 128K / 32 槽</strong><span>基于实测数据生成</span><a class="subtle-link" href="../cards/pro5000-1017.html">HTML 版 ↗</a></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

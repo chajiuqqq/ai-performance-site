@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek V4.1 Flash NVFP4 / TP8 RTX PRO 5000: context sweep · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds41-flash-nvfp4-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DeepSeek V4.1 Flash NVFP4 / TP8 RTX PRO 5000: context sweep</h1><p class="doc-meta"><a href="performance-context-20261013.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#configuration-and-method">Configuration and method</a></li><li><a href="#aggregate-output-tps-tokenss">Aggregate output TPS (tokens/s)</a></li><li><a href="#tpot-p50-ms">TPOT p50 (ms)</a></li><li><a href="#ttft-p50-seconds">TTFT p50 (seconds)</a></li><li><a href="#effective-accepted-length-tokensverifier-step">Effective accepted length (tokens/verifier step)</a></li><li><a href="#historical-original-checkpoint-comparison">Historical original-checkpoint comparison</a></li><li><a href="#cold-prefill-and-final-health">Cold prefill and final health</a></li><li><a href="#artifacts-and-reproduction">Artifacts and reproduction</a></li></ul></details>
+<p>Measured 2026-10-13 on eight RTX PRO 5000 72GB Blackwell GPUs, using the running NVFP4 service at <code>benchmark-host.invalid:8000</code>. All 24 context/concurrency windows passed the shared validity checks.</p>
+<p>The 121856-token input reduces C32 aggregate throughput by 4.5% relative to this suite's short-prompt window, while TTFT p50 rises from 0.869 to 3.289 seconds. High-concurrency throughput is close to the historical original-checkpoint sweep. C2 remains weak and is materially below that historical sweep; its different historical short-prompt results are discussed below.</p>
+<h2 id="configuration-and-method">Configuration and method</h2>
+<p>Pinned image <code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code>, with the native NVFP4 dispatch overlay documented in <a href="../README.html">README.md</a>. Checkpoint revision <code>3431dde3247c13b5957f682b1e3c6fcae2566079</code>. vLLM <code>0.1.dev21823+g19f2c20ed</code>; driver 595.99.02; 300 W GPU power limit.</p>
+<p>TP8/DCP1, B12X autotune, adaptive DSpark K7 with cost-scale 0.5, RAM Engram, 131072 total context, 32 request slots, 4096 prefill budget, GPU-only prefix cache, and measured shared logical KV budget 7,442,674 tokens. These settings match the short-prompt comparison.</p>
+<p><code>llm_decode_bench.py</code> v0.7.9, loopback client, one window per cell, 15-second initial warmup, 30-second steady measurement windows after full concurrency readiness, temperature 1/top-p 0.95, respect EOS, max output 8192, and exact token targeting. Context zero means zero extra padding; its actual input is 91 tokens. Other usage inputs exactly match 4096/32768/121856.</p>
+<p>The nominal 128K scenario reserves output and calibration space within the 131072 total limit, so its actual input is 121856 (119K), not 131072. Prefix-cache reuse is allowed inside a tool run; this measures warmed decode rather than cold long-prompt prefill or fully distinct-prefix capacity.</p>
+<h2 id="aggregate-output-tps-tokenss">Aggregate output TPS (tokens/s)</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Concurrency</th>
+<th style="text-align: right;">Short prompt</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">121856</th>
+<th style="text-align: right;">121856 vs short</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">46.11</td>
+<td style="text-align: right;">45.45</td>
+<td style="text-align: right;">45.15</td>
+<td style="text-align: right;">44.77</td>
+<td style="text-align: right;">-2.9%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">57.66</td>
+<td style="text-align: right;">55.78</td>
+<td style="text-align: right;">54.56</td>
+<td style="text-align: right;">55.57</td>
+<td style="text-align: right;">-3.6%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">319.42</td>
+<td style="text-align: right;">292.69</td>
+<td style="text-align: right;">301.33</td>
+<td style="text-align: right;">302.58</td>
+<td style="text-align: right;">-5.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">430.73</td>
+<td style="text-align: right;">434.44</td>
+<td style="text-align: right;">421.55</td>
+<td style="text-align: right;">421.48</td>
+<td style="text-align: right;">-2.1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">781.21</td>
+<td style="text-align: right;">799.04</td>
+<td style="text-align: right;">770.67</td>
+<td style="text-align: right;">739.59</td>
+<td style="text-align: right;">-5.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1236.85</td>
+<td style="text-align: right;">1250.60</td>
+<td style="text-align: right;">1229.04</td>
+<td style="text-align: right;">1180.90</td>
+<td style="text-align: right;">-4.5%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tpot-p50-ms">TPOT p50 (ms)</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Concurrency</th>
+<th style="text-align: right;">Short prompt</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">121856</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">21.38</td>
+<td style="text-align: right;">21.97</td>
+<td style="text-align: right;">21.98</td>
+<td style="text-align: right;">22.12</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">33.31</td>
+<td style="text-align: right;">35.10</td>
+<td style="text-align: right;">34.58</td>
+<td style="text-align: right;">34.19</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12.05</td>
+<td style="text-align: right;">13.02</td>
+<td style="text-align: right;">12.88</td>
+<td style="text-align: right;">12.80</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">17.77</td>
+<td style="text-align: right;">17.60</td>
+<td style="text-align: right;">18.38</td>
+<td style="text-align: right;">18.61</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">19.53</td>
+<td style="text-align: right;">19.57</td>
+<td style="text-align: right;">20.34</td>
+<td style="text-align: right;">20.94</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">24.77</td>
+<td style="text-align: right;">25.07</td>
+<td style="text-align: right;">25.27</td>
+<td style="text-align: right;">26.31</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ttft-p50-seconds">TTFT p50 (seconds)</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Concurrency</th>
+<th style="text-align: right;">Short prompt</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">121856</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">0.300</td>
+<td style="text-align: right;">0.373</td>
+<td style="text-align: right;">0.469</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.451</td>
+<td style="text-align: right;">0.460</td>
+<td style="text-align: right;">0.557</td>
+<td style="text-align: right;">0.610</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.458</td>
+<td style="text-align: right;">0.652</td>
+<td style="text-align: right;">0.704</td>
+<td style="text-align: right;">0.966</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.606</td>
+<td style="text-align: right;">0.677</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">1.296</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">0.747</td>
+<td style="text-align: right;">1.136</td>
+<td style="text-align: right;">1.857</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.869</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">1.198</td>
+<td style="text-align: right;">3.289</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="effective-accepted-length-tokensverifier-step">Effective accepted length (tokens/verifier step)</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Concurrency</th>
+<th style="text-align: right;">Short prompt</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">121856</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.69</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">1.68</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">1.27</td>
+<td style="text-align: right;">1.37</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.48</td>
+<td style="text-align: right;">2.30</td>
+<td style="text-align: right;">2.35</td>
+<td style="text-align: right;">2.43</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2.43</td>
+<td style="text-align: right;">2.45</td>
+<td style="text-align: right;">2.40</td>
+<td style="text-align: right;">2.48</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2.40</td>
+<td style="text-align: right;">2.46</td>
+<td style="text-align: right;">2.41</td>
+<td style="text-align: right;">2.43</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">2.29</td>
+<td style="text-align: right;">2.31</td>
+<td style="text-align: right;">2.33</td>
+</tr>
+</tbody>
+</table></div>
+<p>TPOT p50 is the percentile of per-request average TPOT, excluding TTFT; it is not a percentile over all individual token intervals. Aggregate TPS and request TPOT cover different observation intervals. TTFT samples are small, especially C1/C2.</p>
+<h2 id="historical-original-checkpoint-comparison">Historical original-checkpoint comparison</h2>
+<p>The original context sweep is <a href="../../ds41-flash-pro5000-tp8/performance-context-cs05-20261010.html">performance-context-cs05-20261010.md</a>. It also used one window per cell. These are historical measurements, not a same-session A/B run.</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th style="text-align: right;">Concurrency</th>
+<th style="text-align: right;">Original TPS</th>
+<th style="text-align: right;">NVFP4 TPS</th>
+<th style="text-align: right;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>short</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">48.25</td>
+<td style="text-align: right;">46.11</td>
+<td style="text-align: right;">-4.4%</td>
+</tr>
+<tr>
+<td>short</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">82.71</td>
+<td style="text-align: right;">57.66</td>
+<td style="text-align: right;">-30.3%</td>
+</tr>
+<tr>
+<td>short</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">422.01</td>
+<td style="text-align: right;">430.73</td>
+<td style="text-align: right;">+2.1%</td>
+</tr>
+<tr>
+<td>short</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">764.76</td>
+<td style="text-align: right;">781.21</td>
+<td style="text-align: right;">+2.2%</td>
+</tr>
+<tr>
+<td>short</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1240.03</td>
+<td style="text-align: right;">1236.85</td>
+<td style="text-align: right;">-0.3%</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">48.34</td>
+<td style="text-align: right;">45.45</td>
+<td style="text-align: right;">-6.0%</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">83.40</td>
+<td style="text-align: right;">55.78</td>
+<td style="text-align: right;">-33.1%</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">311.68</td>
+<td style="text-align: right;">292.69</td>
+<td style="text-align: right;">-6.1%</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">423.86</td>
+<td style="text-align: right;">434.44</td>
+<td style="text-align: right;">+2.5%</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">773.63</td>
+<td style="text-align: right;">799.04</td>
+<td style="text-align: right;">+3.3%</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1257.81</td>
+<td style="text-align: right;">1250.60</td>
+<td style="text-align: right;">-0.6%</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">48.22</td>
+<td style="text-align: right;">45.15</td>
+<td style="text-align: right;">-6.4%</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">83.56</td>
+<td style="text-align: right;">54.56</td>
+<td style="text-align: right;">-34.7%</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">306.17</td>
+<td style="text-align: right;">301.33</td>
+<td style="text-align: right;">-1.6%</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">412.91</td>
+<td style="text-align: right;">421.55</td>
+<td style="text-align: right;">+2.1%</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">767.61</td>
+<td style="text-align: right;">770.67</td>
+<td style="text-align: right;">+0.4%</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1234.44</td>
+<td style="text-align: right;">1229.04</td>
+<td style="text-align: right;">-0.4%</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">48.06</td>
+<td style="text-align: right;">44.77</td>
+<td style="text-align: right;">-6.8%</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">82.90</td>
+<td style="text-align: right;">55.57</td>
+<td style="text-align: right;">-33.0%</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">323.59</td>
+<td style="text-align: right;">302.58</td>
+<td style="text-align: right;">-6.5%</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">410.56</td>
+<td style="text-align: right;">421.48</td>
+<td style="text-align: right;">+2.7%</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">737.79</td>
+<td style="text-align: right;">739.59</td>
+<td style="text-align: right;">+0.2%</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1184.04</td>
+<td style="text-align: right;">1180.90</td>
+<td style="text-align: right;">-0.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The C4 cell of the original short-context sweep was invalid, so this comparison does not use it. All original C4 context-specific values and all current C4 values remain available in the respective raw files.</p>
+<p>At C2 the historical context sweep recorded about 83 tok/s, while this NVFP4 sweep records 55-58 tok/s. The original matched short-prompt tuned suite instead recorded a two-window median of 61.26 tok/s, compared with 56.68 for NVFP4 (see <a href="performance-20261013.html">the matched short-prompt report</a>). This large difference between original suites limits causal interpretation. No NVFP4-specific adaptive-cost scan or kernel profiling was performed. The reused cost-scale 0.5 has not been established as optimal for NVFP4.</p>
+<h2 id="cold-prefill-and-final-health">Cold prefill and final health</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Nominal input</th>
+<th style="text-align: right;">Actual input</th>
+<th style="text-align: right;">TPS</th>
+<th style="text-align: right;">TTFT (s)</th>
+<th style="text-align: right;">Samples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8192</td>
+<td style="text-align: right;">8194</td>
+<td style="text-align: right;">9706</td>
+<td style="text-align: right;">0.844</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">32770</td>
+<td style="text-align: right;">10339</td>
+<td style="text-align: right;">3.169</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>This second prefill run records 9706/10339 tok/s; the first was 9611/9813. Client prefill rate is input tokens divided by TTFT and includes service overhead. The variation is retained rather than selecting the faster run.</p>
+<p>The successful patched container remained healthy and had zero restarts and no OOM. The complete validation workflow finished at 2026-10-13 07:24:00 UTC. Final GPU allocation was 70,161-70,207 MiB per GPU; see <code>../evidence/oneshot-on/final-gpu.csv</code>. The earlier unpatched loading failure is preserved separately and is not included in these successful-run claims.</p>
+<h2 id="artifacts-and-reproduction">Artifacts and reproduction</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">bench-full-20261013T070503Z/</span> contains all four decode JSONs, <code>prefill.json</code>, tool logs, <code>manifest.json</code>, <code>samples.csv</code>, and <code>summary.md</code>. Final service evidence is in <code>../evidence/oneshot-on/server-final.log</code>, <code>../evidence/oneshot-on/final-container.json</code>, <code>../evidence/oneshot-on/final-gpu.csv</code>, and <code>../evidence/oneshot-on/validation-status.json</code>.</p>
+<p>Remote directory: <code>/home/user/ds41-flash-nvfp4-tp8/bench-full-20261013T070503Z</code>. Container output: <code>/cache/bench-full-20261013T070503Z</code>.</p>
+<pre><code class="language-bash">python3 /home/user/benchmark/run.py /cache/bench-nvfp4-context-new \
+  --container ds41-flash-nvfp4-tp8 --model DeepSeek-V4.1-Flash-NVFP4 \
+  --suite full --rounds 1 --kv-budget 7442674 \
+  --local-dir /home/user/ds41-flash-nvfp4-tp8/bench-nvfp4-context-new
+</code></pre>
+<p>Use the actual KV budget from startup logs if settings change. More rounds would be needed to characterize small differences and latency variability. These functional/throughput checks do not evaluate long-context answer accuracy.</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>权重与 KV 显存占用对比：DeepSeek-V4-Flash-0731 / DeepSeek-V4.1-Flash / Kimi-K2.5-NVFP4 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../archive.html#reference">← 测试归档</a></p>
+<article class="document"><h1>权重与 KV 显存占用对比：DeepSeek-V4-Flash-0731 / DeepSeek-V4.1-Flash / Kimi-K2.5-NVFP4</h1><p class="doc-meta"><a href="model-weight-kv-size-comparison.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E5%8F%A3%E5%BE%84%E4%B8%8E%E7%BB%9F%E4%B8%80%E7%BB%B4%E5%BA%A6">口径与统一维度</a></li><li><a href="#%E6%80%BB%E8%A7%88">总览</a></li><li><a href="#1-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D%E5%AE%9E%E9%99%85%E5%8D%A0%E7%94%A8">1. 模型权重实际占用</a></li><li><a href="#2-kv-%E5%A4%A7%E5%B0%8F">2. KV 大小</a></li><li><a href="#3-%E7%BB%93%E8%AE%BA%E4%B8%8E%E9%99%90%E5%88%B6">3. 结论与限制</a></li><li><a href="#%E8%AF%81%E6%8D%AE%E7%B4%A2%E5%BC%95">证据索引</a></li></ul></details>
+<p>整理日期 2026-10-14。<strong>仅使用已有数据</strong>（两份部署 README、启动日志、性能报告，
+用户提供的 Kimi-K2.5-NVFP4 测试截图、TP8 配置与启动命令，以及公开的 SGLang 源码/文档
+和 <code>nvidia/Kimi-K2.5-NVFP4</code> 仓库元数据），未重新部署、未连接远端、未新增测试。
+归档数据标注来源路径，截图与外部来源标注来源；缺失数据统一用 <code>-</code>。</p>
+<h2 id="口径与统一维度">口径与统一维度</h2>
+<ul>
+<li>DeepSeek 归档单位为 <strong>GiB</strong>（1 GiB = 2³⁰ B）。显存总量取启动日志的 <code>device total</code> 可用值，
+  不是卡的标称容量：PRO 6000 96GB → 94.97 GiB，PRO 5000 72GB → 71.12 GiB。</li>
+<li>Kimi 截图标为 <strong>GB</strong>，但算术校验显示它是二进制 GiB：<code>328,538 tokens × 35,136 B =
+  11,543,511,168 B = 10.75 GiB</code>，与截图的 “10.75” 逐位吻合；若按十进制 GB 应为 11.54。
+  本文保留截图原文的 “GB” 字样，数值按 GiB 解读。</li>
+<li>三份部署的“每卡”= 每个 TP rank。Kimi 使用 8 张卡，配置为 TP8（用户补充确认）；
+  单卡显存账按截图原文记录。</li>
+<li>KV 统一成三个可比维度：<strong>每卡 KV 池（GiB）/ 上报逻辑 KV tokens / 密度（tokens·GiB⁻¹）</strong>，
+  Kimi 缺失的统一单位数据填 <code>-</code>。密度与每 token 字节数均为该部署的<strong>每卡有效值</strong>，
+  受 TP 数、缓存布局和运行配置影响，不代表模型固有的 KV 字节数。</li>
+<li>跨 TP 比较同时提供“全卡每 1M 逻辑 tokens 的 KV 池预算”：每卡数值乘实际参与卡数。
+  逻辑 KV tokens 不再乘 TP。该值由池容量反推，用于部署预算比较，不是逐请求增量显存实测。</li>
+<li>上报 KV tokens 是<strong>请求共享的逻辑总量</strong>，不是单请求上下文上限
+  （0731 <code>max_model_len=1048576</code>；4.1f <code>max_model_len=131072</code>）。</li>
+</ul>
+<h2 id="总览">总览</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>DeepSeek-V4-Flash-0731</th>
+<th>DeepSeek-V4.1-Flash</th>
+<th>Kimi-K2.5-NVFP4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据来源</td>
+<td>0731 部署归档，v10</td>
+<td>4.1f 部署归档，v6 A/B off</td>
+<td>用户提供的测试截图</td>
+</tr>
+<tr>
+<td>卡型 / 卡数</td>
+<td>RTX PRO 6000 96GB × 2</td>
+<td>RTX PRO 5000 72GB × 8</td>
+<td>RTX PRO 6000 96GB × 8</td>
+</tr>
+<tr>
+<td>TP</td>
+<td>2</td>
+<td>8</td>
+<td>8（用户确认）</td>
+</tr>
+<tr>
+<td>权重量化</td>
+<td><code>deepseek_v4_fp8</code></td>
+<td>-</td>
+<td>NVFP4（用户注明）</td>
+</tr>
+<tr>
+<td>KV dtype</td>
+<td>FP8</td>
+<td>FP8</td>
+<td><code>fp8_e4m3</code>（默认 <code>auto</code> 解析，未显式指定，见 §2.4）</td>
+</tr>
+<tr>
+<td>单独的每卡模型加载占用</td>
+<td>-</td>
+<td>50.14 GiB（<code>Model loading took</code>）</td>
+<td>62.5 GB（截图“模型权重”）</td>
+</tr>
+<tr>
+<td>每卡权重 + non-torch</td>
+<td>82.2 GiB（合并口径）</td>
+<td>52.17 GiB</td>
+<td>-</td>
+</tr>
+<tr>
+<td>全卡模型加载占用合计</td>
+<td>-</td>
+<td>≈401.12 GiB（50.14 × 8）</td>
+<td>≈500 GB（62.5 × 8，按单卡账等量外推）</td>
+</tr>
+<tr>
+<td>全卡权重 + non-torch 合计</td>
+<td>≈164.4 GiB（82.2 × 2）</td>
+<td>≈417.36 GiB（52.17 × 8）</td>
+<td>-</td>
+</tr>
+<tr>
+<td>每卡静态开销（截图口径，CUDA Graph/NCCL 等）</td>
+<td>-</td>
+<td>-</td>
+<td>19.8 GB</td>
+</tr>
+<tr>
+<td>每卡非 KV 固定预算（各来源口径）</td>
+<td>≈83.95 GiB</td>
+<td>≈54.95 GiB</td>
+<td>≈82.3 GB（62.5 + 19.8）</td>
+</tr>
+<tr>
+<td>主机内存额外占用</td>
+<td>-</td>
+<td>Engram 表 188.83 GiB（TP8 合计，≈23.6 GiB/rank）</td>
+<td>-</td>
+</tr>
+<tr>
+<td>显存预算参数</td>
+<td><code>gpu_memory_utilization=0.965</code></td>
+<td><code>gpu_memory_utilization=0.95</code></td>
+<td><code>mem-fraction-static=0.9</code></td>
+</tr>
+<tr>
+<td>KV 池（每卡）</td>
+<td>7.6 GiB</td>
+<td>12.78 GiB</td>
+<td>10.75 GB</td>
+</tr>
+<tr>
+<td>上报 KV tokens / 截图最高 tokens</td>
+<td>1,145,270</td>
+<td>5,236,339（完整验证另报 5,244,362）</td>
+<td>328,538（256K 配置）；328,597（8K 配置）</td>
+</tr>
+<tr>
+<td>KV 密度（每卡预算口径）</td>
+<td>≈150,690 tokens/GiB</td>
+<td>≈409,730 tokens/GiB</td>
+<td>≈30,560 tokens/GiB（由截图两值相除）</td>
+</tr>
+<tr>
+<td>每 token KV（每卡预算口径）</td>
+<td>≈7.0 KiB</td>
+<td>≈2.6 KiB</td>
+<td>≈34.3 KiB（MLA 61 层 × 576 元素 × 1 B，见 §2.4）</td>
+</tr>
+<tr>
+<td>每 1M tokens KV（每卡预算口径）</td>
+<td>≈6.64 GiB</td>
+<td>≈2.44 GiB</td>
+<td>≈32.72 GiB</td>
+</tr>
+<tr>
+<td>每 1M tokens KV（全卡预算口径）</td>
+<td>≈13.27 GiB（TP2）</td>
+<td>≈19.53 GiB（TP8）</td>
+<td>≈261.8 GiB（TP8 ×8，KV 复制假设未核验）</td>
+</tr>
+<tr>
+<td>单卡剩余显存</td>
+<td>-</td>
+<td>-</td>
+<td>2.95 GB（256K 配置）；5.95 GB（8K 配置）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>合计值表示各卡占用之和，可能含复制参数或运行时开销，不等于磁盘 checkpoint 大小。
+Kimi 两个 0.9 配置的 KV 接近，但剩余显存不同，保留各自读数。
+两种显存预算参数的实现口径未核验，不把相同小数当成完全等价配置。</p>
+</blockquote>
+<h2 id="1-模型权重实际占用">1. 模型权重实际占用</h2>
+<h3 id="0731pro-6000-96gbtp2util-0965">0731（PRO 6000 96GB，TP2，util 0.965）</h3>
+<p>vLLM 启动日志的每 rank 显存账（与利用率无关的固定部分）：</p>
+<pre><code>device total              94.97 GiB
+weights + non-torch       82.2  GiB     &lt;- 权重与非 PyTorch 开销合并
+peak activation           1.2   GiB
+CUDA graph pool           0.55  GiB
+固定开销合计              83.95 GiB     (88.4% of 94.97)
+利用率下限                0.884
+</code></pre>
+<ul>
+<li>归档里<strong>没有</strong>单独的 <code>Model loading took … GiB</code> 行，只有合并值 82.2 GiB。
+  纯权重占用填 <code>-</code>，不借用其他模型的 non-torch 开销反推。</li>
+<li>该部署 checkpoint 的磁盘实际字节数为 <code>-</code>。仓库旧文档的“~200GB”是近似说明；
+  2026-07-22 的 <code>DeepSeek-V4-Flash</code> 159.6 GB 清单早于 0731，
+  不能证明本部署的 <code>DeepSeek-V4-Flash-0731</code> 权重大小，因此不纳入实测表。</li>
+</ul>
+<p>证据：<code>deployments/ds4-flash-0731/v10/reports/performance-20261011-tp2-u965.md:29-42</code>、
+<code>deployments/ds4-flash-0731/reports/tp-sweep.md:207-209</code></p>
+<h3 id="41fpro-5000-72gbtp8util-095">4.1f（PRO 5000 72GB，TP8，util 0.95）</h3>
+<p>启动日志逐 rank 一致：</p>
+<pre><code>Model loading took           50.14 GiB     &lt;- 模型加载显存，8 个 rank 全部相同
+consumed memory (weights+non-torch) 52.17 GiB
+peak activation               0.83 GiB
+CUDAGraph memory              1.95 GiB  (实测区间 1.93–1.95)
+固定开销合计                 54.95 GiB  (77.3% of 71.12)
+device free on startup        69.45/71.12 GiB
+</code></pre>
+<ul>
+<li>模型加载显存合计 ≈ 50.14 × 8 = <strong>401.12 GiB</strong>，保留日志口径，
+  不据此推断磁盘 checkpoint 的实际字节数；磁盘大小填 <code>-</code>。</li>
+<li><strong>Engram 表不在 GPU 上</strong>：<code>Engram mapped-host RAM: 188.83 GiB packed tables across TP8</code>，
+  每 rank 两层各 11.80 GiB，合计 23.60 GiB/rank。这是 pinned host RAM，
+  计入主机内存预算而不是卡上显存。</li>
+</ul>
+<p>证据：<code>deployments/ds41-flash-pro5000-tp8/bench-oneshot-ab-20261013/off/server.log:22,105-112,145,164-172,295-310</code>、
+<code>deployments/ds41-flash-pro5000-tp8/README.md:240</code>、
+<code>models/deepseek-v4.1-flash/r37/release.md:66-67</code></p>
+<h3 id="kimi-k25-nvfp48-pro-6000-96gbtp8">Kimi-K2.5-NVFP4（8 × PRO 6000 96GB，TP8）</h3>
+<p>用户提供的启动命令（SGLang）：</p>
+<pre><code class="language-bash">sglang serve --model-path /mnt/modules/Kimi-K2.5-NVFP4 \
+  --tp 8 \
+  --trust-remote-code \
+  --tool-call-parser kimi_k2 \
+  --reasoning-parser kimi_k2 \
+  --quantization modelopt_fp4 \
+  --mem-fraction-static 0.9 \
+  --context-length 8192
+</code></pre>
+<p>该命令<strong>没有传 <code>--kv-cache-dtype</code></strong>，KV dtype 走 SGLang 默认值 <code>auto</code>；
+在本 checkpoint 上 <code>auto</code> 解析为 FP8 E4M3，依据见 §2.4。</p>
+<p>截图给出的“满载”单卡账如下，单位沿用原图的 GB：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align: right;">单卡占用</th>
+<th style="text-align: right;">8 卡合计（按单卡账等量外推）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型权重</td>
+<td style="text-align: right;">62.5 GB</td>
+<td style="text-align: right;">≈500 GB</td>
+</tr>
+<tr>
+<td>静态开销（CUDA Graph/NCCL 等）</td>
+<td style="text-align: right;">19.8 GB</td>
+<td style="text-align: right;">≈158.4 GB</td>
+</tr>
+<tr>
+<td>KV Cache 池</td>
+<td style="text-align: right;">10.75 GB</td>
+<td style="text-align: right;">≈86 GB</td>
+</tr>
+<tr>
+<td>安全余量（Free）</td>
+<td style="text-align: right;">2.95 GB</td>
+<td style="text-align: right;">≈23.6 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>该单卡账合计为 96 GB，与截图的标称容量账一致；缺少原始日志，
+无法将 19.8 GB 继续拆成图池、通信池和其他开销。
+截图 “GB” 的含义由 §2.4 的算术自检确定为二进制 GiB。
+8 卡合计是算术外推，未有逐卡快照核验。
+TP8 与启动命令由用户补充确认。模型磁盘占用、主机 RAM 占用、镜像版本及测试日期均为 <code>-</code>。</p>
+<p>证据：本次对话中用户提供的 Kimi-K2.5-NVFP4 测试截图、TP8 配置与启动命令。</p>
+<h2 id="2-kv-大小">2. KV 大小</h2>
+<h3 id="实测对照">实测对照</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">卡型（可用）</th>
+<th style="text-align: right;">util</th>
+<th style="text-align: right;">每卡 KV</th>
+<th style="text-align: right;">上报 KV tokens</th>
+<th style="text-align: right;">密度 tokens/GiB</th>
+<th style="text-align: right;">每 token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0731（v10，TP2，KK 镜像）</td>
+<td style="text-align: right;">PRO 6000 96GB（94.97 GiB）</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">7.6 GiB</td>
+<td style="text-align: right;">1,145,270</td>
+<td style="text-align: right;">≈150,690</td>
+<td style="text-align: right;">≈7.0 KiB</td>
+</tr>
+<tr>
+<td>0731（v2，TP2，KK 镜像）</td>
+<td style="text-align: right;">PRO 6000 96GB</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">8.55 GiB</td>
+<td style="text-align: right;">1,288,411</td>
+<td style="text-align: right;">≈150,690</td>
+<td style="text-align: right;">≈7.0 KiB</td>
+</tr>
+<tr>
+<td>0731（v1，旧 r27 镜像）</td>
+<td style="text-align: right;">PRO 6000 96GB</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">17.99 GiB</td>
+<td style="text-align: right;">1,658,649</td>
+<td style="text-align: right;">≈92,200</td>
+<td style="text-align: right;">≈11.6 KiB</td>
+</tr>
+<tr>
+<td>4.1f（v6，TP8）</td>
+<td style="text-align: right;">PRO 5000 72GB（71.12 GiB）</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">12.78 GiB</td>
+<td style="text-align: right;">5,236,339</td>
+<td style="text-align: right;">≈409,730</td>
+<td style="text-align: right;">≈2.6 KiB</td>
+</tr>
+<tr>
+<td>Kimi-K2.5-NVFP4（TP8，8K 配置）</td>
+<td style="text-align: right;">8 × PRO 6000 96GB</td>
+<td style="text-align: right;">0.9（<code>mem-fraction-static</code>）</td>
+<td style="text-align: right;">10.75 GiB</td>
+<td style="text-align: right;">328,597（截图最高 tokens）</td>
+<td style="text-align: right;">≈30,560</td>
+<td style="text-align: right;">≈34.3 KiB</td>
+</tr>
+<tr>
+<td>Kimi-K2.5-NVFP4（TP8，128K 配置）</td>
+<td style="text-align: right;">8 × PRO 6000 96GB</td>
+<td style="text-align: right;">0.8（<code>mem-fraction-static</code>）</td>
+<td style="text-align: right;">1.34 GiB</td>
+<td style="text-align: right;">40,898（截图最高 tokens）</td>
+<td style="text-align: right;">≈30,560</td>
+<td style="text-align: right;">≈34.3 KiB</td>
+</tr>
+<tr>
+<td>Kimi-K2.5-NVFP4（TP8，256K 配置）</td>
+<td style="text-align: right;">8 × PRO 6000 96GB</td>
+<td style="text-align: right;">0.9（<code>mem-fraction-static</code>）</td>
+<td style="text-align: right;">10.75 GiB</td>
+<td style="text-align: right;">328,538（截图最高 tokens）</td>
+<td style="text-align: right;">≈30,560</td>
+<td style="text-align: right;">≈34.3 KiB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>0731 的 150,690 tokens/GiB 是报告里给出的实测密度（<code>performance-20261011-tp2-u965.md:39</code>）；
+  4.1f 的密度由 5,236,339 ÷ 12.78 GiB 得出。</li>
+<li>4.1f 的 v6 完整验证（<code>bench-oneshot-off-ctx-20261013</code>）KV 预算为 <strong>5,244,362</strong> tokens，
+  与 A/B off 启动的 5,236,339 差异来自 block 取整与启动间波动，不构成配置版本差异。</li>
+<li>0731 的 v1 使用 TP3，v10 使用 TP2，镜像与调度参数也不同。
+  两者的每卡有效密度差约 1.63 倍，不能单独归因于镜像。</li>
+<li>Kimi 的最高 tokens 与 DeepSeek 的上报逻辑池容量并列保留，但截图缺少字段定义，
+  不将它解读为已验证的单请求最大输入长度。</li>
+<li>Kimi 的密度与每 token 值是截图两列相除 + MLA 尺寸自检的结果（见下节），不是日志直出；
+  三行互相一致，但来源仍为截图。</li>
+</ul>
+<p>证据：<code>deployments/ds4-flash-0731/v10/reports/performance-20261011-tp2-u965.md:39,44-50</code>、
+<code>deployments/ds4-flash-0731/v1/logs/original-runtime.log:7-8</code>、
+<code>deployments/ds41-flash-pro5000-tp8/bench-oneshot-ab-20261013/off/server.log:214,218</code>、
+<code>deployments/ds41-flash-pro5000-tp8/README.md:240</code></p>
+<h3 id="kimi-截图的三组原始参数">Kimi 截图的三组原始参数</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;"><code>--mem-fraction-static</code></th>
+<th style="text-align: right;"><code>--context-length</code></th>
+<th style="text-align: right;">单卡 KV（原图）</th>
+<th style="text-align: right;">最高 tokens（原图）</th>
+<th style="text-align: right;">单卡显存剩余（原图）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">8192（8K）</td>
+<td style="text-align: right;">10.75 GB</td>
+<td style="text-align: right;">328,597</td>
+<td style="text-align: right;">5.95 GB</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">131072（128K）</td>
+<td style="text-align: right;">1.34 GB</td>
+<td style="text-align: right;">40,898</td>
+<td style="text-align: right;">15.24 GB</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">262144（256K）</td>
+<td style="text-align: right;">10.75 GB</td>
+<td style="text-align: right;">328,538</td>
+<td style="text-align: right;">2.95 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>0.8 / 128K 行的最高 tokens 为 40,898，低于配置的 context length 131072，
+保留原图读数，不将配置值当作已经成功完成的上下文测试长度。
+“满载账”的 2.95 GB Free 对应 256K 行；8K 行另有 5.95 GB 的剩余记录，
+截图未说明差异原因，不合并为一个余量。</p>
+<h3 id="kimi-kv-dtype默认-auto-解析为-fp8-e4m3">Kimi KV dtype：默认 <code>auto</code> 解析为 FP8 E4M3</h3>
+<p>启动命令没有传 <code>--kv-cache-dtype</code>，走 SGLang 默认值 <code>auto</code>。<strong><code>auto</code> 不是无条件 FP8</strong>，
+它按 checkpoint 的量化元数据解析，链路如下：</p>
+<ol>
+<li>SGLang 文档：<code>--kv-cache-dtype</code> 默认 <code>auto</code>，含义是“use model data type”；
+   显式启用 FP8 需要传 <code>--kv-cache-dtype fp8_e4m3</code> / <code>fp8_e5m2</code>。</li>
+<li>SGLang 源码 <code>python/sglang/srt/mem_cache/kv_cache_dtype.py::configure_kv_cache_dtype</code>：
+   <code>auto</code> 分支读取 <code>quant_config.kv_cache_quant_algo</code>，<strong>仅当该值为字符串 <code>"FP8"</code></strong> 时
+   解析为 <code>torch.float8_e4m3fn</code>；否则回落到 <code>model_dtype</code>（本 checkpoint 为 bf16）。</li>
+<li><code>nvidia/Kimi-K2.5-NVFP4</code> 的量化元数据声明了 FP8 KV：
+   - <code>hf_quant_config.json</code> → <code>"quantization": {"quant_algo": "NVFP4", "kv_cache_quant_algo": "FP8", ...}</code>
+   - <code>config.json</code> → <code>quantization_config.kv_cache_scheme = {"type": "float", "num_bits": 8, "dynamic": false}</code>；
+     SGLang 的 <code>ModelOptFp4Config.from_config()</code> 在缺 <code>kv_cache_quant_algo</code> 时由该字段推导为 <code>"FP8"</code>。</li>
+</ol>
+<p><strong>结论：默认就是 FP8，解析结果为 <code>fp8_e4m3</code>，无需显式传参。</strong></p>
+<p>算术自检（同时解释了截图 “GB” 实为 GiB）：
+Kimi-K2.5 是 DeepSeek-V3 架构的 MLA 模型，<code>num_hidden_layers=61</code>、
+<code>kv_lora_rank=512</code>、<code>qk_rope_head_dim=64</code>，每 token 压缩 KV = 61 × (512 + 64) = <strong>35,136 元素</strong>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>截图行</th>
+<th style="text-align: right;">最高 tokens</th>
+<th style="text-align: right;">× 35,136 B</th>
+<th>折算</th>
+<th style="text-align: right;">截图值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.9 / 256K</td>
+<td style="text-align: right;">328,538</td>
+<td style="text-align: right;">11,543,511,168 B</td>
+<td>10.750 GiB / 11.54 GB</td>
+<td style="text-align: right;">10.75 GB</td>
+</tr>
+<tr>
+<td>0.9 / 8K</td>
+<td style="text-align: right;">328,597</td>
+<td style="text-align: right;">11,545,584,192 B</td>
+<td>10.752 GiB / 11.55 GB</td>
+<td style="text-align: right;">10.75 GB</td>
+</tr>
+<tr>
+<td>0.8 / 128K</td>
+<td style="text-align: right;">40,898</td>
+<td style="text-align: right;">1,436,992,128 B</td>
+<td>1.338 GiB / 1.44 GB</td>
+<td style="text-align: right;">1.34 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>三行都在 <strong>1 字节/元素（FP8）</strong> 下与截图逐位吻合；若是 bf16（2 字节），同样容量只能装约一半 tokens。
+因此截图数据同时支持两个判断：(a) 默认 KV 按 FP8 分配；(b) 截图的 “GB” 是二进制 GiB。</p>
+<p>限制：该结论依赖 <code>/mnt/modules/Kimi-K2.5-NVFP4</code> 保留原始量化元数据。若本地重新量化，
+或删除/改写了 <code>hf_quant_config.json</code> 与 <code>config.json</code> 里的 <code>quantization_config</code>，
+<code>auto</code> 会回落到 bf16。本地副本未核验。</p>
+<p>来源：SGLang <code>Server Arguments</code> 文档与 <code>kv_cache_dtype.py</code> 源码（公开）；
+<code>nvidia/Kimi-K2.5-NVFP4</code> 的 <code>hf_quant_config.json</code>、<code>config.json</code>（公开仓库，未下载权重）。</p>
+<h3 id="统一到-pro-6000-96gb-的估算">统一到 PRO 6000 96GB 的估算</h3>
+<p>用 <code>KV_GiB ≈ util × 94.97 − 固定开销</code> 换算，固定开销按各自实测值代入
+（0731 83.95 GiB；4.1f 54.95 GiB），密度按上表实测值：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">util</th>
+<th style="text-align: right;">预算</th>
+<th style="text-align: right;">固定开销</th>
+<th style="text-align: right;">KV/rank</th>
+<th style="text-align: right;">估算 KV tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0731（实测，本来就是 PRO 6000）</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">91.65 GiB</td>
+<td style="text-align: right;">83.95</td>
+<td style="text-align: right;">7.60 GiB</td>
+<td style="text-align: right;">1,145,270（实测）</td>
+</tr>
+<tr>
+<td>0731（估算）</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">90.22 GiB</td>
+<td style="text-align: right;">83.95</td>
+<td style="text-align: right;">6.27 GiB</td>
+<td style="text-align: right;">≈945,000</td>
+</tr>
+<tr>
+<td>4.1f（估算）</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">90.22 GiB</td>
+<td style="text-align: right;">54.95</td>
+<td style="text-align: right;">35.27 GiB</td>
+<td style="text-align: right;">≈14,450,000</td>
+</tr>
+<tr>
+<td>4.1f（估算）</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">91.65 GiB</td>
+<td style="text-align: right;">54.95</td>
+<td style="text-align: right;">36.70 GiB</td>
+<td style="text-align: right;">≈15,040,000</td>
+</tr>
+<tr>
+<td>Kimi-K2.5-NVFP4（截图实测，原单位 GB）</td>
+<td style="text-align: right;">0.9（<code>mem-fraction-static</code>）</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">82.3 GB（权重 + 静态开销）</td>
+<td style="text-align: right;">10.75 GB</td>
+<td style="text-align: right;">328,538 / 328,597（原图，非估算）</td>
+</tr>
+<tr>
+<td>Kimi-K2.5-NVFP4（截图实测，原单位 GB）</td>
+<td style="text-align: right;">0.8（<code>mem-fraction-static</code>）</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1.34 GB</td>
+<td style="text-align: right;">40,898（原图，非估算）</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上 DeepSeek 估算保持各自 TP（0731 TP2，4.1f TP8）和运行参数不变，
+只统一卡型与利用率，<strong>没有统一参与卡数</strong>。约 15 倍的逻辑池容量差同时含有
+总卡数、每卡固定开销和缓存布局的影响，不能当作模型固有的 KV 效率倍数。
+Kimi TP8 已在 PRO 6000 上测得，直接保留截图记录；缺少统一单位与预算参数定义，
+不外推其 0.95 / 0.965 的容量。</p>
+<h3 id="单请求长上下文的最低利用率">单请求长上下文的最低利用率</h3>
+<ul>
+<li>0731：一条完整 1M（1,048,576）token 请求需要 <strong>6.96 GiB</strong> KV/rank，
+  对应最低 <code>gpu_memory_utilization ≈ 0.958</code>；0.965 给出 1.09× 的 1M 容量余量。
+  已在 0.965 上实测服务端接受 999,975 prompt tokens 并正常作答。</li>
+<li>4.1f：<code>max_model_len=131072</code>，单请求上限远低于 KV 池容量
+  （启动日志 <code>Maximum concurrency for 131,072 tokens per request: 39.95x</code>），
+  在已归档配置中，一条 131072-token 请求小于上报的逻辑池容量；
+  这不是对所有运行状态的显存保证。</li>
+</ul>
+<h2 id="3-结论与限制">3. 结论与限制</h2>
+<ol>
+<li><strong>权重</strong>：0731 每卡 82.2 GiB 是权重 + non-torch，单独权重为 <code>-</code>；
+   4.1f 每卡模型加载占用 50.14 GiB，8 卡合计约 401.12 GiB，另有 188.83 GiB Engram 在主机内存；
+   Kimi 截图每卡权重 62.5 GB，8 卡等量外推约 500 GB。三者磁盘实际大小均为 <code>-</code>。</li>
+<li><strong>KV</strong>：0731 TP2 为 7.6 GiB/卡、1.145M 逻辑 tokens；
+   4.1f TP8 为 12.78 GiB/卡、5.236M（另一次完整验证 5.244M）逻辑 tokens；
+   Kimi TP8 截图为 10.75 GiB/卡、约 328.5K 最高 tokens，0.8 配置另报 1.34 GiB / 40,898。
+   按 DeepSeek 全卡池预算反推，每 1M 逻辑 tokens 分别约 13.27 / 19.53 GiB；
+   Kimi 每卡约 32.72 GiB/M tokens，但其池是否在 TP 间复制未核验，不与其他两行直接并列。
+   不能仅凭每卡 KiB/token 判断跨 TP 的模型 KV 效率。</li>
+<li><strong>Kimi 的 KV dtype</strong>：启动命令未传 <code>--kv-cache-dtype</code>，走默认 <code>auto</code>；
+   该 checkpoint 的量化元数据声明 <code>kv_cache_quant_algo = "FP8"</code>，
+   SGLang 因此解析为 <code>fp8_e4m3</code>。截图三行 tokens×35,136 B 与池容量逐位吻合，
+   反证其为 1 字节/元素而非 bf16。若本地副本的量化元数据被改动，该默认会回落到 bf16。</li>
+<li><strong>估算口径</strong>：PRO 6000 换算假设 <code>peak activation</code> 与 <code>CUDA graph pool</code> 与 PRO 5000 相同。
+   CUDA graph 池实际随 <code>max_cudagraph_capture_size</code> 变化（0731 用 48，4.1f 用 128），
+  换算结果应视为量级估算而非可复现配置。</li>
+<li><strong>不能混用的口径</strong>：磁盘 checkpoint 大小、模型加载显存和 weights + non-torch 分开记录；
+   Kimi 的 “GB” 经算术自检为 GiB，与另两行同为二进制口径，但仍保留原文字样。
+   KV 密度须同时考虑 TP、镜像、缓存布局和运行参数；两种显存预算参数未证实等价。</li>
+<li>同机另有 4.1f 的 NVFP4 变体（<code>deployments/ds41-flash-nvfp4-pro5000-tp8</code>），
+   每卡权重 44.87 GiB、KV 可用 18.12 GiB/rank，未纳入本文对比。</li>
+</ol>
+<h2 id="证据索引">证据索引</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0731 固定开销 83.95 GiB、KV 密度、util 表</td>
+<td><code>deployments/ds4-flash-0731/v10/reports/performance-20261011-tp2-u965.md</code></td>
+</tr>
+<tr>
+<td>0731 显存账与利用率下限</td>
+<td><code>deployments/ds4-flash-0731/reports/tp-sweep.md</code></td>
+</tr>
+<tr>
+<td>0731 旧 r27 基线 KV（17.99 GiB / 1,658,649）</td>
+<td><code>deployments/ds4-flash-0731/v1/logs/original-runtime.log</code></td>
+</tr>
+<tr>
+<td>0731 当前配置摘要（KV 1,145,270）</td>
+<td><code>deployments/ds4-flash-0731/v10/config.json</code></td>
+</tr>
+<tr>
+<td>4.1f 每卡模型加载显存 50.14 GiB、固定开销 54.95 GiB</td>
+<td><code>deployments/ds41-flash-pro5000-tp8/bench-oneshot-ab-20261013/off/server.log</code></td>
+</tr>
+<tr>
+<td>4.1f Engram 188.83 GiB host RAM</td>
+<td><code>models/deepseek-v4.1-flash/r37/release.md</code>、各 <code>bench-*/server.log</code></td>
+</tr>
+<tr>
+<td>4.1f v6 完整验证 KV 5,244,362；v1 另报每卡 12.75 GiB（不同批次）</td>
+<td><code>deployments/ds41-flash-pro5000-tp8/README.md</code></td>
+</tr>
+<tr>
+<td>4.1f 当前配置（v6）</td>
+<td><code>deployments/ds41-flash-pro5000-tp8/compose.yaml</code></td>
+</tr>
+<tr>
+<td>Kimi 单卡权重 62.5 GB、静态开销 19.8 GB、三组参数与 KV/余量、TP8、启动命令</td>
+<td>用户本次提供的 Kimi-K2.5-NVFP4 测试截图、TP8 配置与 <code>sglang serve</code> 启动命令（本地图片文件路径：<code>-</code>）</td>
+</tr>
+<tr>
+<td>SGLang <code>--kv-cache-dtype</code> 默认值语义</td>
+<td>SGLang 官方 Server Arguments 文档；<code>python/sglang/srt/mem_cache/kv_cache_dtype.py::configure_kv_cache_dtype</code></td>
+</tr>
+<tr>
+<td>Kimi checkpoint 声明 FP8 KV</td>
+<td><code>nvidia/Kimi-K2.5-NVFP4</code> 的 <code>hf_quant_config.json</code>（<code>kv_cache_quant_algo: "FP8"</code>）与 <code>config.json</code>（<code>kv_cache_scheme</code> 8-bit float、61 层、<code>kv_lora_rank</code> 512）</td>
+</tr>
+<tr>
+<td>SGLang 解析 <code>kv_cache_quant_algo</code> 的位置</td>
+<td><code>python/sglang/srt/layers/quantization/modelopt_quant.py::ModelOptFp4Config.from_config</code></td>
+</tr>
+<tr>
+<td>SGLang 相关已知问题（原 checkpoint FP8 KV 慢）</td>
+<td><code>troubleshooting/common-issues.md</code>、<code>models/kimi-k25.md</code>（本地归档）</td>
+</tr>
+</tbody>
+</table></div></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

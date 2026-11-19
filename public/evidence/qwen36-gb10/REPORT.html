@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Qwen3.6-35B-A3B (NVFP4-Fast + MTP2) — NVIDIA GB10 基础性能测试报告 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#qwen36-gb10">← 测试归档</a></p>
+<article class="document"><h1>Qwen3.6-35B-A3B (NVFP4-Fast + MTP2) — NVIDIA GB10 基础性能测试报告</h1><p class="doc-meta"><a href="REPORT.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#1-%E7%BB%93%E8%AE%BA%E6%91%98%E8%A6%81">1. 结论摘要</a></li><li><a href="#2-%E7%A1%AC%E4%BB%B6%E4%B8%8E%E7%B3%BB%E7%BB%9F%E7%8E%AF%E5%A2%83">2. 硬件与系统环境</a></li><li><a href="#3-%E6%A8%A1%E5%9E%8Bnim-%E5%AE%B9%E5%99%A8%E4%B8%8E%E9%85%8D%E7%BD%AE">3. 模型、NIM 容器与配置</a></li><li><a href="#4-%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7%E8%84%9A%E6%9C%AC%E9%80%82%E9%85%8D%E4%B8%8E%E5%8F%A3%E5%BE%84%E8%AF%B4%E6%98%8E">4. 测试工具、脚本适配与口径说明</a></li><li><a href="#5-decode-%E5%B9%B6%E5%8F%91%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E6%80%A7%E8%83%BD%E5%AE%9E%E6%B5%8B">5. Decode 并发与上下文性能实测</a></li><li><a href="#6-%E5%86%B7-prefill-ttft-%E4%B8%8E%E8%BE%93%E5%85%A5%E5%90%9E%E5%90%90%E5%AE%9E%E6%B5%8B">6. 冷 Prefill TTFT 与输入吞吐实测</a></li><li><a href="#7-%E6%98%BE%E5%AD%98-%E7%BB%9F%E4%B8%80%E5%86%85%E5%AD%98%E5%8D%A0%E7%94%A8%E4%B8%8E-kv-%E7%BC%93%E5%AD%98%E5%88%86%E6%9E%90">7. 显存 / 统一内存占用与 KV 缓存分析</a></li><li><a href="#8-%E6%B8%A9%E5%BA%A6%E5%8A%9F%E8%80%97%E9%A2%91%E7%8E%87%E4%B8%8E%E8%83%BD%E6%95%88%E6%AF%94%E5%AE%9E%E6%B5%8B%E9%81%A5%E6%B5%8B">8. 温度、功耗、频率与能效比实测遥测</a></li><li><a href="#9-%E4%BA%A7%E7%89%A9%E7%B4%A2%E5%BC%95%E4%B8%8E%E5%A4%8D%E7%8E%B0">9. 产物索引与复现</a></li></ul></details>
+<p>日期：2026-11-18（Asia/Taipei）。服务地址：<code>http://192.168.39.82:8000</code>（主机 <code>user@benchmark-host.invalid</code> / <code>benchmark-node</code>）。</p>
+<p><img alt="Qwen3.6-35B-A3B GB10 性能实测卡" loading="lazy" src="cards/qwen36-35b-a3b-gb10-performance-card.png"/></p>
+<blockquote>
+<p>可编辑性能卡源码：<span class="unavailable" title="该附件未收录于静态站">qwen36-35b-a3b-gb10-performance-card.html</span></p>
+</blockquote>
+<hr/>
+<h2 id="1-结论摘要">1. 结论摘要</h2>
+<p>本次使用 <span class="unavailable" title="该附件未收录于静态站">deployments/benchmark/run.py</span> 流程与 <code>llm_decode_bench.py</code> v0.7.9（单轮、容器内 loopback 客户端）对 <code>http://192.168.39.82:8000</code> 上的 <strong>Qwen/Qwen3.6-35B-A3B（NVFP4-Fast + MTP2）</strong> 完成了 <code>0–256K</code> 上下文 × <code>1–8</code> 并发稳态 Decode 基准与冷 Prefill TTFT 实测，并全程以 1 Hz 采集了 GPU/统一内存/温度/功耗/频率遥测（共 1,745 秒样本，耗时约 29.1 分钟）。</p>
+<blockquote>
+<p><strong>重要前提（配置变更说明）</strong>：测试前检查发现该 NIM 镜像内置配方 <code>/opt/nim/nvfp4_fast-mtp.yaml</code> 默认设置 <code>max_num_seqs: 1</code>（仅允许单请求串行执行，尽管 KV 预算高达 3.95M tokens）。经用户确认后，<strong>仅将 <code>max_num_seqs</code> 放开为 <code>16</code></strong>（通过 <code>NIM_RECIPE_CONFIG_FILE=/opt/nim/.cache/nvfp4_fast-mtp-seq16.yaml</code> 覆盖，其余模型、量化、MTP-2、<code>gpu_memory_utilization=0.6</code> 与 <code>max_model_len=262144</code> 完全保持不变）并重启容器后再测真实 1–8 并发。</p>
+</blockquote>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>核心实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>短提示 Decode（0K，77 tok）</strong></td>
+<td>C1 <strong>72.43 tok/s</strong>（单路 73.00，TPOT 13.70 ms）→ C8 <strong>302.36 tok/s</strong>（单路 38.41，TPOT 26.04 ms，<strong>4.17×</strong> 并发扩展）</td>
+</tr>
+<tr>
+<td><strong>长上下文 Decode（128K，131,072 tok）</strong></td>
+<td>C1 <strong>56.32 tok/s</strong> → C8 <strong>200.48 tok/s</strong>（单路 25.58，TPOT 39.21 ms，较 0K 下降 33.7%）</td>
+</tr>
+<tr>
+<td><strong>256K 上限 Decode（实测 248,180 tok ≈ 242.4K）</strong></td>
+<td>C1 <strong>49.39 tok/s</strong> → C8 <strong>161.84 tok/s</strong>（单路 20.35，TPOT 49.56 ms，较 0K 保持 <strong>53.5%</strong> 吞吐）</td>
+</tr>
+<tr>
+<td><strong>冷 Prefill TTFT（C1，无前缀缓存命中）</strong></td>
+<td>0K（77 tok）<strong>0.119 s</strong> → 4K <strong>0.680 s</strong>（6,136 tok/s）→ 8K <strong>1.397 s</strong> → 32K <strong>6.619 s</strong>（4,880 tok/s）→ 128K <strong>47.955 s</strong>（2,684 tok/s）→ ~242K <strong>146.654 s</strong>（1,693 tok/s）</td>
+</tr>
+<tr>
+<td><strong>MTP-2 推测解码</strong></td>
+<td>全程 45,512 次 draft，pos0 接受率 <strong>75.78%</strong>、pos1 <strong>53.05%</strong>、总接受率 <strong>64.41%</strong>，有效接受长度 <strong>2.17–2.37 tok/step</strong>（全程均值 2.29）</td>
+</tr>
+<tr>
+<td><strong>显存 / 统一内存占用</strong></td>
+<td>121.62 GiB OS 统一内存中：模型权重 <strong>22.15 GiB</strong> + KV 池 <strong>45.54 GiB</strong>（3,932,160 tokens / 15.00× @ 256K）；<code>VLLM::EngineCore</code> 峰值 <strong>71.32 GiB</strong>，整机内存峰值 <strong>83.49 GiB</strong>（余量 <strong>38.13 GiB</strong>），全程 <strong>0 抢占 / 0 OOM / 0 错误</strong></td>
+</tr>
+<tr>
+<td><strong>温度、功耗与能效</strong></td>
+<td>空载 <strong>35.0 °C / 10.1 W</strong>；0K C8 稳态仅 <strong>46.4 °C / 28.4 W</strong>（能效 <strong>10.66 tok/J</strong>）；256K C8 均功耗 <strong>73.0 W</strong>；冷 Prefill / 256K 预热峰值 <strong>78 °C（SoC 89.9 °C）/ 96.8 W</strong>；全程 GPU 总耗电仅 <strong>26.33 Wh</strong>（94.8 kJ）</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="2-硬件与系统环境">2. 硬件与系统环境</h2>
+<p>完整采集证据见 <a href="evidence/hardware.txt">evidence/hardware.txt</a>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>规格 / 实测值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整机型号</td>
+<td><strong>GIGABYTE AI TOP ATOM</strong>（版本 <code>B.1</code>，主板 <code>GIGABYTE P4242</code>）</td>
+</tr>
+<tr>
+<td>GPU / SoC</td>
+<td><strong>1 × NVIDIA GB10</strong>（Blackwell 架构，PCIe <code>0000000F:01:00.0</code>，标称最高核心频率 <code>3,003 MHz</code>，TP=1）</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td><strong>20 核 ARM Grace</strong>（<code>aarch64</code>，1 NUMA 节点：<code>10 × Cortex-X925 @ 3.90 GHz</code> + <code>10 × Cortex-A725 @ 2.81 GHz</code>，L2 25 MiB，L3 24 MiB）</td>
+</tr>
+<tr>
+<td>统一内存</td>
+<td><strong>128 GB LPDDR5X 统一内存</strong>（Linux <code>MemTotal</code> 可见 <strong>121.62 GiB</strong> / <code>130,591,662,080 B</code>，Swap 16.0 GiB 几乎未用）</td>
+</tr>
+<tr>
+<td>操作系统与内核</td>
+<td>Ubuntu 24.04.5 LTS（Noble Numbat），内核 <code>7.0.0-1025-nvidia</code>（aarch64）</td>
+</tr>
+<tr>
+<td>NVIDIA 驱动 / CUDA</td>
+<td>Driver <code>580.178.04</code>，<code>nvidia-smi</code> 报 CUDA <code>13.0</code>（容器内 PyTorch <code>2.11.0+cu130</code>）</td>
+</tr>
+<tr>
+<td>桌面环境背景负载</td>
+<td>主机运行 GNOME 桌面（Xorg / gnome-shell / Firefox 等），占 GPU 内存约 <code>571–621 MiB</code>（<code>0.56–0.61 GiB</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="3-模型nim-容器与配置">3. 模型、NIM 容器与配置</h2>
+<p>原始容器配置见 <span class="unavailable" title="该附件未收录于静态站">evidence/original-container-inspect.json</span>，原启动日志见 <span class="unavailable" title="该附件未收录于静态站">evidence/original-startup.log</span>，放开并发后的启动日志见 <span class="unavailable" title="该附件未收录于静态站">evidence/seq16-startup.log</span>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>容器名与镜像</td>
+<td><code>nim-qwen3.6-35b-a3b-spark</code> · <code>resource.turingcm.com/spark/qwen3.6-35b-a3b-spark:latest</code></td>
+</tr>
+<tr>
+<td>NIM 版本 / 引擎</td>
+<td>NIM <code>1.7.0-variant</code>（API <code>3.1.0</code>，<code>nimlib 0.18.1</code>），后端 <strong>vLLM <code>0.24.0</code></strong>（V1 Engine，<code>vllm/vllm-openai:v0.24.0-ubuntu2404</code>）</td>
+</tr>
+<tr>
+<td>模型身份</td>
+<td><code>Qwen/Qwen3.6-35B-A3B</code>（架构 <code>Qwen3_5MoeForConditionalGeneration</code> + <code>Qwen3_5MoeMTP</code>，混合 Gated DeltaNet + Attention MoE）</td>
+</tr>
+<tr>
+<td>Checkpoint 来源</td>
+<td><code>modelscope://unsloth/Qwen3.6-35B-A3B-NVFP4-Fast:04147e3a15e9a1adb6d45fd7ee907b6b9d4be033</code>（5 个 safetensors 分片，共 22.02 GiB 磁盘 / 22.15 GiB 加载占用）</td>
+</tr>
+<tr>
+<td>选中 NIM Profile</td>
+<td><code>271fe9451edab1e935c63f7bc412a7b0f15418866b4e22bc4cea38c7bf35d03f</code>（<code>gpu=gb10, llm_engine=vllm, precision=nvfp4_fast, recipe=mtp, tp=1</code>）</td>
+</tr>
+<tr>
+<td>算子与加速后端</td>
+<td>NVFP4 GEMM：<code>FlashInferCutlassNvFp4LinearKernel</code>；NVFP4 MoE：<code>FLASHINFER_CUTLASS</code>；FP8 线性层：<code>CutlassFP8ScaledMMLinearKernel</code>；GDN Prefill：<code>Triton/FLA</code>；Attention：<code>FLASHINFER</code>；Sampler：<code>FlashInfer</code>；<code>torch.compile</code> + <code>PIECEWISE</code> CUDA Graph（15 档 <code>1..96</code>）</td>
+</tr>
+<tr>
+<td>核心引擎参数</td>
+<td><code>max_model_len=262144</code>、<code>max_num_batched_tokens=8192</code>、<code>gpu_memory_utilization=0.6</code>、<code>enable_prefix_caching=True</code>、<code>enable_chunked_prefill=True</code>、<code>mamba_cache_mode=align</code>、<code>speculative_config={method: mtp, num_speculative_tokens: 2}</code>、<code>reasoning_parser=qwen3</code>、<code>tool_call_parser=qwen3_coder</code></td>
+</tr>
+<tr>
+<td><strong>本次唯一改动</strong></td>
+<td><code>max_num_seqs</code>: <strong><code>1</code> → <code>16</code></strong>（通过 <code>-e NIM_RECIPE_CONFIG_FILE=/opt/nim/.cache/nvfp4_fast-mtp-seq16.yaml</code> 注入）</td>
+</tr>
+<tr>
+<td>启动与 KV 分配</td>
+<td>权重加载 149.33 s（22.15 GiB），引擎初始化 124.89 s（编译 50.04 s）；可用 KV Cache <strong>45.54 GiB</strong>（<code>3,932,160</code> tokens，<code>262,144</code> 上下文理论最大并发 <strong>15.00×</strong>，较 <code>max_num_seqs=1</code> 时的 45.78 GiB / 3,951,435 tokens 仅因多捕获 15 档 CUDA Graph 减少 0.24 GiB）</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="4-测试工具脚本适配与口径说明">4. 测试工具、脚本适配与口径说明</h2>
+<ol>
+<li><strong>编排脚本</strong>：使用 <span class="unavailable" title="该附件未收录于静态站">deployments/benchmark/run.py</span>（新增向后兼容的 <code>--contexts</code>、<code>--prefill-contexts</code>、<code>--phase-file</code> 可选参数，原有 3 项单元测试扩展后全部通过）与 <span class="unavailable" title="该附件未收录于静态站">deployments/benchmark/summarize.py</span>。</li>
+<li><strong>压测客户端</strong>：基于仓库内 <code>llm_decode_bench.py</code> v0.7.9 复制至 <span class="unavailable" title="该附件未收录于静态站">bench-client/llm_decode_bench.py</span>，放入容器挂载目录 <code>/opt/nim/.cache/bench/</code> 以 <strong>loopback（<code>http://127.0.0.1:8000</code>）</strong> 执行，消除局域网抖动；仅做 3 处最小化 NIM 适配：
+   - <code>/metrics</code> 返回 404 时回退至 NIM 的 <code>/v1/metrics</code>（完整采集 <code>vllm:*</code> 并发、队列、KV 与 MTP 指标）；
+   - <code>/tokenize</code> 返回 404 时回退至 NIM 的 <code>/v1/messages/count_tokens</code>（实测 3,515 token 样例与 <code>/v1/chat/completions</code> 返回的 <code>usage.prompt_tokens</code> 逐 token 完全一致）；
+   - 将原脚本第 15623 行硬编码的 <code>max_prefill = min(131072, ...)</code> 放开至 <code>server_context_length - 64</code>，以支持 256K 档位冷 Prefill。</li>
+<li><strong>测试矩阵与窗口</strong>：<strong>单轮（<code>--rounds 1</code>，非多轮中位数）</strong>；Decode 覆盖 <code>0 / 4K / 32K / 128K / 256K上限</code> × 并发 <code>1, 2, 4, 8</code>，每上下文预热 15 s，每并发全并发就绪后测量 30 s，<code>temperature=1</code>、<code>respect EOS</code>、<code>max_tokens=8192</code>、<code>kv_budget=3,932,160</code>；冷 Prefill 单独运行 <code>--prefill-only --prefill-contexts 4k,8k,32k,128k,252928 --prefill-duration 30 --prefill-metric client</code>（C1、每次请求独立前缀避免前缀缓存命中）。</li>
+<li><strong>256K 场景输入长度与 <code>summarize.py</code> 容差说明（重要）</strong>：
+   - 模型总上限为 <code>262,144</code> tokens；为给输出预留 <code>max_tokens=8192</code> 与 <code>1024</code> 校准余量，<code>256K</code> 场景的输入目标设定为 <strong><code>252,928</code> tokens（~247K）</strong>，<strong>并非完整 262,144-token 输入</strong>。
+   - 校准 <code>252,928</code> 时，<code>llm_decode_bench.py</code> 二分搜索的初始上界 <code>high = ctx × 8</code>（约 202 万字符、超 320K tokens）触发了 NIM <code>/v1/messages/count_tokens</code> HTTP 500，客户端自动回退为 8K 单点标定（<code>6.20 chars/token</code>），最终实测 <code>usage.prompt_tokens</code> 为 <strong>248,180 tokens（242.4 Ki）</strong>（Decode）与 <strong>248,225 tokens（242.4 Ki）</strong>（Prefill）。
+   - 该值较目标 <code>252,928</code> 偏低 <code>-1.88%</code>，超出 <code>summarize.py</code> 默认的 <code>±0.5%</code> exact-target 严格容差，因此原始 <a href="results/run-20261118-seq16/summary.html">summary.md</a> 将 256K 四格标为 <code>INVALID</code>（原因仅为 <code>observed input outside exact-target tolerance</code>）。这 4 个格子本身均为 <strong>0 错误、0 循环、100% 有效并发（1/2/4/8）</strong>，原始数值完整保留在 <a href="results/run-20261118-seq16/samples.csv">samples.csv</a> 与 <a href="results/run-20261118-seq16/decode-256k.json">decode-256k.json</a>，下表按<strong>实测输入 <code>248,180</code> tokens</strong>如实展示。</li>
+<li><strong>前缀缓存口径区分</strong>：服务默认开启 <code>enable_prefix_caching=True</code>。稳态 Decode 同一上下文内后续请求会共享填充前缀，因此 Decode 表中的 <code>TTFT p50</code> 为<strong>热前缀场景</strong>延迟，远低于冷 Prefill；真实冷启动首字延迟请以第 6 节冷 Prefill 为准。</li>
+</ol>
+<hr/>
+<h2 id="5-decode-并发与上下文性能实测">5. Decode 并发与上下文性能实测</h2>
+<p>原始汇总：<a href="results/run-20261118-seq16/summary.html">summary.md</a> · <a href="results/run-20261118-seq16/samples.csv">samples.csv</a> · <a href="results/run-20261118-seq16/decode.json">decode.json</a> · <a href="results/run-20261118-seq16/decode-4k.json">decode-4k.json</a> · <a href="results/run-20261118-seq16/decode-32k.json">decode-32k.json</a> · <a href="results/run-20261118-seq16/decode-128k.json">decode-128k.json</a> · <a href="results/run-20261118-seq16/decode-256k.json">decode-256k.json</a>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">目标输入</th>
+<th style="text-align: right;">实际输入 (usage)</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS (tok/s)</th>
+<th style="text-align: right;">单请求 TPS (tok/s)</th>
+<th style="text-align: right;">TPOT avg (ms)</th>
+<th style="text-align: right;">TPOT p50 / p90 (ms)</th>
+<th style="text-align: right;">窗口 TTFT p50 (ms)</th>
+<th style="text-align: right;">Verifier steps/s</th>
+<th style="text-align: right;">MTP 接受长度</th>
+<th style="text-align: right;">有效并发</th>
+<th style="text-align: right;">合计 TPS vs 0K</th>
+<th style="text-align: right;">TPOT vs 0K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0K</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>72.43</strong></td>
+<td style="text-align: right;">73.00</td>
+<td style="text-align: right;">13.70</td>
+<td style="text-align: right;">13.70 / 13.70</td>
+<td style="text-align: right;">118.5</td>
+<td style="text-align: right;">31.9</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>0K</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>116.02</strong></td>
+<td style="text-align: right;">58.28</td>
+<td style="text-align: right;">17.16</td>
+<td style="text-align: right;">17.16 / 17.19</td>
+<td style="text-align: right;">1,519.4</td>
+<td style="text-align: right;">52.4</td>
+<td style="text-align: right;">2.22</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>0K</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>181.79</strong></td>
+<td style="text-align: right;">45.71</td>
+<td style="text-align: right;">21.89</td>
+<td style="text-align: right;">22.08 / 22.30</td>
+<td style="text-align: right;">1,216.6</td>
+<td style="text-align: right;">80.6</td>
+<td style="text-align: right;">2.26</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>0K</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><strong>302.36</strong></td>
+<td style="text-align: right;">38.41</td>
+<td style="text-align: right;">26.04</td>
+<td style="text-align: right;">25.99 / 26.65</td>
+<td style="text-align: right;">1,481.3</td>
+<td style="text-align: right;">133.9</td>
+<td style="text-align: right;">2.26</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>4K</strong></td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>69.14</strong></td>
+<td style="text-align: right;">69.69</td>
+<td style="text-align: right;">14.35</td>
+<td style="text-align: right;">14.35 / 14.35</td>
+<td style="text-align: right;">719.6</td>
+<td style="text-align: right;">31.9</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">-4.5%</td>
+<td style="text-align: right;">+4.8%</td>
+</tr>
+<tr>
+<td><strong>4K</strong></td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>114.12</strong></td>
+<td style="text-align: right;">57.79</td>
+<td style="text-align: right;">17.31</td>
+<td style="text-align: right;">17.31 / 17.42</td>
+<td style="text-align: right;">1,356.8</td>
+<td style="text-align: right;">51.5</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">-1.6%</td>
+<td style="text-align: right;">+0.9%</td>
+</tr>
+<tr>
+<td><strong>4K</strong></td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>175.72</strong></td>
+<td style="text-align: right;">44.59</td>
+<td style="text-align: right;">22.43</td>
+<td style="text-align: right;">22.42 / 22.95</td>
+<td style="text-align: right;">2,764.7</td>
+<td style="text-align: right;">78.9</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">-3.3%</td>
+<td style="text-align: right;">+2.5%</td>
+</tr>
+<tr>
+<td><strong>4K</strong></td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><strong>292.28</strong></td>
+<td style="text-align: right;">36.43</td>
+<td style="text-align: right;">27.48</td>
+<td style="text-align: right;">27.39 / 28.74</td>
+<td style="text-align: right;">4,935.8</td>
+<td style="text-align: right;">128.8</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">-3.3%</td>
+<td style="text-align: right;">+5.5%</td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>66.53</strong></td>
+<td style="text-align: right;">66.98</td>
+<td style="text-align: right;">14.93</td>
+<td style="text-align: right;">14.93 / 14.93</td>
+<td style="text-align: right;">920.8</td>
+<td style="text-align: right;">30.5</td>
+<td style="text-align: right;">2.18</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">-8.1%</td>
+<td style="text-align: right;">+9.0%</td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>113.01</strong></td>
+<td style="text-align: right;">57.16</td>
+<td style="text-align: right;">17.50</td>
+<td style="text-align: right;">17.50 / 17.52</td>
+<td style="text-align: right;">1,675.9</td>
+<td style="text-align: right;">50.0</td>
+<td style="text-align: right;">2.26</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">-2.6%</td>
+<td style="text-align: right;">+2.0%</td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>167.43</strong></td>
+<td style="text-align: right;">42.47</td>
+<td style="text-align: right;">23.55</td>
+<td style="text-align: right;">23.58 / 23.94</td>
+<td style="text-align: right;">3,278.4</td>
+<td style="text-align: right;">74.3</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">-7.9%</td>
+<td style="text-align: right;">+7.6%</td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><strong>264.32</strong></td>
+<td style="text-align: right;">33.35</td>
+<td style="text-align: right;">30.03</td>
+<td style="text-align: right;">29.70 / 31.23</td>
+<td style="text-align: right;">5,534.8</td>
+<td style="text-align: right;">117.5</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">-12.6%</td>
+<td style="text-align: right;">+15.3%</td>
+</tr>
+<tr>
+<td><strong>128K</strong></td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>56.32</strong></td>
+<td style="text-align: right;">57.00</td>
+<td style="text-align: right;">17.54</td>
+<td style="text-align: right;">17.54 / 17.54</td>
+<td style="text-align: right;">2,424.8</td>
+<td style="text-align: right;">25.5</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">-22.2%</td>
+<td style="text-align: right;">+28.1%</td>
+</tr>
+<tr>
+<td><strong>128K</strong></td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>92.55</strong></td>
+<td style="text-align: right;">47.21</td>
+<td style="text-align: right;">21.18</td>
+<td style="text-align: right;">21.18 / 21.24</td>
+<td style="text-align: right;">4,461.5</td>
+<td style="text-align: right;">42.6</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">-20.2%</td>
+<td style="text-align: right;">+23.4%</td>
+</tr>
+<tr>
+<td><strong>128K</strong></td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>140.81</strong></td>
+<td style="text-align: right;">35.62</td>
+<td style="text-align: right;">28.09</td>
+<td style="text-align: right;">28.05 / 28.83</td>
+<td style="text-align: right;">8,573.7</td>
+<td style="text-align: right;">61.2</td>
+<td style="text-align: right;">2.30</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">-22.5%</td>
+<td style="text-align: right;">+28.3%</td>
+</tr>
+<tr>
+<td><strong>128K</strong></td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><strong>200.48</strong></td>
+<td style="text-align: right;">25.58</td>
+<td style="text-align: right;">39.21</td>
+<td style="text-align: right;">38.51 / 41.23</td>
+<td style="text-align: right;">6,897.0</td>
+<td style="text-align: right;">88.2</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">-33.7%</td>
+<td style="text-align: right;">+50.6%</td>
+</tr>
+<tr>
+<td><strong>256K上限</strong>*</td>
+<td style="text-align: right;">252,928</td>
+<td style="text-align: right;">248,180</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>49.39</strong></td>
+<td style="text-align: right;">50.06</td>
+<td style="text-align: right;">19.98</td>
+<td style="text-align: right;">19.98 / 19.98</td>
+<td style="text-align: right;">4,284.5</td>
+<td style="text-align: right;">22.3</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">-31.8%</td>
+<td style="text-align: right;">+45.8%</td>
+</tr>
+<tr>
+<td><strong>256K上限</strong>*</td>
+<td style="text-align: right;">252,928</td>
+<td style="text-align: right;">248,180</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>82.45</strong></td>
+<td style="text-align: right;">41.90</td>
+<td style="text-align: right;">23.87</td>
+<td style="text-align: right;">23.87 / 24.21</td>
+<td style="text-align: right;">7,953.5</td>
+<td style="text-align: right;">37.1</td>
+<td style="text-align: right;">2.22</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">-28.9%</td>
+<td style="text-align: right;">+39.1%</td>
+</tr>
+<tr>
+<td><strong>256K上限</strong>*</td>
+<td style="text-align: right;">252,928</td>
+<td style="text-align: right;">248,180</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>110.68</strong></td>
+<td style="text-align: right;">28.19</td>
+<td style="text-align: right;">35.56</td>
+<td style="text-align: right;">34.85 / 37.62</td>
+<td style="text-align: right;">15,052.6</td>
+<td style="text-align: right;">50.5</td>
+<td style="text-align: right;">2.19</td>
+<td style="text-align: right;">4.0</td>
+<td style="text-align: right;">-39.1%</td>
+<td style="text-align: right;">+62.4%</td>
+</tr>
+<tr>
+<td><strong>256K上限</strong>*</td>
+<td style="text-align: right;">252,928</td>
+<td style="text-align: right;">248,180</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><strong>161.84</strong></td>
+<td style="text-align: right;">20.35</td>
+<td style="text-align: right;">49.56</td>
+<td style="text-align: right;">47.99 / 54.54</td>
+<td style="text-align: right;">12,188.5</td>
+<td style="text-align: right;">68.4</td>
+<td style="text-align: right;">2.37</td>
+<td style="text-align: right;">8.0</td>
+<td style="text-align: right;">-46.5%</td>
+<td style="text-align: right;">+90.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>* 256K 上限场景实测输入 248,180 tokens（~242.4K），见第 4 节说明；全部 20 格 <code>num_errors=0</code>、<code>loop_detected=False</code>、<code>avg_queue_reqs=0.0</code>。</em></p>
+<p><strong>关键观察</strong>：
+- <strong>高并发扩展线性度优异</strong>：得益于 MoE 稀疏激活（35B 总参 / 3B 激活）与 NVFP4-Fast 权重压缩，GB10 在 <code>C1 → C8</code> 之间仍处于带宽/权重读取主导区，0K 合计吞吐由 <code>72.43</code> 提升至 <code>302.36 tok/s</code>（<strong>4.17×</strong>），此时单路仍有 <code>38.41 tok/s</code>（流畅阅读速度）。
+- <strong>混合线性注意力架构的长上下文抗衰减优势</strong>：Qwen3.6-35B-A3B 大量采用 Gated DeltaNet 线性注意力层（恒定状态大小）+ 少量全注意力层；因此在 <strong>32K</strong> 长度下 C1 仅衰减 8.1%、C8 仅衰减 12.6%，即便拉满至 <strong>~242K × 8 并发</strong>，单请求速度仍保持 <strong>20.35 tok/s</strong>（合计 <strong>161.84 tok/s</strong>）。
+- <strong>MTP-2 收益稳定</strong>：无论上下文从 77 增长到 248K 还是并发从 1 增长到 8，有效接受长度稳定在 <strong>2.17–2.37 tok/step</strong>，说明 MTP-2 推测解码在全矩阵下持续贡献超过 2× 的每步产出。</p>
+<hr/>
+<h2 id="6-冷-prefill-ttft-与输入吞吐实测">6. 冷 Prefill TTFT 与输入吞吐实测</h2>
+<p>原始文件：<a href="results/run-20261118-seq16/prefill.json">prefill.json</a> · <span class="unavailable" title="该附件未收录于静态站">prefill.log</span>。采用单并发（C1）、<code>max_tokens=1</code>、每次样本随机前缀（零前缀缓存命中），按客户端观测 <code>prompt_tokens / TTFT</code> 计算。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th style="text-align: right;">目标输入</th>
+<th style="text-align: right;">实际输入 (<code>usage.prompt_tokens</code>)</th>
+<th style="text-align: right;">样本数</th>
+<th style="text-align: right;">冷 Prefill TTFT (s)</th>
+<th style="text-align: right;">冷 Prefill 吞吐 (tok/s)</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0K（参考）</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>0.119 s</strong> (118.5 ms)</td>
+<td style="text-align: right;">—</td>
+<td>取自 <code>decode.json</code> C1 首个请求 TTFT p50</td>
+</tr>
+<tr>
+<td><strong>4K</strong></td>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">4,170</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;"><strong>0.680 s</strong> (680 ms)</td>
+<td style="text-align: right;"><strong>6,136</strong></td>
+<td>30 秒窗口中位数</td>
+</tr>
+<tr>
+<td><strong>8K</strong></td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;"><strong>1.397 s</strong></td>
+<td style="text-align: right;"><strong>5,863</strong></td>
+<td>30 秒窗口中位数</td>
+</tr>
+<tr>
+<td><strong>32K</strong></td>
+<td style="text-align: right;">32,768</td>
+<td style="text-align: right;">32,300</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><strong>6.619 s</strong></td>
+<td style="text-align: right;"><strong>4,880</strong></td>
+<td>30 秒窗口中位数</td>
+</tr>
+<tr>
+<td><strong>128K</strong></td>
+<td style="text-align: right;">131,072</td>
+<td style="text-align: right;">128,717</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>47.955 s</strong></td>
+<td style="text-align: right;"><strong>2,684</strong></td>
+<td>单次耗时超 30s 窗口，实采 1 样本</td>
+</tr>
+<tr>
+<td><strong>256K上限</strong>*</td>
+<td style="text-align: right;">252,928</td>
+<td style="text-align: right;">248,225</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>146.654 s</strong></td>
+<td style="text-align: right;"><strong>1,693</strong></td>
+<td>约 2 分 27 秒，单次耗时超 30s 窗口，实采 1 样本</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>关键观察</strong>：
+- <code>4K → 8K → 32K</code> 段，冷 Prefill 吞吐维持在 <strong>4,880–6,136 tok/s</strong>，TTFT 近似线性增长（0.68 s → 1.40 s → 6.62 s）。
+- 进入 <code>128K → ~242K</code> 后，全注意力层的 $O(N^2)$ 计算量成为瓶颈，吞吐回落至 <strong>2,684 → 1,693 tok/s</strong>，~242K 冷首字延迟约 <strong>146.7 s</strong>。
+- 对比第 5 节热前缀场景（128K Decode C1 TTFT p50 为 <code>2.42 s</code>、~242K 为 <code>4.28 s</code>），开启 <code>enable_prefix_caching=True</code> 对多轮对话/Agent 长系统提示具有数十倍的 TTFT 收益。</p>
+<hr/>
+<h2 id="7-显存-统一内存占用与-kv-缓存分析">7. 显存 / 统一内存占用与 KV 缓存分析</h2>
+<p>NVIDIA GB10 采用 CPU/GPU 共享的 <strong>128 GB LPDDR5X 统一内存</strong>（<code>nvidia-smi</code> 设备级 <code>Memory-Usage</code> 显示 <code>Not Supported</code>，需结合进程级 <code>nvidia-smi</code> 与 Linux <code>/proc/meminfo</code> 联合观测）。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>内存项</th>
+<th style="text-align: right;">占用量 (GiB)</th>
+<th style="text-align: right;">占 OS 总内存 (121.62 GiB)</th>
+<th>来源与说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>模型权重加载</strong>（NVFP4-Fast + MTP）</td>
+<td style="text-align: right;"><strong>22.15 GiB</strong></td>
+<td style="text-align: right;">18.2%</td>
+<td>启动日志 <code>Model loading took 22.15 GiB</code>（含主模型与 MTP 共享 embedding/lm_head）</td>
+</tr>
+<tr>
+<td><strong>KV Cache 预分配池</strong></td>
+<td style="text-align: right;"><strong>45.54 GiB</strong></td>
+<td style="text-align: right;">37.4%</td>
+<td><code>gpu_memory_utilization=0.6</code>；容量 <strong>3,932,160 tokens</strong>（<code>262,144</code> 上下文 <strong>15.00×</strong> 并发，<code>block_size=2128</code>）</td>
+</tr>
+<tr>
+<td><strong>vLLM 运行时 / 激活 / CUDA Graph</strong></td>
+<td style="text-align: right;"><strong>3.63 GiB</strong></td>
+<td style="text-align: right;">3.0%</td>
+<td><code>VLLM::EngineCore</code> 峰值 <code>71.32 GiB</code> (<code>73,032 MiB</code>) − 权重 <code>22.15</code> − KV <code>45.54</code>；初始空载为 <code>69.52 GiB</code> (<code>71,184 MiB</code>)，跑完长上下文后稳定在 <code>71.32 GiB</code> 无持续增长</td>
+</tr>
+<tr>
+<td><strong>vLLM 进程 GPU 显存总计（峰值）</strong></td>
+<td style="text-align: right;"><strong>71.32 GiB</strong></td>
+<td style="text-align: right;"><strong>58.6%</strong></td>
+<td><code>nvidia-smi</code> 进程 <code>VLLM::EngineCore</code> 实测峰值 <code>73,032 MiB</code></td>
+</tr>
+<tr>
+<td>桌面 GUI + 系统进程</td>
+<td style="text-align: right;"><strong>12.17 GiB</strong></td>
+<td style="text-align: right;">10.0%</td>
+<td>含桌面 GPU 进程（Xorg/GNOME/Firefox）约 <code>0.56–0.61 GiB</code> 及 OS 进程</td>
+</tr>
+<tr>
+<td><strong>整机统一内存峰值已用</strong></td>
+<td style="text-align: right;"><strong>83.49 GiB</strong></td>
+<td style="text-align: right;"><strong>68.6%</strong></td>
+<td><code>/proc/meminfo</code>：<code>MemTotal - MemAvailable</code> 全程最高值</td>
+</tr>
+<tr>
+<td><strong>剩余可用统一内存（最低余量）</strong></td>
+<td style="text-align: right;"><strong>38.13 GiB</strong></td>
+<td style="text-align: right;"><strong>31.4%</strong></td>
+<td>全程剩余超 38 GiB 缓冲空间，满足原配方为视觉/视频解码预留 headroom 的设计意图</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>KV Cache 实测利用率</strong>：
+- <code>0K</code> C8 峰值 <code>3.92%</code>；<code>32K</code> C8 峰值 <code>5.00%</code>；<code>128K</code> C8 峰值 <code>7.36%</code>；<code>256K (~242K)</code> C8（共享前缀）峰值 <strong><code>9.96%</code></strong>；冷 Prefill <code>~242K</code> C1 峰值 <strong><code>6.33%</code></strong>（与 <code>248,225 / 3,932,160 = 6.31%</code> 吻合）。
+- 全程 <code>vllm:num_preemptions_total = 0</code>，容器 <code>RestartCount = 0</code>、<code>OOMKilled = false</code>。</p>
+<hr/>
+<h2 id="8-温度功耗频率与能效比实测遥测">8. 温度、功耗、频率与能效比实测遥测</h2>
+<p>原始 1 Hz 遥测数据见 <a href="results/run-20261118-seq16/gpu-telemetry.csv">gpu-telemetry.csv</a>（共 1,745 行），运行前后 Prometheus 计数见 <span class="unavailable" title="该附件未收录于静态站">evidence/metrics-seq16-idle.prom</span> 与 <span class="unavailable" title="该附件未收录于静态站">evidence/metrics-seq16-post.prom</span>。</p>
+<h3 id="81-分阶段温度功耗与频率汇总">8.1 分阶段温度、功耗与频率汇总</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th style="text-align: right;">采样时长 (s)</th>
+<th style="text-align: right;">GPU 温度 均 / 峰 (°C)</th>
+<th style="text-align: right;">SoC acpitz 峰值 (°C)</th>
+<th style="text-align: right;">GPU 功耗 均 / 峰 (W)</th>
+<th style="text-align: right;">GPU 频率 均 / 峰 (MHz)</th>
+<th style="text-align: right;">GPU 利用率 均 / 峰 (%)</th>
+<th style="text-align: right;">vLLM 显存峰值 (GiB)</th>
+<th style="text-align: right;">KV 占用峰值 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>空载基线（压测前）</strong></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">35.0 / 35</td>
+<td style="text-align: right;">36.8</td>
+<td style="text-align: right;">10.1 / 10.2</td>
+<td style="text-align: right;">2,411 / 2,411</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">70.27</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr>
+<td><strong>Decode 0K（77 tok）</strong></td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">43.2 / 47</td>
+<td style="text-align: right;">50.9</td>
+<td style="text-align: right;">23.4 / 29.4</td>
+<td style="text-align: right;">2,407 / 2,411</td>
+<td style="text-align: right;">82 / 95</td>
+<td style="text-align: right;">70.28</td>
+<td style="text-align: right;">3.92</td>
+</tr>
+<tr>
+<td><strong>Decode 4K</strong></td>
+<td style="text-align: right;">187</td>
+<td style="text-align: right;">46.3 / 53</td>
+<td style="text-align: right;">54.7</td>
+<td style="text-align: right;">25.8 / 44.6</td>
+<td style="text-align: right;">2,402 / 2,411</td>
+<td style="text-align: right;">85 / 96</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;">4.95</td>
+</tr>
+<tr>
+<td><strong>Decode 32K</strong></td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">49.6 / 64</td>
+<td style="text-align: right;">67.0</td>
+<td style="text-align: right;">32.7 / 74.6</td>
+<td style="text-align: right;">2,397 / 2,411</td>
+<td style="text-align: right;">82 / 96</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;">5.00</td>
+</tr>
+<tr>
+<td><strong>Decode 128K</strong></td>
+<td style="text-align: right;">303</td>
+<td style="text-align: right;">60.5 / 73</td>
+<td style="text-align: right;">82.2</td>
+<td style="text-align: right;">57.4 / 94.4</td>
+<td style="text-align: right;">2,354 / 2,405</td>
+<td style="text-align: right;">87 / 96</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;">7.36</td>
+</tr>
+<tr>
+<td><strong>Decode 256K上限（~242K）</strong></td>
+<td style="text-align: right;">532</td>
+<td style="text-align: right;">68.9 / <strong>78</strong></td>
+<td style="text-align: right;"><strong>89.9</strong></td>
+<td style="text-align: right;">74.4 / <strong>96.8</strong></td>
+<td style="text-align: right;">2,313 / 2,463</td>
+<td style="text-align: right;">89 / 96</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;"><strong>9.96</strong></td>
+</tr>
+<tr>
+<td><strong>冷 Prefill（4K–242K）</strong></td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">66.1 / <strong>78</strong></td>
+<td style="text-align: right;">89.1</td>
+<td style="text-align: right;">69.8 / 96.5</td>
+<td style="text-align: right;">2,329 / 2,411</td>
+<td style="text-align: right;">84 / 95</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;">6.33</td>
+</tr>
+<tr>
+<td><strong>全程活动负载（Util&gt;10%）</strong></td>
+<td style="text-align: right;">1,576</td>
+<td style="text-align: right;">60.5 / <strong>78</strong></td>
+<td style="text-align: right;"><strong>89.9</strong></td>
+<td style="text-align: right;">58.4 / <strong>96.8</strong></td>
+<td style="text-align: right;">2,348 / 2,463</td>
+<td style="text-align: right;">94 / 96</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;">9.96</td>
+</tr>
+<tr>
+<td>压测后冷却（后 10s）</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">57.7 / 61</td>
+<td style="text-align: right;">68.6</td>
+<td style="text-align: right;">13.0 / 13.6</td>
+<td style="text-align: right;">2,398 / 2,398</td>
+<td style="text-align: right;">3 / 3</td>
+<td style="text-align: right;">71.32</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="82-按并发拆解稳态-decode-功耗与能效tokj">8.2 按并发拆解稳态 Decode 功耗与能效（tok/J）</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景 × 并发</th>
+<th style="text-align: right;">合计输出 TPS</th>
+<th style="text-align: right;">稳态 GPU 均功耗 (W)</th>
+<th style="text-align: right;">稳态 GPU 均温度 (°C)</th>
+<th style="text-align: right;">输出能效比 (tok/J)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0K × C1</strong></td>
+<td style="text-align: right;">72.43</td>
+<td style="text-align: right;">22.17</td>
+<td style="text-align: right;">40.8</td>
+<td style="text-align: right;"><strong>3.27 tok/J</strong></td>
+</tr>
+<tr>
+<td><strong>0K × C2</strong></td>
+<td style="text-align: right;">116.02</td>
+<td style="text-align: right;">24.32</td>
+<td style="text-align: right;">43.6</td>
+<td style="text-align: right;"><strong>4.77 tok/J</strong></td>
+</tr>
+<tr>
+<td><strong>0K × C4</strong></td>
+<td style="text-align: right;">181.79</td>
+<td style="text-align: right;">25.94</td>
+<td style="text-align: right;">45.2</td>
+<td style="text-align: right;"><strong>7.01 tok/J</strong></td>
+</tr>
+<tr>
+<td><strong>0K × C8</strong></td>
+<td style="text-align: right;">302.36</td>
+<td style="text-align: right;">28.35</td>
+<td style="text-align: right;">46.4</td>
+<td style="text-align: right;"><strong>10.66 tok/J</strong></td>
+</tr>
+<tr>
+<td><strong>~242K × C1</strong>（含长 prefill/warmup）</td>
+<td style="text-align: right;">49.39</td>
+<td style="text-align: right;">81.36*</td>
+<td style="text-align: right;">70.9</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>~242K × C2</strong></td>
+<td style="text-align: right;">82.45</td>
+<td style="text-align: right;">58.01</td>
+<td style="text-align: right;">64.0</td>
+<td style="text-align: right;"><strong>1.42 tok/J</strong></td>
+</tr>
+<tr>
+<td><strong>~242K × C4</strong></td>
+<td style="text-align: right;">110.68</td>
+<td style="text-align: right;">62.36</td>
+<td style="text-align: right;">65.8</td>
+<td style="text-align: right;"><strong>1.77 tok/J</strong></td>
+</tr>
+<tr>
+<td><strong>~242K × C8</strong></td>
+<td style="text-align: right;">161.84</td>
+<td style="text-align: right;">72.95</td>
+<td style="text-align: right;">68.3</td>
+<td style="text-align: right;"><strong>2.22 tok/J</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>* <code>~242K × C1</code> 窗口包含较长时间的单路 242K 首轮 prefill 与 warmup（高算力 ~90–96 W），故均值高于后续共享前缀的 C2/C4/C8。</em></p>
+<p><strong>热与功耗特征总结</strong>：
+- <strong>显著的“Decode 省电、Prefill 满载”双态特征</strong>：短上下文 Decode 主要受限于 LPDDR5X 内存带宽，GPU 算力单元远未打满，哪怕 8 并发输出 <code>302.36 tok/s</code> 时 GPU 功耗也仅 <strong>28.4 W</strong>、温度 <strong>46.4 °C</strong>（能效高达 <strong>10.66 tok/J</strong>）。
+- 进入 128K/242K 长上下文及冷 Prefill 后，计算密度大幅上升，GPU 功耗拉升至 <strong>90–96.8 W</strong>，GPU 温度最高 <strong>78 °C</strong>（SoC 封装传感器峰值 <strong>89.9 °C</strong>），频率从 <code>2,411 MHz</code> 平滑回落至 <code>2,151–2,329 MHz</code>，全程未出现异常掉速或宕机。
+- 全程 29.1 分钟累计处理 <code>9,601,761</code> prompt tokens、生成 <code>104,308</code> completion tokens，GPU 累计能耗 <code>94,772.81 J</code>（仅 <strong>26.33 Wh</strong>）。</p>
+<hr/>
+<h2 id="9-产物索引与复现">9. 产物索引与复现</h2>
+<ul>
+<li><strong>性能对比卡（HTML / PNG）</strong>：</li>
+<li><span class="unavailable" title="该附件未收录于静态站">cards/qwen36-35b-a3b-gb10-performance-card.html</span></li>
+<li><a href="cards/qwen36-35b-a3b-gb10-performance-card.png">cards/qwen36-35b-a3b-gb10-performance-card.png</a></li>
+<li>生成脚本：<span class="unavailable" title="该附件未收录于静态站">generate_card.py</span></li>
+<li><strong>原始基准产物（<code>results/run-20261118-seq16/</code>）</strong>：</li>
+<li>计划与汇总：<span class="unavailable" title="该附件未收录于静态站">manifest.json</span>、<a href="results/run-20261118-seq16/samples.csv">samples.csv</a>、<a href="results/run-20261118-seq16/summary.html">summary.md</a></li>
+<li>Decode 原始数据：<a href="results/run-20261118-seq16/decode.json">decode.json</a>、<a href="results/run-20261118-seq16/decode-4k.json">decode-4k.json</a>、<a href="results/run-20261118-seq16/decode-32k.json">decode-32k.json</a>、<a href="results/run-20261118-seq16/decode-128k.json">decode-128k.json</a>、<a href="results/run-20261118-seq16/decode-256k.json">decode-256k.json</a></li>
+<li>冷 Prefill 原始数据：<a href="results/run-20261118-seq16/prefill.json">prefill.json</a>、<span class="unavailable" title="该附件未收录于静态站">prefill.log</span></li>
+<li>1 Hz 硬件遥测：<a href="results/run-20261118-seq16/gpu-telemetry.csv">gpu-telemetry.csv</a></li>
+<li><strong>客户端与证据</strong>：</li>
+<li>NIM 适配客户端：<span class="unavailable" title="该附件未收录于静态站">bench-client/llm_decode_bench.py</span>、<span class="unavailable" title="该附件未收录于静态站">bench-client/telemetry_sampler.py</span></li>
+<li>主机与容器证据：<a href="evidence/hardware.txt">evidence/hardware.txt</a>、<span class="unavailable" title="该附件未收录于静态站">evidence/seq16-startup.log</span>、<span class="unavailable" title="该附件未收录于静态站">evidence/original-startup.log</span>、<span class="unavailable" title="该附件未收录于静态站">evidence/metrics-seq16-idle.prom</span>、<span class="unavailable" title="该附件未收录于静态站">evidence/metrics-seq16-post.prom</span></li>
+</ul></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

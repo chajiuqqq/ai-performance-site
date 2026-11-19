@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DS4.1 Flash / TP8 PRO 5000：B12X 调优 + 自适应 K7 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DS4.1 Flash / TP8 PRO 5000：B12X 调优 + 自适应 K7</h1><p class="doc-meta"><a href="performance-adaptive-tuned-20261010.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E9%85%8D%E7%BD%AE">配置</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84">测试口径</a></li><li><a href="#%E4%B8%89%E7%BB%84%E9%85%8D%E7%BD%AE%E5%AF%B9%E6%AF%94">三组配置对比</a></li><li><a href="#ttft">TTFT</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85">冷预填充</a></li><li><a href="#%E6%9C%BA%E5%88%B6%E8%A7%82%E5%AF%9F">机制观察</a></li><li><a href="#%E5%89%A9%E4%BD%99%E6%9C%BA%E4%BC%9A">剩余机会</a></li><li><a href="#%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5%E4%B8%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE">健康检查与原始数据</a></li></ul></details>
+<p>测试日期：2026-10-10（America/New_York）；服务器 UTC 为 2026-10-11。服务 <code>benchmark-host.invalid:8000</code>，8 × RTX PRO 5000 72GB。</p>
+<p>结论：这是目前最好的组合，也是第一组没有明显退化的配置。相比原始基线，C4/C8/C32 提升，C1/C2/C16 持平，冷预填充基本持平；相比固定 K7，C1 提升约 5 倍、C32 提升约 4.4 倍，并消除了固定 K7 的主要退化。剩余机会集中在 C2/C4：自适应在那里几乎不草拟，仍有 2–3 倍空间。</p>
+<h2 id="配置">配置</h2>
+<p>在 <a href="performance-tuned-k7-20261010.html">固定 K7 报告</a> 的基础上只把 DSpark 自适应验证从关闭改为开启，草稿上限仍为 7：</p>
+<ul>
+<li><code>B12X_AUTOTUNE=1</code>，保留已缓存的调优结果。</li>
+<li><code>--draft-tokens 7 --adaptive-verification=true</code>，<code>adaptive-verification-cost-scale</code> 保持镜像默认 1.0。</li>
+</ul>
+<p>镜像仍为 <code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code>；probabilistic 草稿采样、temperature=1、top_p=0.95、TP8/DCP1、RAM Engram、131072 context、32 slots、4096 prefill budget 和 GPU-only prefix cache 均未变。没有修改功率、驱动或 NUMA 绑定。</p>
+<p>启动日志确认 <code>enable_adaptive_verification=True</code>、<code>num_speculative_tokens=7</code>、<code>draft_sample_method=probabilistic</code>、<code>rejection_sample_method=standard</code>、<code>adaptive_verification_cost_scale=1.0</code>。KV cache 为 5,263,024 logical tokens。</p>
+<p>缓存复用效果明显：首轮内核准备 3583 项耗时约 1 分半，命中 2651 项缓存、新增编译 0；引擎初始化（profiling、KV cache、warmup）235.95 秒，对比首次调优的 1537.26 秒。容器 04:21:46 UTC 启动，约 04:29 就绪。</p>
+<h2 id="测试口径">测试口径</h2>
+<p>沿用镜像内 <code>llm_decode_bench.py</code> v0.7.9 与相同脚本:远端 loopback 客户端、15 秒预热、各并发达到稳态后计量 30 秒，context=0（实际约 91-token 测试提示词），respect EOS，max_tokens=8192，OpenAI continuous usage 计数，Prometheus 交叉验证，KV budget 5263024。</p>
+<p>每个并发两个窗口：<code>decode.json</code> 覆盖 C1/C2/C4/C8/C16/C32，<code>decode-repeat.json</code> 复测 C1/C4/C8，<code>decode-repeat-high.json</code> 复测 C2/C16/C32。这是两轮样本，不是文档的五轮中位数流程。</p>
+<h2 id="三组配置对比">三组配置对比</h2>
+<p>单位 tok/s，每格为两个窗口的原始值。基线为 adaptive K7 但关闭 autotune；固定 K7 为 autotune 开启、自适应关闭。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">基线 adaptive</th>
+<th style="text-align: right;">autotune + 固定 K7</th>
+<th style="text-align: right;">autotune + adaptive K7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">45.1 / 46.6</td>
+<td style="text-align: right;">9.6 / 9.8</td>
+<td style="text-align: right;">48.3 / 48.3</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">77.6</td>
+<td style="text-align: right;">256.2 / 262.1</td>
+<td style="text-align: right;">79.1 / 79.2</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100.2 / 94.1</td>
+<td style="text-align: right;">319.9 / 312.4</td>
+<td style="text-align: right;">111.7 / 121.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">403.7 / 385.7</td>
+<td style="text-align: right;">427.1 / 421.4</td>
+<td style="text-align: right;">416.0 / 425.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">779.8</td>
+<td style="text-align: right;">670.7 / 673.0</td>
+<td style="text-align: right;">780.3 / 785.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1149.1</td>
+<td style="text-align: right;">293.8 / 285.4</td>
+<td style="text-align: right;">1277.9 / 1290.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>相对原始基线的变化（两窗口均值）：C1 +5.3%、C2 +2.0%、C4 +20.3%、C8 +6.6%、C16 +0.4%、C32 +11.7%。相对固定 K7：C1 +5.0 倍、C2 -69%、C4 -65%、C8 持平、C16 +16%、C32 +4.4 倍。</p>
+<h2 id="ttft">TTFT</h2>
+<p>单位秒，每窗口只有约 C 个初始请求，尤其 C1 只有一个样本，不应视为稳定延迟分布。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">基线 p50</th>
+<th style="text-align: right;">固定 K7 p50</th>
+<th style="text-align: right;">adaptive+autotune p50 两轮</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.315</td>
+<td style="text-align: right;">0.296</td>
+<td style="text-align: right;">0.304 / 0.289</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.480</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">0.426 / 0.451</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.327</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">0.582 / 0.605</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">1.157</td>
+<td style="text-align: right;">0.586 / 0.606</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.643</td>
+<td style="text-align: right;">0.644</td>
+<td style="text-align: right;">0.601 / 0.630</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.741 / 0.738</td>
+</tr>
+</tbody>
+</table></div>
+<p>自适应模式的 TTFT 在 C2/C4/C8 反而低于基线。C1/C16/C32 与基线接近。</p>
+<h2 id="冷预填充">冷预填充</h2>
+<p>单并发、唯一前缀避免缓存命中、精确校准输入，每个长度 30 秒，单轮。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">名义长度</th>
+<th style="text-align: right;">实际输入 tokens</th>
+<th style="text-align: right;">基线 tok/s</th>
+<th style="text-align: right;">固定 K7 tok/s</th>
+<th style="text-align: right;">adaptive+autotune tok/s</th>
+<th style="text-align: right;">对比基线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">8194</td>
+<td style="text-align: right;">10221</td>
+<td style="text-align: right;">7507</td>
+<td style="text-align: right;">9929</td>
+<td style="text-align: right;">-2.9%</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32770</td>
+<td style="text-align: right;">10812</td>
+<td style="text-align: right;">9603</td>
+<td style="text-align: right;">10480</td>
+<td style="text-align: right;">-3.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>预填充恢复至基线附近，固定 K7 下 8K 约 -27%、32K 约 -11% 的退化已消失。</p>
+<h2 id="机制观察">机制观察</h2>
+<p>自适应验证按每请求的草稿置信度决定验证预算，不是固定每步验证 7 个；<code>--draft-tokens 7</code> 只是上限。本轮草稿计数的测量结果：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">草稿数（两轮）</th>
+<th style="text-align: right;">草稿 tokens（两轮）</th>
+<th style="text-align: right;">effective accept len</th>
+<th style="text-align: right;">steps/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">798 / 810</td>
+<td style="text-align: right;">798 / 810</td>
+<td style="text-align: right;">1.62 / 1.62</td>
+<td style="text-align: right;">29.9 / 29.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">58 / 55</td>
+<td style="text-align: right;">74 / 72</td>
+<td style="text-align: right;">1.02 / 1.02</td>
+<td style="text-align: right;">77.5 / 77.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1028 / 1156</td>
+<td style="text-align: right;">7196 / 8092</td>
+<td style="text-align: right;">1.73 / 1.81</td>
+<td style="text-align: right;">64.4 / 67.3</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5344 / 5312</td>
+<td style="text-align: right;">37408 / 37184</td>
+<td style="text-align: right;">2.33 / 2.41</td>
+<td style="text-align: right;">178.2 / 177.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">9972 / 9984</td>
+<td style="text-align: right;">40560 / 40560</td>
+<td style="text-align: right;">2.30 / 2.31</td>
+<td style="text-align: right;">339.3 / 339.3</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">17170 / 17067</td>
+<td style="text-align: right;">40040 / 39960</td>
+<td style="text-align: right;">2.21 / 2.22</td>
+<td style="text-align: right;">579.1 / 580.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>C1 实际只用约 K1，C2 几乎不草拟，C8 以上接近但未用满 K7。C32 的 steps/s 从基线 518.5 升到 579.1（+11.7%），接受长度基本不变（2.22 对 2.21），说明本轮增益主要来自 B12X 调优带来的执行速度，而不是草稿接受率。</p>
+<p>固定 K7 的问题在 C1 和 C32 都表现为执行步速崩溃（C1 估算 steps/s 从约 29.9 掉到 3.6，C32 从 518.5 掉到 113.7），自适应模式不再触发该路径。</p>
+<h2 id="剩余机会">剩余机会</h2>
+<p>C2 与 C4 是自适应控制器的弱点：接受长度 1.02 和 1.73–1.81，明显低于 C8 的 2.33–2.41；固定 K7 在这两点分别达到 256 和 312–320 tok/s，约为自适应的 3.2 倍和 2.7 倍。基线在这两点也是同样表现，说明与 B12X 调优无关，而是自适应决定几乎不草拟。</p>
+<p>镜像提供 <code>--adaptive-verification-cost-scale</code>，小于 1 会保留更多草稿。已按此做一组 0.5 的对照实验，结果见 <a href="performance-adaptive-cost-scale-20261010.html">performance-adaptive-cost-scale-20261010.md</a>。</p>
+<h2 id="健康检查与原始数据">健康检查与原始数据</h2>
+<p>12 个正式 decode 窗口均无请求错误、容量限制、预热超时、underfilled 或 failure_reason；实际并发达到目标、平均等待队列为 0。普通与思考模式 smoke 均正常，算术结果 391。测试后 <code>/health=200</code>、容器 running、restart count=0、running/waiting requests=0。GPU 维持 300W power limit。</p>
+<p>原始数据与启动日志：<span class="unavailable" title="该附件未收录于静态站">bench-adaptive-tuned-20261011/</span>，含 <code>decode.json</code>、<code>decode-repeat.json</code>、<code>decode-repeat-high.json</code>、<code>prefill.json</code>、<code>samples.csv</code>、<code>summary.md</code>、<code>server.log</code>。远端副本位于 <code>/home/user/ds41-flash-tp8/bench-adaptive-tuned-20261011/</code>。</p>
+<p>复现：</p>
+<pre><code class="language-bash">python3 /home/user/benchmark/run.py /cache/bench-adaptive-tuned-new --suite tuned --rounds 1 --kv-budget 5263024
+</code></pre></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4-Flash-Vision-Exp · v2 · 8 槽 · 输出上限 16,384 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<p class="breadcrumbs"><a href="../index.html#reports">← 实测报告</a></p>
+<section class="detail-hero"><div class="card-meta"><span class="badge">TP2</span><time datetime="2026-11-03">2026-11-03</time></div>
+<h1>DeepSeek-V4-Flash-Vision-Exp</h1><p class="detail-hardware">2 × RTX PRO 6000 · GPU 0/1 · NUMA0</p><p>v2 · 8 槽 · 输出上限 16,384</p>
+<a class="button" href="../evidence/ds4-vision-gpu01/README.html">阅读完整实测报告 →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>实测数据</h2><p>单轮快测，短提示约 144 tokens。128K C8 因 KV 预算跳过，详见完整矩阵。</p></div></div><div class="snapshot"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:29.97270%"></i></div><span>164.7</span></div></div></li><li><strong>C2</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:48.98999%"></i></div><span>269.2</span></div></div></li><li><strong>C4</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:67.15196%"></i></div><span>369.0</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:100.00000%"></i></div><span>549.5</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>1,104,453 tokens</strong></p></div><div class="table-scroll"><table><thead><tr><th>并发</th><th>合计输出 (tok/s)</th></tr></thead><tbody><tr><th scope="row">C1</th><td>164.7</td></tr><tr><th scope="row">C2</th><td>269.2</td></tr><tr><th scope="row">C4</th><td>369.0</td></tr><tr><th scope="row">C8</th><td>549.5</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="section-heading"><h2>部署配置与测试记录</h2><a class="subtle-link" href="../archive.html#ds4-vision-gpu01">浏览归档 →</a></div>
+<div class="snapshot"><div><h3>报告和测试口径</h3><ul class="doc-list"><li><a href="../evidence/ds4-vision-gpu01/README.html">v2：DeepSeek-V4-Flash-Vision-Exp TP2（GPU0/1，端口 48000，8 槽，输出上限 16k）</a></li><li><a href="../evidence/ds4-vision-gpu01/results/quick-20261103/summary.html">Decode 上下文基准</a></li></ul></div><div><h3>配置快照</h3><ul class="doc-list"><li><a href="../evidence/ds4-vision-gpu01/config.json">config.json</a></li></ul></div></div></section>
+<section><div class="section-heading"><h2>性能图</h2></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="../cards/vision-numa0.png" aria-label="查看原图 · DeepSeek-V4-Flash-Vision-Exp · v2 · 8 槽 · 输出上限 16,384">
+<img src="../cards/vision-numa0.png" alt="DeepSeek-V4-Flash-Vision-Exp · v2 · 8 槽 · 输出上限 16,384" loading="lazy" decoding="async"></a>
+<figcaption><strong>DeepSeek-V4-Flash-Vision-Exp · v2 · 8 槽 · 输出上限 16,384</strong><span>基于实测数据生成</span><a class="subtle-link" href="../cards/vision-numa0.html">HTML 版 ↗</a></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

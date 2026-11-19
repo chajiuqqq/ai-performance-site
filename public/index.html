@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>实测报告 · AI 推理性能实测</title>
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/filter.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="index.html#reports">实测报告</a><a href="gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<section class="hero"><div class="hero-body"><h1>AI 推理性能实测</h1>
+<p>不同硬件和部署拓扑下的模型实测。按硬件或 TP 筛选，查看并发吞吐、上下文表现及部署配置。</p>
+<div class="hero-links"><a class="button" href="#reports">浏览实测报告 ↓</a><a class="button secondary" href="gallery.html">查看性能图集 →</a></div></div>
+<dl class="hero-summary"><div><dt>硬件平台</dt><dd>3</dd></div><div><dt>实测条目</dt><dd>09</dd></div><div><dt>归档范围</dt><dd>2026.10–11</dd></div></dl></section>
+<section id="reports"><div class="section-heading"><div><h2>实测报告</h2><p>首页展示短提示 Decode。各报告的模型、输入长度和测试口径见详情。</p></div></div>
+<div class="filters" hidden><label>硬件 <select id="hardware"><option value="">全部硬件</option><option value="pro6000">RTX PRO 6000</option><option value="pro5000">RTX PRO 5000</option><option value="gb10">NVIDIA GB10</option></select></label>
+<label>并行 <select id="topology"><option value="">全部 TP</option><option value="1">TP1</option><option value="2">TP2</option><option value="3">TP3</option><option value="4">TP4</option><option value="8">TP8</option></select></label><span aria-live="polite" id="result-count"></span></div>
+<div class="report-grid"><article class="report-card" data-family="pro6000" data-tp="2">
+<div class="card-meta"><span class="badge">TP2</span><time datetime="2026-10-11">2026-10-11</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 2 × RTX PRO 6000</div>
+<h3>DeepSeek-V4-Flash-0731</h3><p class="variant">v10 · B12X 默认档</p><p class="topology">GPU 0/1 · 同 NUMA</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>182.1</dd></div><div><dt>C8 合计输出</dt><dd>598.3</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/pro6000-tp2.html" aria-label="查看 2 × RTX PRO 6000 · DeepSeek-V4-Flash-0731 · v10 · B12X 默认档 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro5000" data-tp="8">
+<div class="card-meta"><span class="badge">TP8</span><time datetime="2026-10-13">2026-10-13</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 8 × RTX PRO 5000</div>
+<h3>DeepSeek-V4.1-Flash</h3><p class="variant">原始权重 · v6 · oneshot off</p><p class="topology">TP8 / DCP1 · 双路跨 UPI</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>185.36</dd></div><div><dt>C8 合计输出</dt><dd>631.67</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/pro5000-original.html" aria-label="查看 8 × RTX PRO 5000 · DeepSeek-V4.1-Flash · 原始权重 · v6 · oneshot off 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="gb10" data-tp="1">
+<div class="card-meta"><span class="badge">TP1</span><time datetime="2026-11-18">2026-11-18</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 1 × NVIDIA GB10</div>
+<h3>Qwen3.6-35B-A3B</h3><p class="variant">NVFP4-Fast · MTP2 · seq16</p><p class="topology">TP1 · 128 GB 统一内存</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>72.43</dd></div><div><dt>C8 合计输出</dt><dd>302.36</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/gb10.html" aria-label="查看 1 × NVIDIA GB10 · Qwen3.6-35B-A3B · NVFP4-Fast · MTP2 · seq16 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro6000" data-tp="3">
+<div class="card-meta"><span class="badge">TP3</span><time datetime="2026-10-10">2026-10-10</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 3 × RTX PRO 6000</div>
+<h3>DeepSeek-V4-Flash-0731</h3><p class="variant">v1 · 旧 r27 基线</p><p class="topology">GPU 0/1/2 · PYNCCL 回退</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>172.1</dd></div><div><dt>C8 合计输出</dt><dd>619.4</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/pro6000-tp3.html" aria-label="查看 3 × RTX PRO 6000 · DeepSeek-V4-Flash-0731 · v1 · 旧 r27 基线 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro6000" data-tp="4">
+<div class="card-meta"><span class="badge">TP4</span><time datetime="2026-10-11">2026-10-11</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 4 × RTX PRO 6000</div>
+<h3>DeepSeek-V4-Flash-0731</h3><p class="variant">v4/v5/v7 · B12X 与 PYNCCL</p><p class="topology">GPU 0/1/2/3 或 3/4/5/6 · 跨 NUMA／同 NUMA</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>211.4</dd></div><div><dt>C8 合计输出</dt><dd>684.7</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/pro6000-tp4.html" aria-label="查看 4 × RTX PRO 6000 · DeepSeek-V4-Flash-0731 · v4/v5/v7 · B12X 与 PYNCCL 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro5000" data-tp="8">
+<div class="card-meta"><span class="badge">TP8</span><time datetime="2026-10-13">2026-10-13</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 8 × RTX PRO 5000</div>
+<h3>DeepSeek-V4.1-Flash</h3><p class="variant">NVFP4 · oneshot off</p><p class="topology">TP8 / DCP1 · 双路跨 UPI</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>203.04</dd></div><div><dt>C8 合计输出</dt><dd>644.93</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/pro5000-nvfp4.html" aria-label="查看 8 × RTX PRO 5000 · DeepSeek-V4.1-Flash · NVFP4 · oneshot off 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro5000" data-tp="8">
+<div class="card-meta"><span class="badge">TP8</span><time datetime="2026-11-11">2026-11-11</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 8 × RTX PRO 5000</div>
+<h3>DeepSeek-V4.1-Flash-1017</h3><p class="variant">UNCENSORED-FP8 · 128K / 32 槽</p><p class="topology">TP8 / DCP1 / PP1 · 双路跨 UPI</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>164.1 / 166.4</dd></div><div><dt>C8 合计输出</dt><dd>398.8 / 425.4</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/pro5000-1017.html" aria-label="查看 8 × RTX PRO 5000 · DeepSeek-V4.1-Flash-1017 · UNCENSORED-FP8 · 128K / 32 槽 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro6000" data-tp="2">
+<div class="card-meta"><span class="badge">TP2</span><time datetime="2026-11-03">2026-11-03</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 2 × RTX PRO 6000</div>
+<h3>DeepSeek-V4-Flash-Vision-Exp</h3><p class="variant">v2 · 8 槽 · 输出上限 16,384</p><p class="topology">GPU 0/1 · NUMA0</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>164.7</dd></div><div><dt>C8 合计输出</dt><dd>549.5</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/vision-numa0.html" aria-label="查看 2 × RTX PRO 6000 · DeepSeek-V4-Flash-Vision-Exp · v2 · 8 槽 · 输出上限 16,384 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article><article class="report-card" data-family="pro6000" data-tp="2">
+<div class="card-meta"><span class="badge">TP2</span><time datetime="2026-11-03">2026-11-03</time></div>
+<div class="hardware"><span aria-hidden="true">▦</span> 2 × RTX PRO 6000</div>
+<h3>DeepSeek-V4-Flash-Vision-Exp</h3><p class="variant">v1 · 4 槽 · GPU4 有同卡负载</p><p class="topology">GPU 4/5 · NUMA1</p>
+<dl class="metrics"><div><dt>C1 合计输出</dt><dd>175.2</dd></div><div><dt>C8 合计输出</dt><dd>未测</dd></div></dl><p class="units">单位 tok/s · C 表示请求并发</p>
+<a class="card-link" href="reports/vision-gpu45.html" aria-label="查看 2 × RTX PRO 6000 · DeepSeek-V4-Flash-Vision-Exp · v1 · 4 槽 · GPU4 有同卡负载 实测报告">查看实测报告 <span aria-hidden="true">→</span></a></article></div><p class="notice" id="empty" hidden>该组合暂无实测报告。可以切换硬件或 TP。</p></section>
+<section id="charts"><div class="section-heading"><div><h2>性能图</h2><p>点击预览可打开全尺寸 PNG。</p></div><a class="subtle-link" href="gallery.html">全部图集 →</a></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="evidence/qwen36-gb10/cards/qwen36-35b-a3b-gb10-performance-card.png" aria-label="查看原图 · GB10 · Qwen3.6-35B-A3B">
+<img src="evidence/qwen36-gb10/cards/qwen36-35b-a3b-gb10-performance-card.png" alt="GB10 · Qwen3.6-35B-A3B" loading="lazy" decoding="async"></a>
+<figcaption><strong>GB10 · Qwen3.6-35B-A3B</strong><span>吞吐、上下文、遥测</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-html.png" aria-label="查看原图 · RTX PRO 6000 · TP2 / TP3 / TP4">
+<img src="evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-html.png" alt="RTX PRO 6000 · TP2 / TP3 / TP4" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 6000 · TP2 / TP3 / TP4</strong><span>历史批次与不同通信路径</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="evidence/ds41-flash-pro5000-tp8/cards/oneshot-three-way/three-way-comparison.png" aria-label="查看原图 · RTX PRO 5000 · 三组 oneshot 对照">
+<img src="evidence/ds41-flash-pro5000-tp8/cards/oneshot-three-way/three-way-comparison.png" alt="RTX PRO 5000 · 三组 oneshot 对照" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 5000 · 三组 oneshot 对照</strong><span>原始权重与 NVFP4</span></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

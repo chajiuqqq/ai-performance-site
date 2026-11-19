@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NVFP4 验证证据 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds41-flash-nvfp4-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>NVFP4 验证证据</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p>这里存放启动、健康、功能检查和硬件状态记录；吞吐测试的原始窗口数据存放在 <span class="unavailable" title="该附件未收录于静态站">benchmarks/</span>，结论见 <a href="../README.html">部署 README</a> 与 <span class="unavailable" title="该附件未收录于静态站">性能报告</span>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>目录</th>
+<th>用途</th>
+<th>关联记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">checkpoint/</span></td>
+<td>下载文件数量、大小与 safetensors 分片存在性检查</td>
+<td><span class="unavailable" title="该附件未收录于静态站">checkpoint-validation.json</span></td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">compatibility/</span></td>
+<td>未打补丁的加载失败，以及量化分派检查结果</td>
+<td><span class="unavailable" title="该附件未收录于静态站">初次失败日志</span>、<span class="unavailable" title="该附件未收录于静态站">补丁检查日志</span></td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">oneshot-on/</span></td>
+<td>首次成功部署：启动与最终日志、smoke、GPU、容器、客户端发现及验证状态</td>
+<td><span class="unavailable" title="该附件未收录于静态站">首轮验证状态</span>、<a href="../reports/performance-20261013.html">首轮报告</a></td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">oneshot-off/</span></td>
+<td>关闭 oneshot 后的 smoke、GPU、容器及 benchmark runner 日志</td>
+<td><span class="unavailable" title="该附件未收录于静态站">复测日志</span>、<a href="../reports/performance-oneshot-off-20261013.html">复测报告</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>文件名保持原样，JSON、CSV 和日志内容保留测试当时的值。状态和 manifest 中的目录名、远端绝对路径反映历史布局，不代表当前本地归档位置。</p>
+<p><span class="unavailable" title="该附件未收录于静态站">scripts/validate.py</span> 今后默认把每次新验证的证据写入 <code>evidence/runs/&lt;UTC 时间戳&gt;/</code>，不会覆盖以上历史目录。共享 benchmark runner 的新结果存放在 <code>benchmarks/</code> 下的独立批次目录。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

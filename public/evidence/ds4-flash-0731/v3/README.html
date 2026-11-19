@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>v3：KK TP3 启动失败 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>v3：KK TP3 启动失败</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p><a href="../README.html">返回总览</a> · <a href="config.json">配置摘要</a></p>
+<p>在 v2 的 KK profile 上改为 TP3、GPU0/1/2，其余沿用 util=0.975、
+8 槽、batch=4096、1,048,576 上下文。</p>
+<p><strong>启动失败，无性能数据及 KV 容量实测。</strong> 模型注意力头数为 64，不能被 TP=3 整除：
+<code>Total number of attention heads (64) must be divisible by tensor parallel size (3)</code>。
+旧 r27 的 TP3 能启动，不能据此推断 KK 镜像也能启动。
+证据来自 <a href="../reports/tp-sweep.html">TP 扫描记录</a>；本地未保存该次独立启动日志，
+因此这里保存配置摘要与报告来源，不补造实验数据。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>v7：KK TP4 NUMA1 util 0.96 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>v7：KK TP4 NUMA1 util 0.96</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p><a href="../README.html">返回总览</a> · <a href="config.json">配置摘要</a></p>
+<p>在 v6 的 GPU3/4/5/6、端口 48001、TP4/B12X 配置上，
+将 util 从 0.975 降为 0.96，避开 GPU6 上已有工作负载的显存占用。
+KV=7,167,192 tokens，其余 KK profile 不变。</p>
+<p>单轮 ctx=0：<strong>C1/C2/C4/C8=101.9 / 332.6 / 499.0 / 723.7 tok/s</strong>；
+32K 冷预填先测 8,204，随后同配置复测 6,867 tok/s。
+相对 v4 的跨 NUMA 配置低并发有所恢复，但 C1 仍低于 v5 的 PYNCCL；
+GPU 集合与 util 同时变化，不能把全部差异单独归因于 NUMA。</p>
+<ul>
+<li><span class="unavailable" title="该附件未收录于静态站">experiments/tp-scan/</span>：原 <code>tp4-numa1-3456/</code>。</li>
+<li><a href="experiments/prefill-rerun/prefill-now.json">experiments/prefill-rerun/prefill-now.json</a>：
+  原误放在 <code>tp4-nccl/</code>；依据 JSON 的 <code>server=:48001</code>、
+  <code>max_total_tokens=7167192</code> 与报告中的 NUMA1 复测记录归档。</li>
+<li><a href="../reports/tp-sweep.html">TP 扫描分析</a>。</li>
+</ul></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

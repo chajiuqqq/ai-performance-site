@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DS4.1 Flash / TP8 PRO 5000：自适应 K7 的验证成本系数扫描 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DS4.1 Flash / TP8 PRO 5000：自适应 K7 的验证成本系数扫描</h1><p class="doc-meta"><a href="performance-adaptive-cost-scale-20261010.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E5%8F%82%E6%95%B0">参数</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84">测试口径</a></li><li><a href="#%E5%85%A8%E9%87%8F%E5%AF%B9%E6%AF%94">全量对比</a></li><li><a href="#cost-scale-05-%E4%B8%8E-025-%E7%9A%84%E5%AF%B9%E7%85%A7">cost-scale 0.5 与 0.25 的对照</a></li><li><a href="#ttft">TTFT</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85">冷预填充</a></li><li><a href="#%E8%8D%89%E7%A8%BF%E8%AE%A1%E6%95%B0">草稿计数</a></li><li><a href="#%E8%A7%A3%E9%87%8A%E4%B8%8E%E8%BE%B9%E7%95%8C">解释与边界</a></li><li><a href="#%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%A4%8D%E7%8E%B0">健康检查、原始数据与复现</a></li></ul></details>
+<p>测试日期：2026-10-10（America/New_York）；服务器 UTC 为 2026-10-11。服务 <code>benchmark-host.invalid:8000</code>，8 × RTX PRO 5000 72GB。</p>
+<p>结论：<code>adaptive-verification-cost-scale=0.5</code> 是本次扫描的最优点。它把 C4 从约 117 提升到约 311 tok/s（+166%），其余并发变化在 ±2% 以内，只有 C2 从约 79 降到约 61（-23%）。再降到 0.25 没有任何额外收益，C1/C2/C16/C32 都更差。当前部署已切回并保持在 0.5。</p>
+<h2 id="参数">参数</h2>
+<p><code>adaptive-verification-cost-scale</code> 的语义（镜像内 <code>vllm/config/speculative.py</code> 与 <code>/opt/lil/runtime/parameter-docs.yaml</code>）：缩放 DSpark 自适应验证估计的增量目标验证成本。大于 1 更激进裁剪草稿，小于 1 保留更多；不可缩放零草稿验证的固定成本。镜像 profile <code>ds41-flash</code> 的默认值是中性的 1.0。</p>
+<p>三组对照只改这一个参数，其余全部保持 <a href="performance-adaptive-tuned-20261010.html">自适应 K7 报告</a> 的配置：<code>B12X_AUTOTUNE=1</code>、<code>--draft-tokens 7</code>、<code>--adaptive-verification=true</code>、probabilistic 草稿采样、temperature=1、top_p=0.95、TP8/DCP1、RAM Engram、131072 context、32 slots、4096 prefill budget。三次启动日志分别确认 <code>adaptive_verification_cost_scale</code> 为 1.0、0.5、0.25，KV cache 均为 5,263,024 logical tokens。</p>
+<h2 id="测试口径">测试口径</h2>
+<p><code>llm_decode_bench.py</code> v0.7.9，loopback 客户端，15 秒预热、30 秒稳态窗口，context=0（实际约 91-token 提示词），respect EOS，max_tokens=8192，OpenAI continuous usage 计数，KV budget 5263024。每个并发两个窗口：<code>decode.json</code> 覆盖全梯度，<code>decode-repeat.json</code> 复测 C1/C4/C8，<code>decode-repeat-high.json</code> 复测 C2/C16/C32。</p>
+<h2 id="全量对比">全量对比</h2>
+<p>单位 tok/s，每格为两个窗口原始值。除首列外均开启 B12X autotune。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">基线 adaptive 1.0，无调优</th>
+<th style="text-align: right;">固定 K7</th>
+<th style="text-align: right;">adaptive 1.0</th>
+<th style="text-align: right;">adaptive 0.5</th>
+<th style="text-align: right;">adaptive 0.25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">45.1 / 46.6</td>
+<td style="text-align: right;">9.6 / 9.8</td>
+<td style="text-align: right;">48.3 / 48.3</td>
+<td style="text-align: right;">47.5 / 48.3</td>
+<td style="text-align: right;">37.1 / 36.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">77.6</td>
+<td style="text-align: right;">256.2 / 262.1</td>
+<td style="text-align: right;">79.1 / 79.2</td>
+<td style="text-align: right;">61.8 / 60.8</td>
+<td style="text-align: right;">37.7 / 54.1</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100.2 / 94.1</td>
+<td style="text-align: right;">319.9 / 312.4</td>
+<td style="text-align: right;">111.7 / 121.8</td>
+<td style="text-align: right;">334.6 / 287.8</td>
+<td style="text-align: right;">320.4 / 324.7</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">403.7 / 385.7</td>
+<td style="text-align: right;">427.1 / 421.4</td>
+<td style="text-align: right;">416.0 / 425.9</td>
+<td style="text-align: right;">418.7 / 409.6</td>
+<td style="text-align: right;">411.3 / 422.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">779.8</td>
+<td style="text-align: right;">670.7 / 673.0</td>
+<td style="text-align: right;">780.3 / 785.1</td>
+<td style="text-align: right;">771.9 / 759.3</td>
+<td style="text-align: right;">754.4 / 744.4</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1149.1</td>
+<td style="text-align: right;">293.8 / 285.4</td>
+<td style="text-align: right;">1277.9 / 1290.5</td>
+<td style="text-align: right;">1243.9 / 1262.8</td>
+<td style="text-align: right;">1215.1 / 1204.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>两轮均值之和，各并发等权，仅作粗略汇总：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align: right;">合计 tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>autotune + adaptive, cost-scale 0.5</td>
+<td style="text-align: right;">2854</td>
+</tr>
+<tr>
+<td>autotune + adaptive, cost-scale 0.25</td>
+<td style="text-align: right;">2782</td>
+</tr>
+<tr>
+<td>autotune + adaptive, cost-scale 1.0</td>
+<td style="text-align: right;">2732</td>
+</tr>
+<tr>
+<td>基线 adaptive，无调优</td>
+<td style="text-align: right;">2544</td>
+</tr>
+<tr>
+<td>autotune + 固定 K7</td>
+<td style="text-align: right;">1971</td>
+</tr>
+</tbody>
+</table></div>
+<p>相对 0.5 与 1.0 的逐点差异：C1 -1%、C2 -23%、C4 +166%、C8 -1%、C16 -2%、C32 -2%。除 C2 与 C4 外都在测量波动内。</p>
+<h2 id="cost-scale-05-与-025-的对照">cost-scale 0.5 与 0.25 的对照</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">0.5 两轮</th>
+<th style="text-align: right;">0.25 两轮</th>
+<th style="text-align: right;">0.5 相对 0.25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">47.5 / 48.3</td>
+<td style="text-align: right;">37.1 / 36.8</td>
+<td style="text-align: right;">+31%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">61.8 / 60.8</td>
+<td style="text-align: right;">37.7 / 54.1</td>
+<td style="text-align: right;">+32%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">334.6 / 287.8</td>
+<td style="text-align: right;">320.4 / 324.7</td>
+<td style="text-align: right;">-1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">418.7 / 409.6</td>
+<td style="text-align: right;">411.3 / 422.6</td>
+<td style="text-align: right;">-1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">771.9 / 759.3</td>
+<td style="text-align: right;">754.4 / 744.4</td>
+<td style="text-align: right;">+2%</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1243.9 / 1262.8</td>
+<td style="text-align: right;">1215.1 / 1204.5</td>
+<td style="text-align: right;">+3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>0.25 在每一点都不优于 0.5。C4 的改善发生在 1.0 到 0.5 之间且已饱和，继续降低只损失低并发。</p>
+<h2 id="ttft">TTFT</h2>
+<p>单位秒，p50；每窗口只有约 C 个初始请求，不应视为稳定延迟分布。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">adaptive 1.0</th>
+<th style="text-align: right;">adaptive 0.5</th>
+<th style="text-align: right;">adaptive 0.25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.304 / 0.289</td>
+<td style="text-align: right;">0.301 / 0.307</td>
+<td style="text-align: right;">0.304 / 0.308</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.426 / 0.451</td>
+<td style="text-align: right;">0.471 / 0.460</td>
+<td style="text-align: right;">0.503 / 0.506</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.582 / 0.605</td>
+<td style="text-align: right;">0.612 / 0.610</td>
+<td style="text-align: right;">0.733 / 0.357</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.586 / 0.606</td>
+<td style="text-align: right;">0.660 / 0.610</td>
+<td style="text-align: right;">0.357 / 0.918</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.601 / 0.630</td>
+<td style="text-align: right;">0.642 / 0.696</td>
+<td style="text-align: right;">0.629 / 1.050</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.741 / 0.738</td>
+<td style="text-align: right;">0.760 / 0.750</td>
+<td style="text-align: right;">1.009 / 0.704</td>
+</tr>
+</tbody>
+</table></div>
+<p>0.5 的 TTFT 比 1.0 高 0.02–0.09 秒。0.25 在 C4/C8 出现 0.36 与 0.92 这样跨度很大的值，样本量太小，无法据此判断趋势。</p>
+<h2 id="冷预填充">冷预填充</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">名义长度</th>
+<th style="text-align: right;">实际输入 tokens</th>
+<th style="text-align: right;">基线 1.0 无调优</th>
+<th style="text-align: right;">固定 K7</th>
+<th style="text-align: right;">adaptive 1.0</th>
+<th style="text-align: right;">adaptive 0.5</th>
+<th style="text-align: right;">adaptive 0.25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">8194</td>
+<td style="text-align: right;">10221</td>
+<td style="text-align: right;">7507</td>
+<td style="text-align: right;">9929</td>
+<td style="text-align: right;">9719</td>
+<td style="text-align: right;">9812</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32770</td>
+<td style="text-align: right;">10812</td>
+<td style="text-align: right;">9603</td>
+<td style="text-align: right;">10480</td>
+<td style="text-align: right;">9992</td>
+<td style="text-align: right;">10330</td>
+</tr>
+</tbody>
+</table></div>
+<p>三种自适应设置都在基线附近，未出现固定 K7 那样 11%–27% 的退化。</p>
+<h2 id="草稿计数">草稿计数</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">1.0 草稿数 / tokens</th>
+<th style="text-align: right;">0.5</th>
+<th style="text-align: right;">0.25</th>
+<th style="text-align: right;">1.0 accept</th>
+<th style="text-align: right;">0.5 accept</th>
+<th style="text-align: right;">0.25 accept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">798 / 798</td>
+<td style="text-align: right;">860 / 860</td>
+<td style="text-align: right;">641 / 832</td>
+<td style="text-align: right;">1.62</td>
+<td style="text-align: right;">1.63</td>
+<td style="text-align: right;">1.74</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">58 / 74</td>
+<td style="text-align: right;">327 / 716</td>
+<td style="text-align: right;">491 / 910</td>
+<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">1.27</td>
+<td style="text-align: right;">1.67</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1028 / 7196</td>
+<td style="text-align: right;">3940 / 27580</td>
+<td style="text-align: right;">3988 / 27916</td>
+<td style="text-align: right;">1.73</td>
+<td style="text-align: right;">2.54</td>
+<td style="text-align: right;">2.41</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5344 / 37408</td>
+<td style="text-align: right;">5344 / 37408</td>
+<td style="text-align: right;">5328 / 37296</td>
+<td style="text-align: right;">2.33</td>
+<td style="text-align: right;">2.35</td>
+<td style="text-align: right;">2.31</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">9972 / 40560</td>
+<td style="text-align: right;">9726 / 44112</td>
+<td style="text-align: right;">9344 / 39984</td>
+<td style="text-align: right;">2.30</td>
+<td style="text-align: right;">2.38</td>
+<td style="text-align: right;">2.42</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">17170 / 40040</td>
+<td style="text-align: right;">16378 / 43936</td>
+<td style="text-align: right;">15766 / 39984</td>
+<td style="text-align: right;">2.21</td>
+<td style="text-align: right;">2.27</td>
+<td style="text-align: right;">2.31</td>
+</tr>
+</tbody>
+</table></div>
+<p>C8 及以上三个设置的草稿量与接受长度接近，成本系数主要影响低并发判决。C4 在 0.5/0.25 下草稿量约为 1.0 的 3.8 倍，接受长度从 1.73 升到 2.4–2.5。</p>
+<h2 id="解释与边界">解释与边界</h2>
+<p>同一并发下不同设置的执行步速差异无法用草稿开销解释。C4 在 0.5 下草稿量增加近 4 倍，步速反而从 64.4 升到 131.5；C2 在 0.5 下草稿量增加 5.6 倍，步速却从 77.5 降到 48.7，而固定 K7 在同一并发达到 103.9。这更像执行路径或调度形态的差异，本轮没有做内核级定位，因此不给确定原因。</p>
+<p>一个实际限制：C2 在自适应下始终偏弱（1.0 为 79、0.5 为 61、0.25 为 38–54），而固定 K7 在同一并发有 256–262。如果目标负载长期停在 2 并发附近，自适应不是合适选择。反之，固定 K7 在 C1 只有约 9.7、C32 只有约 290，不适合作为通用配置。</p>
+<h2 id="健康检查原始数据与复现">健康检查、原始数据与复现</h2>
+<p>三次运行的 36 个正式窗口均无请求错误、容量限制、预热超时、underfilled 或 failure_reason；实际并发达到目标、平均等待队列为 0。每次测试后 <code>/health=200</code>、容器 running、restart count=0。各 GPU 维持 300W power limit。</p>
+<p>原始数据与启动日志：</p>
+<ul>
+<li>adaptive 1.0：<span class="unavailable" title="该附件未收录于静态站">bench-adaptive-tuned-20261011/</span></li>
+<li>adaptive 0.5：<span class="unavailable" title="该附件未收录于静态站">bench-adaptive-cs05-20261011/</span></li>
+<li>adaptive 0.25：<span class="unavailable" title="该附件未收录于静态站">bench-adaptive-cs025-20261011/</span></li>
+</ul>
+<p>远端对应目录为 <code>/home/user/ds41-flash-tp8/bench-adaptive-tuned-20261011/</code>、<code>bench-cs05-20261011/</code>、<code>bench-cs025-20261011/</code>。Compose 版本保存在服务器上：<code>compose-adaptive-tuned-validated.yaml</code>（1.0）、<code>compose-cs05-validated.yaml</code>（0.5）、<code>compose-cs025.yaml</code>（0.25）；<code>compose.yaml</code> 当前为 0.5。</p>
+<p>复现（换用新的独立目录名）：</p>
+<pre><code class="language-bash">python3 /home/user/benchmark/run.py /cache/bench-cs-new --suite tuned --rounds 1 --kv-budget 5263024
+</code></pre></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

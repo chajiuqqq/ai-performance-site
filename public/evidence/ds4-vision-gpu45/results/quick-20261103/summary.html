@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Decode 上下文基准 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../../index.html#reports">实测报告</a><a href="../../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../../archive.html#ds4-vision-gpu45">← 测试归档</a></p>
+<article class="document"><h1>Decode 上下文基准</h1><p class="doc-meta"><a href="summary.md" download>下载 Markdown ↓</a></p>
+<p>每格为各轮统计值的中位数；任一轮无效则整格标记 INVALID，原始值保留在 samples.csv。
+TPOT 来自 inter_token_latency（排除 TTFT），单请求 TPS 来自 output_tps_per_user；合计 TPS 使用稳态窗口。
+TPOT p50/p90 是请求平均 TPOT 的分位数，再跨轮取中位数；不是所有 token 间隔的分位数。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">目标输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">轮数</th>
+<th style="text-align: right;">实际输入</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">单请求 TPS</th>
+<th style="text-align: right;">TPOT avg ms</th>
+<th style="text-align: right;">TPOT p50 ms</th>
+<th style="text-align: right;">TPOT p90 ms</th>
+<th style="text-align: right;">TPS vs 0</th>
+<th style="text-align: right;">TPOT vs 0</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">144.00</td>
+<td style="text-align: right;">175.22</td>
+<td style="text-align: right;">174.29</td>
+<td style="text-align: right;">5.74</td>
+<td style="text-align: right;">5.74</td>
+<td style="text-align: right;">5.74</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">144.00</td>
+<td style="text-align: right;">266.07</td>
+<td style="text-align: right;">131.62</td>
+<td style="text-align: right;">7.60</td>
+<td style="text-align: right;">7.60</td>
+<td style="text-align: right;">7.66</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">144.00</td>
+<td style="text-align: right;">323.33</td>
+<td style="text-align: right;">79.43</td>
+<td style="text-align: right;">12.61</td>
+<td style="text-align: right;">12.56</td>
+<td style="text-align: right;">13.15</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">181.84</td>
+<td style="text-align: right;">180.71</td>
+<td style="text-align: right;">5.53</td>
+<td style="text-align: right;">5.53</td>
+<td style="text-align: right;">5.53</td>
+<td style="text-align: right;">+3.8%</td>
+<td style="text-align: right;">-3.5%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">264.79</td>
+<td style="text-align: right;">130.06</td>
+<td style="text-align: right;">7.69</td>
+<td style="text-align: right;">7.69</td>
+<td style="text-align: right;">7.75</td>
+<td style="text-align: right;">-0.5%</td>
+<td style="text-align: right;">+1.2%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">310.65</td>
+<td style="text-align: right;">75.56</td>
+<td style="text-align: right;">13.25</td>
+<td style="text-align: right;">13.19</td>
+<td style="text-align: right;">13.74</td>
+<td style="text-align: right;">-3.9%</td>
+<td style="text-align: right;">+5.1%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">180.22</td>
+<td style="text-align: right;">178.77</td>
+<td style="text-align: right;">5.59</td>
+<td style="text-align: right;">5.59</td>
+<td style="text-align: right;">5.59</td>
+<td style="text-align: right;">+2.9%</td>
+<td style="text-align: right;">-2.5%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">258.37</td>
+<td style="text-align: right;">128.48</td>
+<td style="text-align: right;">7.79</td>
+<td style="text-align: right;">7.79</td>
+<td style="text-align: right;">7.93</td>
+<td style="text-align: right;">-2.9%</td>
+<td style="text-align: right;">+2.5%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">328.30</td>
+<td style="text-align: right;">80.91</td>
+<td style="text-align: right;">12.38</td>
+<td style="text-align: right;">12.37</td>
+<td style="text-align: right;">13.00</td>
+<td style="text-align: right;">+1.5%</td>
+<td style="text-align: right;">-1.8%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">131072</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">131072.00</td>
+<td style="text-align: right;">177.87</td>
+<td style="text-align: right;">175.85</td>
+<td style="text-align: right;">5.69</td>
+<td style="text-align: right;">5.69</td>
+<td style="text-align: right;">5.69</td>
+<td style="text-align: right;">+1.5%</td>
+<td style="text-align: right;">-0.9%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">131072</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">131072.00</td>
+<td style="text-align: right;">250.00</td>
+<td style="text-align: right;">124.28</td>
+<td style="text-align: right;">8.06</td>
+<td style="text-align: right;">8.06</td>
+<td style="text-align: right;">8.29</td>
+<td style="text-align: right;">-6.0%</td>
+<td style="text-align: right;">+6.0%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">131072</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">131072.00</td>
+<td style="text-align: right;">319.56</td>
+<td style="text-align: right;">78.28</td>
+<td style="text-align: right;">12.79</td>
+<td style="text-align: right;">12.61</td>
+<td style="text-align: right;">13.26</td>
+<td style="text-align: right;">-1.2%</td>
+<td style="text-align: right;">+1.4%</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

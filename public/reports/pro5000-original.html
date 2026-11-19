@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4.1-Flash · 原始权重 · v6 · oneshot off · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<p class="breadcrumbs"><a href="../index.html#reports">← 实测报告</a></p>
+<section class="detail-hero"><div class="card-meta"><span class="badge">TP8</span><time datetime="2026-10-13">2026-10-13</time></div>
+<h1>DeepSeek-V4.1-Flash</h1><p class="detail-hardware">8 × RTX PRO 5000 · TP8 / DCP1 · 双路跨 UPI</p><p>原始权重 · v6 · oneshot off</p>
+<a class="button" href="../evidence/ds41-flash-pro5000-tp8/README.html">阅读完整实测报告 →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>实测数据</h2><p>短提示五轮中位数，约 91 个输入 tokens。原始报告另含独立的 oneshot 受控 A/B。</p></div></div><div class="snapshot"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:14.80086%"></i></div><span>185.36</span></div></div></li><li><strong>C2</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:26.40455%"></i></div><span>330.68</span></div></div></li><li><strong>C4</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:37.07880%"></i></div><span>464.36</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:50.43837%"></i></div><span>631.67</span></div></div></li><li><strong>C16</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:62.64093%"></i></div><span>784.49</span></div></div></li><li><strong>C32</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:100.00000%"></i></div><span>1,252.36</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>5,244,362 tokens</strong></p></div><div class="table-scroll"><table><thead><tr><th>并发</th><th>合计输出 (tok/s)</th></tr></thead><tbody><tr><th scope="row">C1</th><td>185.36</td></tr><tr><th scope="row">C2</th><td>330.68</td></tr><tr><th scope="row">C4</th><td>464.36</td></tr><tr><th scope="row">C8</th><td>631.67</td></tr><tr><th scope="row">C16</th><td>784.49</td></tr><tr><th scope="row">C32</th><td>1,252.36</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="section-heading"><h2>部署配置与测试记录</h2><a class="subtle-link" href="../archive.html#ds41-flash-pro5000-tp8">浏览归档 →</a></div>
+<div class="snapshot"><div><h3>报告和测试口径</h3><ul class="doc-list"><li><a href="../evidence/ds41-flash-pro5000-tp8/README.html">DeepSeek-V4.1-Flash：8 × RTX PRO 5000 72GB 部署与优化记录</a></li><li><a href="../evidence/ds41-flash-pro5000-tp8/performance-oneshot-off-tp8-20261013.html">DS4.1 Flash / TP8 PRO 5000：关闭 B12X PCIe oneshot 后的高并发、长上下文与冷 prefill 验证</a></li><li><a href="../evidence/ds41-flash-pro5000-tp8/performance-oneshot-ab-20261013.html">DS4.1 Flash / TP8 PRO 5000：B12X PCIe oneshot 阈值 A/B</a></li></ul></div><div><h3>配置快照</h3><ul class="doc-list"><li><a href="../evidence/ds41-flash-pro5000-tp8/compose.yaml">compose.yaml</a></li></ul></div></div></section>
+<section><div class="section-heading"><h2>性能图</h2></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="../evidence/ds41-flash-pro5000-tp8/cards/oneshot-three-way/three-way-comparison.png" aria-label="查看原图 · RTX PRO 5000 · 三组 oneshot 对照">
+<img src="../evidence/ds41-flash-pro5000-tp8/cards/oneshot-three-way/three-way-comparison.png" alt="RTX PRO 5000 · 三组 oneshot 对照" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 5000 · 三组 oneshot 对照</strong><span>原始权重与 NVFP4</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="../evidence/ds41-flash-pro5000-tp8/cards/chart-overview-portrait/ds41-tp8-chart-overview.png" aria-label="查看原图 · RTX PRO 5000 · TP8 调优概览">
+<img src="../evidence/ds41-flash-pro5000-tp8/cards/chart-overview-portrait/ds41-tp8-chart-overview.png" alt="RTX PRO 5000 · TP8 调优概览" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 5000 · TP8 调优概览</strong><span>原始权重的历史调参</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="../evidence/ds41-flash-pro5000-tp8/cards/chart-overview-portrait/ds41-tp8-chart-overview-dual-axis.png" aria-label="查看原图 · RTX PRO 5000 · TP8 双轴图">
+<img src="../evidence/ds41-flash-pro5000-tp8/cards/chart-overview-portrait/ds41-tp8-chart-overview-dual-axis.png" alt="RTX PRO 5000 · TP8 双轴图" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 5000 · TP8 双轴图</strong><span>历史调参的双轴版</span></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>benchmark-host.invalid:48000 DeepSeek-V4-Flash-0731 文档配置 TP2 复测 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../../index.html#reports">实测报告</a><a href="../../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>benchmark-host.invalid:48000 DeepSeek-V4-Flash-0731 文档配置 TP2 复测</h1><p class="doc-meta"><a href="performance-20261011-tp2.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E7%BB%93%E8%AE%BA">结论</a></li><li><a href="#%E7%8E%AF%E5%A2%83%E4%B8%8E%E5%8F%A3%E5%BE%84">环境与口径</a></li><li><a href="#%E7%A8%B3%E6%80%81%E8%BE%93%E5%87%BA%E4%BA%94%E8%BD%AE%E6%A0%B7%E6%9C%AC-%E4%B8%AD%E4%BD%8D%E6%95%B0">稳态输出（五轮样本 → 中位数）</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85">冷预填充</a></li><li><a href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B2%A1%E6%9C%89%E8%BE%BE%E5%88%B0%E6%96%87%E6%A1%A3%E6%95%B0%E5%80%BC">为什么没有达到文档数值</a></li><li><a href="#%E4%B8%8E%E6%97%A7-tp3-%E9%83%A8%E7%BD%B2%E5%AF%B9%E6%AF%94">与旧 TP3 部署对比</a></li><li><a href="#%E5%8F%AF%E9%80%89%E4%BC%98%E5%8C%96%E6%96%B9%E5%90%91%E6%9C%AA%E6%89%A7%E8%A1%8C%E9%9C%80%E7%A1%AE%E8%AE%A4%E5%90%8E%E9%87%8D%E5%90%AF%E6%9C%8D%E5%8A%A1">可选优化方向（未执行，需确认后重启服务）</a></li><li><a href="#%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE">原始数据</a></li></ul></details>
+<p>日期：2026-10-11。目的：停掉原 TP3 部署（保留容器），按 <code>models/deepseek-v4-flash.md</code>
+重新以 TP2/DCP1 部署 0731，实测是否达到文档性能。</p>
+<h2 id="结论">结论</h2>
+<p>按文档配置的 TP2 部署健康、五轮采样无错误。<strong>C1 中位数 182.3 tok/s（文档 212.5，−14.2%）、
+C8 中位数 600.1 tok/s（文档 667.5，−10.1%）、32K 冷预填 11,131 tok/s（文档 11,392，−2.3%）</strong>。
+没有达到文档数值，但差距与“主机/GPU SKU 差异”高度一致，而<strong>不是</strong>本次配置错误。</p>
+<ul>
+<li>文档测表用的是 <strong>RTX PRO 6000 Blackwell Max-Q Workstation Edition + PCIe switch</strong>；
+  本机是 <strong>RTX PRO 6000 Blackwell Server Edition，GPU0/1 直连 root port（拓扑 NODE）</strong>。</li>
+<li>同仓库 <code>models/ds4f-b12x-pcie-autotune.md</code> 在<strong>同一实验内</strong>做过这两种主机的 TP2 对照：
+  Server Edition 直连机相对 Workstation+switch 机为 <strong>C1 −13.3%、C8 −11.7%</strong>。
+  这与本轮观测到的 −14.2% / −10.1% 基本吻合，可解释绝大部分差距。</li>
+<li>本机 GPU 满频运行，无降频、无功耗/温度受限，也基本没有同卡干扰。</li>
+</ul>
+<h2 id="环境与口径">环境与口径</h2>
+<ul>
+<li>目标：<code>user@benchmark-host.invalid</code>（benchmark-node），API <code>http://10.10.80.30:48000</code>。</li>
+<li>新容器 <code>ds4-0731-kk-tp2-20261010</code>；原容器 <code>ds4-0731-r27</code> 已 <code>docker stop</code>（保留，未删除）。</li>
+<li>镜像：<code>ghcr.io/local-inference-lab/vllm:karmic-kraken-beta-20260922-3221ccacf71002ea</code>
+  （实际 digest <code>sha256:bf2c8f5d…c397c77522</code>）。实际 vLLM <code>0.1.dev21691+g622912b9b</code>，NCCL 2.31.2。</li>
+<li>权重：<code>/data2/DeepSeek-V4-Flash-0731</code> 只读挂载为 <code>/model</code>；config / generation_config /
+  safetensors index 的 SHA256 与文档样本一致，但下载记录 repo SHA <code>7872f01b…</code> 与文档
+  profile revision <code>9e165c30…</code> 不同，未逐字节比对全部权重。</li>
+<li>参数与文档 profile 一致：TP2/DCP1、DSpark K5、B12X attention+MoE、FP8 KV、prefix cache、
+  async scheduling、<code>max_num_seqs=8</code>、<code>max_num_batched_tokens=4096</code>、<code>max_model_len=1048576</code>、
+  <code>gpu_memory_utilization=0.975</code>、block-size 256、graph cap 48；服务端 <code>top_p=1.0</code>。</li>
+<li>实测报告上下文长度 1,048,576；<strong>上报 KV cache 1,288,411 tokens</strong>（文档 KK 1,301,500，−1.0%）。</li>
+<li>采样：benchmark v0.7.9，temperature=1、top_p=1、respect EOS、max_tokens 8192；
+  每轮 C1/C8 各自预热后测 30 秒，冷 32K prefill 约 30 秒；共 5 轮，取中位数。</li>
+<li>客户端为当前工作机到 <code>benchmark-host.invalid</code> 的网络路径，与文档同版本脚本（客户端 SHA 与文档记录略有差异）。</li>
+</ul>
+<p>关键运行时确认：TP all-reduce 后端 <code>['B12X_PCIE','PYNCCL']</code>（B12X 生效），EP 组仅 <code>PYNCCL</code>；
+GPU KV cache 1,288,411 tokens，1M 请求最大并发 1.23x；<code>/health</code> 200，测试后 0 running / 0 waiting。</p>
+<h2 id="稳态输出五轮样本-中位数">稳态输出（五轮样本 → 中位数）</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>五轮样本</th>
+<th style="text-align: right;">中位数</th>
+<th style="text-align: right;">文档 KK</th>
+<th style="text-align: right;">差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1 输出 TPS</td>
+<td>192.8, 171.3, 182.3, 172.8, 201.9</td>
+<td style="text-align: right;"><strong>182.3</strong></td>
+<td style="text-align: right;">212.5</td>
+<td style="text-align: right;">−14.2%</td>
+</tr>
+<tr>
+<td>C8 合计 TPS</td>
+<td>602.6, 593.9, 603.4, 597.7, 600.1</td>
+<td style="text-align: right;"><strong>600.1</strong></td>
+<td style="text-align: right;">667.5</td>
+<td style="text-align: right;">−10.1%</td>
+</tr>
+<tr>
+<td>C1 verifier steps/s</td>
+<td>67.08, 67.77, 67.46, 67.75, 67.70</td>
+<td style="text-align: right;"><strong>67.70</strong></td>
+<td style="text-align: right;">75.45</td>
+<td style="text-align: right;">−10.3%</td>
+</tr>
+<tr>
+<td>C8 verifier steps/s</td>
+<td>223.45, 224.81, 223.97, 225.57, 222.82</td>
+<td style="text-align: right;"><strong>223.97</strong></td>
+<td style="text-align: right;">249.68</td>
+<td style="text-align: right;">−10.3%</td>
+</tr>
+<tr>
+<td>C1 有效接受长度</td>
+<td>2.874, 2.528, 2.702, 2.551, 2.983</td>
+<td style="text-align: right;">2.702</td>
+<td style="text-align: right;">~2.94</td>
+<td style="text-align: right;">略低</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>C1 窗口输出 5,139–6,056 tokens，C8 窗口 17,814–18,095 tokens，均来自 OpenAI continuous usage。</li>
+<li>每轮 C1/C8 均 <code>num_errors=0</code>、无 loop、无 capacity_limited / underfilled / warmup_timed_out；
+  C8 平均等待队列 0，<code>max_running=8</code>、<code>effective_concurrency=8</code>，窗口干净。</li>
+<li>输出速度 ≈ verifier steps/s × 有效接受长度。<strong>C1/C8 的 step 速率都比文档低约 10%</strong>，
+  即单步执行成本更高，而接受长度只有小幅差异 —— 差距来自执行侧而非调度或接受率。</li>
+<li>C1 样本波动较大（171–202 tok/s），说明存在明显的运行间抖动；最好一轮 201.9 已接近文档区间。</li>
+</ul>
+<h2 id="冷预填充">冷预填充</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">名义长度</th>
+<th style="text-align: right;">实际 tokens</th>
+<th style="text-align: right;">TTFT (s)</th>
+<th style="text-align: right;">输入 tok/s</th>
+<th style="text-align: right;">样本</th>
+<th style="text-align: right;">文档</th>
+<th style="text-align: right;">差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32,770</td>
+<td style="text-align: right;">≈2.95</td>
+<td style="text-align: right;">11,131</td>
+<td style="text-align: right;">10/10/10/10/9</td>
+<td style="text-align: right;">11,392</td>
+<td style="text-align: right;">−2.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>预填包含网络与首 token 前处理，是 client 指标；预填接近文档，与“预填更偏计算、解码更偏
+每步通信/发射”的差距分布一致。</p>
+<h2 id="为什么没有达到文档数值">为什么没有达到文档数值</h2>
+<ol>
+<li><strong>主机/卡型不同（主因）</strong>。文档 <code>models/ds4-flash.md</code> 的测表是 Max-Q Workstation Edition
+   + PCIe switch；本机是 7× Server Edition，GPU0/1 在 NUMA0、拓扑 <code>NODE</code>（经 PCIe Host Bridge，
+   非 NVLink、非 PCIe switch）。<code>models/ds4f-b12x-pcie-autotune.md</code> 的同实验 TP2 对照给出
+   Server Edition 直连机 <strong>C1 130.4 vs 150.4、C8 515.3 vs 583.7</strong>，即 −13.3% / −11.7%，
+   与本轮 −14.2% / −10.1% 吻合。</li>
+<li><strong>不是降频/功耗</strong>。5 轮期间 GPU 峰值约 2422 MHz（上限 2430 MHz），峰值功耗约 473 W
+   （上限 600 W），温度 ≤64 °C，无 throttle 原因位。</li>
+<li><strong>不是同卡争用</strong>。测试窗口内 GPU2/3 空闲，GPU4/5 仅有残留显存分配、利用率为 0；
+   GPU0/1 仅本服务在跑。</li>
+<li><strong>cudagraph 降级不是本次特有偏差</strong>。运行时把请求的 <code>FULL_AND_PIECEWISE</code> 覆盖为
+   <code>FULL_DECODE_ONLY</code>（“模型不提供 compiled submodule / breakable graphs”）。本容器环境与
+   文档 frozen compose 完全相同（<code>VLLM_USE_BREAKABLE_CUDAGRAPH=0</code>、<code>VLLM_USE_AOT_COMPILE=1</code>、
+   <code>VLLM_USE_MEGA_AOT_ARTIFACT=1</code>），因此同一镜像下文档配置也会走同样的降级；不能据此归因差距。</li>
+<li>对照：文档另有 “Saved JJ R9” 列（C1 214.9 / C8 611.9 / 32K 11,167）。本轮 C8 600.1 略低于
+   JJ R9，C1 182.3 低于 JJ R9，同样落在上述主机差距量级内。</li>
+</ol>
+<h2 id="与旧-tp3-部署对比">与旧 TP3 部署对比</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">旧 TP3 (r27 镜像, NUM_SEQS=16)</th>
+<th style="text-align: right;">新 TP2 (文档 profile)</th>
+<th style="text-align: right;">文档 TP2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1 TPS</td>
+<td style="text-align: right;">172.1</td>
+<td style="text-align: right;"><strong>182.3</strong> (+5.9%)</td>
+<td style="text-align: right;">212.5</td>
+</tr>
+<tr>
+<td>C8 合计 TPS</td>
+<td style="text-align: right;">619.4</td>
+<td style="text-align: right;">600.1 (−3.1%)</td>
+<td style="text-align: right;">667.5</td>
+</tr>
+<tr>
+<td>C1 steps/s</td>
+<td style="text-align: right;">64.15</td>
+<td style="text-align: right;"><strong>67.70</strong> (+5.5%)</td>
+<td style="text-align: right;">75.45</td>
+</tr>
+<tr>
+<td>C8 steps/s</td>
+<td style="text-align: right;">231.42</td>
+<td style="text-align: right;">223.97 (−3.2%)</td>
+<td style="text-align: right;">249.68</td>
+</tr>
+<tr>
+<td>32K 冷预填</td>
+<td style="text-align: right;">10,218</td>
+<td style="text-align: right;"><strong>11,131</strong> (+8.9%)</td>
+<td style="text-align: right;">11,392</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>TP2 在 C1 与冷预填上明确优于旧 TP3；C8 基本持平（略低 3%），差异主要来自镜像/TP 尺寸不同
+  （旧机为 gilded-gnosis r27 镜像、TP3 且 <code>NUM_SEQS=16</code>）。</li>
+<li>旧 TP3 的已知问题（<code>unsupported world size 3</code>，回退 PyNCCL）在 TP2 上消除：B12X PCIe
+  all-reduce 已生效。</li>
+<li>旧 TP3 在 C16/C32 上靠 <code>NUM_SEQS=16</code> 把并发堆到约 890/940 TPS（C32 容量受限）；本 TP2
+  使用文档默认 8 槽，高并发吞吐需另测。</li>
+</ul>
+<h2 id="可选优化方向未执行需确认后重启服务">可选优化方向（未执行，需确认后重启服务）</h2>
+<p>按证据强弱排序，均需重启（缓存卷保留，重新捕获 cudagraph 约 15 s，必要时再编译）：</p>
+<ol>
+<li><strong>接受主机上限</strong>：文档数属另一种主机；本机在受控对照中本就低约 12%。若目标是“超过文档”
+   而非“对齐文档”，应换用 Workstation+switch 主机，而不是调参。</li>
+<li><strong>提高并发槽</strong>：<code>MAX_NUM_SEQS</code> 8 → 16（或 32），可显著抬高 C16/C32 合计吞吐，对 C8 无益；
+   代价是显存与延迟。旧 TP3 用 16 槽在 C16 已达 890 TPS，值得在 TP2 复测。</li>
+<li><strong>预填预算</strong>：<code>MAX_NUM_BATCHED_TOKENS</code> 4096 → 8192 提升长上下文预填吞吐（文档
+   autotune 记录中 8K→64K 预填更高），但会把瞬时 token 预留从 8,192 翻到 16,384，降低 KV 容量。</li>
+<li><strong>all-reduce 粒度</strong>：<code>VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE=64KB</code> 等参数可做小范围扫描；
+   文档显示“按行数校准 B12X/NCCL”比静态选择略好，但那是研究镜像，不建议直接上生产。</li>
+<li><strong>MoE/编译缓存</strong>：首次启动做了约 32 分钟 B12X 编译/自动调优；若换缓存目录或换卡，需重跑，
+   自动调优结果可能不同，建议固定缓存以保证可比性。</li>
+</ol>
+<h2 id="原始数据">原始数据</h2>
+<p>目录 <code>../experiments/document-five-rounds/</code>：
+<code>bench.sh</code>（复现，参数 1=bench 脚本、2=结果目录，需 <code>KV_BUDGET</code>）、<code>summarize.py</code>（汇总+有效性校验）、
+<code>decode-1..5.json</code>、<code>prefill-1..5.json</code>、<code>bench.log</code>、<code>gpu-telemetry.csv</code>、<code>deploy.sh</code>、
+<code>resolved-profile.json</code>、<code>deployment-state.json</code>、<code>README.md</code>。
+旧部署报告已归入 <a href="../../v1/README.html">v1</a>，原始 <code>decode.json</code>、
+<code>prefill.json</code> 在 <span class="unavailable" title="该附件未收录于静态站">../../v1/experiments/baseline/</span>。</p>
+<p>回滚（目标机执行，保留容器与卷）：</p>
+<pre><code class="language-bash">docker stop ds4-0731-kk-tp2-20261010
+docker start ds4-0731-r27
+</code></pre></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>v10：KK TP2 B12X util 0.965 最后记录配置 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>v10：KK TP2 B12X util 0.965 最后记录配置</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p><a href="../README.html">返回总览</a> · <a href="config.json">配置摘要</a></p>
+<p>回到 v2 的 TP2/GPU0/1/B12X 默认配置，仅将 util 从 0.975 降为 0.965；
+8 槽、batch=4096、1,048,576 上下文与 DSpark K5 保持一致。
+KV 从 1,288,411 降为 <strong>1,145,270 tokens（-11.1%）</strong>。
+报告最后记录该容器使用 <code>restart=unless-stopped</code>，初始启动时为 <code>no</code>；
+重启策略变化不拆分性能版本。</p>
+<p>ctx=0 有效样本中位数：<strong>C1/C2/C4/C8=182.1 / 270.6 / 396.1 / 598.3 tok/s</strong>，
+对应有效样本数 6 / 5 / 5 / 4。C8 另有一个 <code>capacity_limited</code> 样本保留但不入中位数。
+相对 v2 首批五轮 C1=182.3、C8=600.1 基本持平，无法据此宣称解码更快。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>上下文</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">182.1 (6)</td>
+<td style="text-align: right;">270.6 (5)</td>
+<td style="text-align: right;">396.1 (5)</td>
+<td style="text-align: right;">598.3 (4)</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">191.4 (2)</td>
+<td style="text-align: right;">269.4 (2)</td>
+<td style="text-align: right;">408.4 (2)</td>
+<td style="text-align: right;">606.9 (3)</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">184.5 (2)</td>
+<td style="text-align: right;">268.3 (2)</td>
+<td style="text-align: right;">402.2 (2)</td>
+<td style="text-align: right;">591.4 (1)</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">172.4 (2)</td>
+<td style="text-align: right;">251.0 (2)</td>
+<td style="text-align: right;">370.9 (2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">159.0 (4)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">344.8 (2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>512K</td>
+<td style="text-align: right;">165.0 (3)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>单位为合计 tok/s，括号为有效样本数。该矩阵只使用独立进程单格实验
+<code>context/cells{,2,-repeat,3}</code> 与标准扫描 ctx=0；历史批量扫描
+<code>decode-ctx-mid.json</code> / <code>decode-ctx-long.json</code> 及早期排查 <code>re-*.json</code>
+均保留，不混入主表。256K C1 波动很大，不能把“比 512K 更慢”当成结论。</p>
+<p>冷预填：8K/32K/64K/128K 为 5,652 / 7,799 / 8,103 / 8,766 tok/s，
+标准扫描的 32K 为 9,160 tok/s。真实 1M 验证：服务端接收 <strong>999,975 prompt tokens</strong>，
+187.4 秒返回 <code>OK</code>、finish=stop；后续缓存命中变体 6.6 秒返回 <code>Paris</code>。
+这是一条成功的真实长输入验证；固定显存预算推算的 0.958 最低 util 仅为估算，未实测。</p>
+<ul>
+<li><span class="unavailable" title="该附件未收录于静态站">experiments/standard/</span>：标准扫描、两次复跑、冒烟。</li>
+<li><span class="unavailable" title="该附件未收录于静态站">experiments/context/</span>：上下文扫描、单格复测、1M 日志与历史汇总。</li>
+<li><a href="reports/performance-20261011-tp2-u965.html">详细报告</a>。</li>
+<li><code>python3 ../scripts/ctx-table.py</code>：从原始 JSON 重新汇总，无需访问服务。</li>
+</ul>
+<p>本版本是 2026-10-11 最后记录的服务配置；本次仅整理本地文件，未核验远端当前运行状态。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

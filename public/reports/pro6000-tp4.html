@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4-Flash-0731 · v4/v5/v7 · B12X 与 PYNCCL · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<p class="breadcrumbs"><a href="../index.html#reports">← 实测报告</a></p>
+<section class="detail-hero"><div class="card-meta"><span class="badge">TP4</span><time datetime="2026-10-11">2026-10-11</time></div>
+<h1>DeepSeek-V4-Flash-0731</h1><p class="detail-hardware">4 × RTX PRO 6000 · GPU 0/1/2/3 或 3/4/5/6 · 跨 NUMA／同 NUMA</p><p>v4/v5/v7 · B12X 与 PYNCCL</p>
+<a class="button" href="../evidence/ds4-flash-0731/reports/tp-sweep.html">阅读完整实测报告 →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>实测数据</h2><p>摘要取 v5 PYNCCL 单轮，C4 未测。报告含跨 NUMA B12X（v4）和同 NUMA B12X（v7），以及启动失败记录。</p></div></div><div class="snapshot"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:30.87484%"></i></div><span>211.4</span></div></div></li><li><strong>C2</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:46.88185%"></i></div><span>321.0</span></div></div></li><li><strong>C4</strong><div><div class="bar-lane"><div class="bar-track"></div><span>未测</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:100.00000%"></i></div><span>684.7</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>7,372,544 tokens</strong></p></div><div class="table-scroll"><table><thead><tr><th>并发</th><th>合计输出 (tok/s)</th></tr></thead><tbody><tr><th scope="row">C1</th><td>211.4</td></tr><tr><th scope="row">C2</th><td>321.0</td></tr><tr><th scope="row">C4</th><td>未测</td></tr><tr><th scope="row">C8</th><td>684.7</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="section-heading"><h2>部署配置与测试记录</h2><a class="subtle-link" href="../archive.html#ds4-flash-0731">浏览归档 →</a></div>
+<div class="snapshot"><div><h3>报告和测试口径</h3><ul class="doc-list"><li><a href="../evidence/ds4-flash-0731/reports/tp-sweep.html">DeepSeek-V4-Flash-0731 TP2 / TP3 / TP4 对比（含 FP8 KV 容量）</a></li><li><a href="../evidence/ds4-flash-0731/v5/README.html">v5：KK TP4 PYNCCL</a></li><li><a href="../evidence/ds4-flash-0731/v7/README.html">v7：KK TP4 NUMA1 util 0.96</a></li><li><a href="../evidence/ds4-flash-0731/README.html">DeepSeek-V4-Flash-0731 部署优化与实测记录</a></li></ul></div><div><h3>配置快照</h3><ul class="doc-list"><li><a href="../evidence/ds4-flash-0731/v4/config.json">v4/config.json</a></li><li><a href="../evidence/ds4-flash-0731/v5/config.json">v5/config.json</a></li><li><a href="../evidence/ds4-flash-0731/v6/config.json">v6/config.json</a></li><li><a href="../evidence/ds4-flash-0731/v7/config.json">v7/config.json</a></li></ul></div></div></section>
+<section><div class="section-heading"><h2>性能图</h2></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-html.png" aria-label="查看原图 · RTX PRO 6000 · TP2 / TP3 / TP4">
+<img src="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-html.png" alt="RTX PRO 6000 · TP2 / TP3 / TP4" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 6000 · TP2 / TP3 / TP4</strong><span>历史批次与不同通信路径</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-b12x-rtx-pro-6000.png" aria-label="查看原图 · RTX PRO 6000 · 三种拓扑海报">
+<img src="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-b12x-rtx-pro-6000.png" alt="RTX PRO 6000 · 三种拓扑海报" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 6000 · 三种拓扑海报</strong><span>原始对比图</span></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

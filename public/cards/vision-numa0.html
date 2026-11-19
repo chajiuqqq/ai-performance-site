@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek-V4-Flash-Vision-Exp · 性能图</title><link rel="stylesheet" href="../assets/site.css"></head>
+<body class="poster-body"><main class="poster" id="poster">
+<p class="eyebrow">AI 推理性能实测 · 2026-11-03</p><h1>DeepSeek-V4-Flash-Vision-Exp</h1>
+<p class="detail-hardware">2 × RTX PRO 6000 · GPU 0/1 · NUMA0</p><p>v2 · 8 槽 · 输出上限 16,384</p>
+<div class="poster-chart"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:29.97270%"></i></div><span>164.7</span></div></div></li><li><strong>C2</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:48.98999%"></i></div><span>269.2</span></div></div></li><li><strong>C4</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:67.15196%"></i></div><span>369.0</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:100.00000%"></i></div><span>549.5</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>1,104,453 tokens</strong></p></div></div><p class="poster-note">单轮快测，短提示约 144 tokens。128K C8 因 KV 预算跳过，详见完整矩阵。</p>
+</main></body></html>

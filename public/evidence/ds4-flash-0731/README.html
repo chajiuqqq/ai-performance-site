@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4-Flash-0731 部署优化与实测记录 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>DeepSeek-V4-Flash-0731 部署优化与实测记录</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E7%89%88%E6%9C%AC%E8%A7%84%E5%88%99">版本规则</a></li><li><a href="#%E9%85%8D%E7%BD%AE%E6%BC%94%E8%BF%9B">配置演进</a></li><li><a href="#%E5%AE%9E%E6%B5%8B%E6%80%BB%E8%A1%A8">实测总表</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84%E4%B8%8E%E8%AF%81%E6%8D%AE%E8%BE%B9%E7%95%8C">测试口径与证据边界</a></li><li><a href="#%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84">目录结构</a></li><li><a href="#%E6%B1%87%E6%80%BB%E4%B8%8E%E5%A4%8D%E7%8E%B0">汇总与复现</a></li></ul></details>
+<p>目标主机：<code>user@benchmark-host.invalid</code>（benchmark-node）；主要 API：<code>http://10.10.80.30:48000</code>。
+实验记录日期为 <strong>2026-10-10 至 2026-10-11</strong>，NUMA1 的 TP4 对照使用端口 <strong>48001</strong>。
+本文根据本地配置快照、启动日志、benchmark JSON 和既有报告整理；未重新部署或压测远端服务。</p>
+<p>最后记录的服务配置是 <strong><a href="v10/README.html">v10：TP2 / GPU0,1 / B12X 默认 / util=0.965</a></strong>：
+KV 1,145,270 tokens，最大上下文 1,048,576，ctx=0 的 C1/C8 有效中位数
+182.1 / 598.3 tok/s，并有一条服务端确认输入 999,975 tokens 的真实长上下文成功请求。
+这里的“最后记录”指 2026-10-11 的归档状态，不代表已经核验远端当前状态。</p>
+<h2 id="版本规则">版本规则</h2>
+<ul>
+<li><strong>同一服务配置归入同一个版本</strong>。重复轮次、复测批次、不同并发、不同输入上下文属于实验维度，
+  放在该版本的 <code>experiments/</code> 下；不会因重测而递增版本号。</li>
+<li>镜像、TP、GPU 集合、显存利用率、调度参数或通信后端变化，视为不同配置。
+  容器名、缓存卷名和重启策略属于运维信息，不因其单独变化拆分性能版本。</li>
+<li>本目录的 v1–v10 是本机这次部署优化的配置编号，与 <code>models/</code> 下的历史镜像版本编号、
+  <code>cards/</code> 中图片修订名的 v1/v2/v3 分别独立。</li>
+<li>启动失败的配置也有版本号，便于记录失败原因；<strong>没有 TPS 或 KV 实测时写“无”，不填推算值</strong>。
+  v3/v6/v8 只有既有报告中的错误摘录，本地没有相应独立失败日志。</li>
+<li>每个版本都有中文 <code>README.md</code>、<code>config.json</code>。配置摘要的证据路径以本部署目录为根；
+  KK 版本共同参考 <a href="v2/experiments/document-five-rounds/resolved-profile.json">v2 的完整参数解析</a>，
+  各版本摘要中的覆盖项优先。失败版本的摘要表示计划启动配置。</li>
+</ul>
+<h2 id="配置演进">配置演进</h2>
+<p>除 v1 外，均使用固定 KK 镜像与 <code>ds4-flash</code> / <code>rtx-pro-6000-pcie</code> profile。
+比较基准列用于说明配置变化，版本号不表示性能排名。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>比较基准</th>
+<th>TP / 物理 GPU</th>
+<th style="text-align: right;">util</th>
+<th>TP allreduce</th>
+<th>主要变化与结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="v1/README.html">v1</a></td>
+<td>—</td>
+<td>TP3 / 0,1,2</td>
+<td style="text-align: right;">0.88</td>
+<td>PYNCCL 回退</td>
+<td>旧 r27 基线，16 槽、batch 8192、上下文 1,000,000</td>
+</tr>
+<tr>
+<td><a href="v2/README.html">v2</a></td>
+<td>v1</td>
+<td>TP2 / 0,1</td>
+<td style="text-align: right;">0.975</td>
+<td>B12X 默认档 + PYNCCL 回退</td>
+<td>固定 KK 镜像与文档 profile；五轮、TP 扫描及 B12X 对照复跑合并</td>
+</tr>
+<tr>
+<td><a href="v3/README.html">v3</a></td>
+<td>v2</td>
+<td>TP3 / 0,1,2</td>
+<td style="text-align: right;">0.975</td>
+<td>未进入运行阶段</td>
+<td><strong>失败</strong>：64 个注意力头不能被 TP3 整除</td>
+</tr>
+<tr>
+<td><a href="v4/README.html">v4</a></td>
+<td>v2</td>
+<td>TP4 / 0,1,2,3</td>
+<td style="text-align: right;">0.975</td>
+<td>B12X 默认档 + PYNCCL 回退</td>
+<td>跨 NUMA 增加卡数；KV 与中高并发增加，C1 大幅下降；两轮合并</td>
+</tr>
+<tr>
+<td><a href="v5/README.html">v5</a></td>
+<td>v4</td>
+<td>TP4 / 0,1,2,3</td>
+<td style="text-align: right;">0.975</td>
+<td>PYNCCL（<code>off</code>）</td>
+<td>关闭 B12X PCIe allreduce，C1 恢复到 211.4 tok/s</td>
+</tr>
+<tr>
+<td><a href="v6/README.html">v6</a></td>
+<td>v4</td>
+<td>TP4 / 3,4,5,6</td>
+<td style="text-align: right;">0.975</td>
+<td>未进入运行阶段</td>
+<td><strong>失败</strong>：NUMA1 的 GPU6 已有 ComfyUI，空闲显存不足</td>
+</tr>
+<tr>
+<td><a href="v7/README.html">v7</a></td>
+<td>v6</td>
+<td>TP4 / 3,4,5,6</td>
+<td style="text-align: right;">0.96</td>
+<td>B12X 默认档 + PYNCCL 回退</td>
+<td>降低显存预算后启动成功，端口 48001，C8 单轮 723.7</td>
+</tr>
+<tr>
+<td><a href="v8/README.html">v8</a></td>
+<td>v2</td>
+<td>TP2 / 0,1</td>
+<td style="text-align: right;">0.975</td>
+<td>旧 custom allreduce 路径</td>
+<td><strong>失败</strong>：<code>off</code> 后触发 <code>invalid argument</code>，不可照搬 TP4 做法</td>
+</tr>
+<tr>
+<td><a href="v9/README.html">v9</a></td>
+<td>v2</td>
+<td>TP2 / 0,1</td>
+<td style="text-align: right;">0.975</td>
+<td>PYNCCL（<code>band0</code>）</td>
+<td>两条阈值归零完成对照；低并发比同批 B12X 慢</td>
+</tr>
+<tr>
+<td><a href="v10/README.html">v10</a></td>
+<td>v2</td>
+<td>TP2 / 0,1</td>
+<td style="text-align: right;">0.965</td>
+<td>B12X 默认档 + PYNCCL 回退</td>
+<td>降低显存预算，解码基本持平；标准扫描、上下文复测与 1M 验证合并</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="镜像硬件与共同参数">镜像、硬件与共同参数</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>v1（旧 r27）</th>
+<th>v2–v10（KK，含失败尝试）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>镜像</td>
+<td><code>voipmonitor/vllm:gilded-gnosis-v20-vllm966d57c-sibbbdccc-fi801d57a-cu132-20260803-r27</code></td>
+<td><code>ghcr.io/local-inference-lab/vllm@sha256:bf2c8f5da6f1de82b345367102b528692231a23eadc1b49c180c82c397c77522</code></td>
+</tr>
+<tr>
+<td>vLLM 自报版本</td>
+<td><code>0.11.2.dev280+gilded.gnosis.v20.vllm966d57c.sibbbdccc.fi801d57a.cu132.20260803.r27</code></td>
+<td><code>0.1.dev21691+g622912b9b</code></td>
+</tr>
+<tr>
+<td>最大上下文</td>
+<td>1,000,000</td>
+<td>1,048,576</td>
+</tr>
+<tr>
+<td><code>max_num_seqs</code></td>
+<td>16</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>max_num_batched_tokens</code></td>
+<td>8192</td>
+<td>4096</td>
+</tr>
+<tr>
+<td>DCP / 推测解码</td>
+<td>DCP1 / DSpark K5</td>
+<td>DCP1 / DSpark K5；probabilistic draft + standard rejection</td>
+</tr>
+<tr>
+<td>KV / 前缀缓存</td>
+<td>FP8 / 开</td>
+<td>FP8 / 开，retention interval 4096</td>
+</tr>
+<tr>
+<td>block / graph cap</td>
+<td>此处未从旧完整启动参数核验</td>
+<td>256 / 48</td>
+</tr>
+<tr>
+<td>注意力 / MoE</td>
+<td>详见旧运行日志，不补套 KK 参数</td>
+<td>B12X / b12x</td>
+</tr>
+<tr>
+<td>其他</td>
+<td>旧启动脚本及容器快照</td>
+<td>async scheduling、chunked prefill；temperature=1、top_p=1；thinking=true、reasoning_effort=high</td>
+</tr>
+</tbody>
+</table></div>
+<p>硬件记录为 RTX PRO 6000 Blackwell Server Edition 96GB，驱动 580.178.04，
+每卡功耗上限 600W；GPU0/1 在 NUMA0，GPU3/4/5/6 在 NUMA1。
+模型目录 <code>/data2/DeepSeek-V4-Flash-0731</code>：v1 挂载到 <code>/root/models</code> 下，
+KK 版本只读挂载到 <code>/model</code>。KK 请求的 <code>FULL_AND_PIECEWISE</code> 在运行时降为
+<code>FULL_DECODE_ONLY</code>，完整启动证据保留在 v2。</p>
+<p>镜像 digest 固定不等于权重 revision 已证明一致：配置元数据与文档样本匹配，
+下载记录的 repo SHA 与文档 profile revision 不同，未逐字节比较全部权重。
+本机硬件也与文档参考测表不同，社区数字保留在对比材料中，不算本机实测。</p>
+<h2 id="实测总表">实测总表</h2>
+<p>下面都是 <strong>ctx=0 的合计输出 tok/s</strong>；冷预填也是 tok/s。
+不同批次独立列出，不把所有复测混成一个“最佳值”。<code>—</code> 表示未测；
+失败版本见配置表，没有有效结果。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本 / 实验批次</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C8</th>
+<th style="text-align: right;">32K 冷预填</th>
+<th style="text-align: right;">上报 KV tokens</th>
+<th>样本口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1 / baseline</td>
+<td style="text-align: right;">172.1</td>
+<td style="text-align: right;">228.0</td>
+<td style="text-align: right;">429.1</td>
+<td style="text-align: right;">619.4</td>
+<td style="text-align: right;">10,218</td>
+<td style="text-align: right;">1,658,649</td>
+<td>各档单轮</td>
+</tr>
+<tr>
+<td>v2 / document-five-rounds</td>
+<td style="text-align: right;">182.3</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">600.1</td>
+<td style="text-align: right;">11,131</td>
+<td style="text-align: right;">1,288,411</td>
+<td>C1/C8/预填五轮中位数</td>
+</tr>
+<tr>
+<td>v2 / tp-scan</td>
+<td style="text-align: right;">192.5</td>
+<td style="text-align: right;">259.8</td>
+<td style="text-align: right;">387.1</td>
+<td style="text-align: right;">604.9</td>
+<td style="text-align: right;">11,075</td>
+<td style="text-align: right;">同上</td>
+<td>各档单轮</td>
+</tr>
+<tr>
+<td>v2 / b12x-rerun</td>
+<td style="text-align: right;">196.8</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">601.7</td>
+<td style="text-align: right;">9,366 / 9,228 / 9,224</td>
+<td style="text-align: right;">同上</td>
+<td>C1 五轮中位数，C8 四个有效窗口中位数</td>
+</tr>
+<tr>
+<td>v4 / run1</td>
+<td style="text-align: right;">71.3</td>
+<td style="text-align: right;">322.3</td>
+<td style="text-align: right;">458.6</td>
+<td style="text-align: right;">682.3</td>
+<td style="text-align: right;">9,643</td>
+<td style="text-align: right;">7,381,975</td>
+<td>各档单轮</td>
+</tr>
+<tr>
+<td>v4 / run2</td>
+<td style="text-align: right;">77.2</td>
+<td style="text-align: right;">316.9</td>
+<td style="text-align: right;">474.7</td>
+<td style="text-align: right;">647.7</td>
+<td style="text-align: right;">9,443</td>
+<td style="text-align: right;">同上</td>
+<td>各档单轮</td>
+</tr>
+<tr>
+<td>v5 / tp-scan</td>
+<td style="text-align: right;">211.4</td>
+<td style="text-align: right;">321.0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">684.7</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7,372,544</td>
+<td>各档单轮</td>
+</tr>
+<tr>
+<td>v7 / tp-scan、预填复跑</td>
+<td style="text-align: right;">101.9</td>
+<td style="text-align: right;">332.6</td>
+<td style="text-align: right;">499.0</td>
+<td style="text-align: right;">723.7</td>
+<td style="text-align: right;">8,204 / 6,867</td>
+<td style="text-align: right;">7,167,192</td>
+<td>解码单轮，预填分时段两轮</td>
+</tr>
+<tr>
+<td>v9 / band0</td>
+<td style="text-align: right;">174.1</td>
+<td style="text-align: right;">233.5 / 271.9</td>
+<td style="text-align: right;">389.6 / 392.4</td>
+<td style="text-align: right;">586.6</td>
+<td style="text-align: right;">9,254</td>
+<td style="text-align: right;">1,288,411</td>
+<td>C1/C8 五轮中位数，C2/C4 各两次原始读数</td>
+</tr>
+<tr>
+<td>v10 / standard + 独立上下文格</td>
+<td style="text-align: right;">182.1</td>
+<td style="text-align: right;">270.6</td>
+<td style="text-align: right;">396.1</td>
+<td style="text-align: right;">598.3</td>
+<td style="text-align: right;">9,160 / 7,799</td>
+<td style="text-align: right;">1,145,270</td>
+<td>C1/C2/C4/C8 有效样本数 6/5/5/4；预填分批读数</td>
+</tr>
+</tbody>
+</table></div>
+<p>v1 还有 C16=890.9；C32=940.3 带容量受限、未满并发与预热超时标记，
+实际约 16 running / 16 waiting，不能当成满 C32 成绩。
+v2 的 B12X 复跑 C8 有一个无效窗口，v10 的 C8 也有一个容量受限窗口；
+这些原始文件都保留，但不进入有效中位数。</p>
+<h3 id="各次优化得到什么">各次优化得到什么</h3>
+<ol>
+<li><strong>v1 → v2：换镜像并收敛到文档 TP2 profile。</strong> 少用一张卡，
+   首批五轮 C1 比旧基线高约 5.9%，C8 低约 3.1%；镜像和调度同时变化，
+   且旧基线只有一轮，因此这是部署整体的观测差异。</li>
+<li><strong>v2 → v4：增加到 TP4。</strong> KV 从约 129 万变为 738 万，C2–C8 单轮吞吐提高，
+   C1 却降到 71–77。<strong>v4 → v5</strong> 仅改通信开关，C1 回升到 211.4，
+   支持 B12X world size 4 小消息路径造成低并发慢化的解释。</li>
+<li><strong>v4 → v6 → v7：换同 NUMA 卡组并降低 util。</strong> 0.975 因 GPU6 已有占用起不来，
+   0.96 可以启动；C1=101.9、C8=723.7。GPU 集合与预算一起变化，
+   无法给出纯 NUMA 收益，C1 也仍未达到 v5。</li>
+<li><strong>v2 → v8 → v9：验证 TP2 是否也应该走 PYNCCL。</strong> <code>off</code> 会崩溃，
+   <code>band0</code> 可运行。与同批 v2 B12X 对照，C1 有效中位数约低 11.6%，C8 约低 2.5%，
+   32K 冷预填接近；因此本机 TP2 保留 B12X 默认档。</li>
+<li><strong>v2 → v10：用 KV 容量换显存余量。</strong> KV 减少约 11.1%，
+   C1/C8 与 v2 首批五轮中位数基本持平；没有证据说明 decode 加速。
+   v10 补齐 0–512K 上下文测试及真实约 1M 输入验证。</li>
+</ol>
+<h3 id="v10-不同上下文的输出">v10 不同上下文的输出</h3>
+<p>每格为合计 TPS 的有效中位数，括号为有效样本数。全部使用独立进程单格实验与标准扫描 ctx=0，
+未将有已知污染的早期批量上下文扫描混入。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>上下文</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">182.1 (6)</td>
+<td style="text-align: right;">270.6 (5)</td>
+<td style="text-align: right;">396.1 (5)</td>
+<td style="text-align: right;">598.3 (4)</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">191.4 (2)</td>
+<td style="text-align: right;">269.4 (2)</td>
+<td style="text-align: right;">408.4 (2)</td>
+<td style="text-align: right;">606.9 (3)</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">184.5 (2)</td>
+<td style="text-align: right;">268.3 (2)</td>
+<td style="text-align: right;">402.2 (2)</td>
+<td style="text-align: right;">591.4 (1)</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">172.4 (2)</td>
+<td style="text-align: right;">251.0 (2)</td>
+<td style="text-align: right;">370.9 (2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">159.0 (4)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">344.8 (2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>512K</td>
+<td style="text-align: right;">165.0 (3)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>256K C1 的四个样本为 128.2 / 147.0 / 171.0 / 171.8，波动很大；
+不能把其中位数低于 512K 当成性能规律。真实长输入验证见
+<span class="unavailable" title="该附件未收录于静态站">longctx-1m.log</span>，
+更多 TTFT、接受长度、冷预填和缓存命中结果见 <a href="v10/reports/performance-20261011-tp2-u965.html">v10 详细报告</a>。</p>
+<h2 id="测试口径与证据边界">测试口径与证据边界</h2>
+<ul>
+<li>使用 <code>llm_decode_bench.py</code> v0.7.9，temperature=1、respect EOS、max_tokens=8192；
+  就绪后预热 15 秒、通常测 30 秒，窗口结束终止长输出。不是完整请求完成耗时。</li>
+<li>TPS 由 OpenAI continuous usage 的 <code>completion_tokens</code> 计数，
+  Prometheus 用于调度与计数验证；<code>合计/并发</code> 是均摊吞吐，不是请求速度分位数。</li>
+<li>客户端是工作机到内网服务，TTFT 和冷预填指标含网络、调度及首 token 前处理。
+  <code>context=0</code> 仍有短提示输入；冷预填用唯一前缀避免重复缓存加速。</li>
+<li><strong>预填存在时段漂移</strong>：同配置 32K 曾从约 11.1k 降到约 9.3k，
+  后续又测到 7.8k。不同批次甚至不同日子的预填不能用于单变量性能归因。</li>
+<li>单格解码也有运行间波动；同配置复测归并目录，但汇总仍保留批次、有效性和样本数。
+  <code>capacity_limited</code>、<code>underfilled</code>、<code>warmup_timed_out</code>、<code>loop_detected</code> 或错误窗口不进入有效中位数。</li>
+<li>原报告中的“0.958 最低 util”“其他 util 的预计 KV”是显存预算估算，
+  不属于已部署实测版本；0.88 对 KK TP2 的不可行性也是原报告的预算分析，
+  不应与旧 r27 TP3 的 0.88 成功运行混淆。</li>
+</ul>
+<h2 id="目录结构">目录结构</h2>
+<pre><code class="language-text">.
+├── README.md
+├── v1/                     # 旧 r27 TP3 基线
+├── v2/                     # KK TP2 B12X：所有同配置复测
+│   ├── README.md
+│   ├── config.json
+│   ├── reports/
+│   └── experiments/
+│       ├── document-five-rounds/  # 五轮、完整配置、契约、日志、遥测
+│       ├── tp-scan/
+│       └── b12x-rerun/
+├── v3/                     # KK TP3 启动失败
+├── v4/                     # TP4 B12X：run1、run2
+├── v5/                     # TP4 PYNCCL
+├── v6/                     # TP4 NUMA1 util .975 启动失败
+├── v7/                     # TP4 NUMA1 util .96；含预填复跑
+├── v8/                     # TP2 off 启动失败
+├── v9/                     # TP2 band0 PYNCCL
+├── v10/                    # TP2 B12X util .965
+│   ├── README.md
+│   ├── config.json
+│   ├── reports/
+│   └── experiments/
+│       ├── standard/       # 标准扫描、reruns/
+│       └── context/        # 单格复测、历史批量、1M 日志
+├── scripts/                # 通用部署、冒烟、扫描、汇总脚本
+├── reports/                # 跨版本分析：TP 扫描、TP2 通信对照
+├── comparisons/            # 跨版本对比文档、HTML、cards/
+└── archive/k8s-backup/      # 当时暂停 qwen3 的 Deployment 备份
+</code></pre>
+<p>所有原始 JSON、日志、CSV、Prometheus 快照、图片和备份均原样搬迁；
+历史日志与 JSON 内写入的旧输出路径继续保留，以维护原始记录。
+旧报告的文件引用已同步更新，取数范围差异在版本说明中补注。</p>
+<h3 id="旧目录到版本目录的对应关系">旧目录到版本目录的对应关系</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>原位置</th>
+<th>新位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>根目录 <code>decode.json</code> / <code>prefill.json</code> / <code>bench.sh</code></td>
+<td><code>v1/experiments/baseline/</code></td>
+</tr>
+<tr>
+<td><code>tp2-kk/original-runtime.log</code></td>
+<td><code>v1/logs/original-runtime.log</code></td>
+</tr>
+<tr>
+<td><code>tp2-kk/</code>（其余文件）</td>
+<td><code>v2/experiments/document-five-rounds/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp2/</code></td>
+<td><code>v2/experiments/tp-scan/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp2-b12x-rerun/</code></td>
+<td><code>v2/experiments/b12x-rerun/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp4-run1/</code> / <code>tp-sweep/tp4/</code></td>
+<td><code>v4/experiments/run1/</code> / <code>v4/experiments/run2/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp4-nccl/</code>（decode 与日志）</td>
+<td><code>v5/experiments/tp-scan/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp4-numa1-3456/</code></td>
+<td><code>v7/experiments/tp-scan/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp4-nccl/prefill-now.json</code></td>
+<td><code>v7/experiments/prefill-rerun/prefill-now.json</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/tp2-band0/</code></td>
+<td><code>v9/experiments/band0/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/u965/</code> / <code>tp-sweep/u965-ctx/</code></td>
+<td><code>v10/experiments/standard/</code> / <code>v10/experiments/context/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/*.sh</code> / <code>tp-sweep/*.py</code></td>
+<td><code>scripts/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/README.md</code> / TP2 PYNCCL 报告</td>
+<td><code>reports/</code></td>
+</tr>
+<tr>
+<td>原单版本性能报告</td>
+<td>各版本 <code>reports/</code></td>
+</tr>
+<tr>
+<td>根目录 TP3 性能卡与提示词</td>
+<td><code>v1/cards/</code></td>
+</tr>
+<tr>
+<td><code>cards/</code>、对比 HTML、<code>tp2-vs-tp3.md</code></td>
+<td><code>comparisons/</code></td>
+</tr>
+<tr>
+<td><code>tp-sweep/k8s-backup/</code></td>
+<td><code>archive/k8s-backup/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>prefill-now.json</code> 的归属依据是原始 JSON 的端点 <code>:48001</code>、KV budget 7,167,192，
+以及旧报告对 NUMA1 预填复跑的记录。v9 的 <code>decode-run2.json</code> 还含 C2/C4，
+因此总表列出两次原始读数，修正旧报告“只有一次扫描”的取数范围说明。</p>
+<h2 id="汇总与复现">汇总与复现</h2>
+<p>在本部署目录运行以下命令，前两项只读取归档数据：</p>
+<pre><code class="language-bash"># 各版本标准扫描的逐轮结果与有效性标志；不是多轮中位数总表
+python3 scripts/summarize.py
+
+# v10 独立上下文格 + 标准扫描 ctx=0 的有效中位数
+python3 scripts/ctx-table.py
+
+# v2 最初五轮的结果与有效性校验
+python3 v2/experiments/document-five-rounds/summarize.py
+</code></pre>
+<p>通用脚本入口：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">deploy-tp-mode.sh</span></td>
+<td>在目标机启动固定 KK 镜像，覆盖 TP/GPU/util/端口/通信模式</td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">smoke.py</span></td>
+<td>法国首都、17×23、水沸点三个用例</td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">sweep.sh</span></td>
+<td>冒烟通过后测 C1/2/4/8 + 32K 冷预填</td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">ctx-cells.sh</span></td>
+<td>每格独立进程的上下文扫描</td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">ctx-table.py</span></td>
+<td>默认读取 v10 归档并剔除无效窗口</td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">longctx_check.py</span></td>
+<td>校准并发起真实约 1M tokens 的请求</td>
+</tr>
+<tr>
+<td><span class="unavailable" title="该附件未收录于静态站">deploy-tp.sh</span> / <span class="unavailable" title="该附件未收录于静态站">ctx-sweep.sh</span></td>
+<td>历史脚本；批量上下文扫描曾产生污染结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，复现最后记录配置时在 <strong>目标机</strong>执行通用启动脚本：</p>
+<pre><code class="language-bash">TP=2 GPUS=0,1 PORT=48000 UTIL=0.965 ALLREDUCE_MODE=default \
+  RESTART_POLICY=unless-stopped \
+  NAME=ds4-0731-kk-tp2-u965-20261011 \
+  VOLUME=ds4-0731-kk-tp2-20261010-runtime \
+  bash scripts/deploy-tp-mode.sh
+</code></pre>
+<p>该脚本会执行 <code>docker run</code>，已有同名容器会被改名保留；执行前应确认对应端口与 GPU 可用。
+本次整理未执行上述部署命令。工作机复测时指定新的输出目录，保留现有归档：</p>
+<pre><code class="language-bash">KV_BUDGET=1145270 bash scripts/sweep.sh \
+  /tmp/ds-endpoint-bench-client-20261010/llm_decode_bench.py \
+  v10/experiments/new-standard-run
+
+KV_BUDGET=1145270 bash scripts/ctx-cells.sh \
+  /tmp/ds-endpoint-bench-client-20261010/llm_decode_bench.py \
+  v10/experiments/new-context-run 32k:4
+
+python3 scripts/longctx_check.py \
+  --host http://10.10.80.30:48000 --target-tokens 1000000
+</code></pre>
+<p>新增上下文实验可通过 <code>ctx-table.py</code> 的参数显式纳入，例如
+<code>python3 scripts/ctx-table.py new-context-run</code>；
+相对路径按脚本的数据根目录 <code>v10/experiments/</code> 解析，也接受绝对路径。
+新增配置则递增版本号，记录与已有版本的参数差异、原始结果、有效样本数及比较基准。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

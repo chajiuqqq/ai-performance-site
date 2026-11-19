@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Decode 上下文基准 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>Decode 上下文基准</h1><p class="doc-meta"><a href="summary.md" download>下载 Markdown ↓</a></p>
+<p>每格为各轮统计值的中位数；任一轮无效则整格标记 INVALID，原始值保留在 samples.csv。
+TPOT 来自 inter_token_latency（排除 TTFT），单请求 TPS 来自 output_tps_per_user；合计 TPS 使用稳态窗口。
+TPOT p50/p90 是请求平均 TPOT 的分位数，再跨轮取中位数；不是所有 token 间隔的分位数。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">目标输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">轮数</th>
+<th style="text-align: right;">实际输入</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">单请求 TPS</th>
+<th style="text-align: right;">TPOT avg ms</th>
+<th style="text-align: right;">TPOT p50 ms</th>
+<th style="text-align: right;">TPOT p90 ms</th>
+<th style="text-align: right;">TPS vs 0</th>
+<th style="text-align: right;">TPOT vs 0</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">185.36</td>
+<td style="text-align: right;">183.54</td>
+<td style="text-align: right;">5.46</td>
+<td style="text-align: right;">5.46</td>
+<td style="text-align: right;">5.46</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">330.68</td>
+<td style="text-align: right;">161.58</td>
+<td style="text-align: right;">6.19</td>
+<td style="text-align: right;">6.19</td>
+<td style="text-align: right;">6.28</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">464.36</td>
+<td style="text-align: right;">118.45</td>
+<td style="text-align: right;">8.45</td>
+<td style="text-align: right;">8.45</td>
+<td style="text-align: right;">9.12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">631.67</td>
+<td style="text-align: right;">80.66</td>
+<td style="text-align: right;">12.42</td>
+<td style="text-align: right;">12.55</td>
+<td style="text-align: right;">13.21</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">784.49</td>
+<td style="text-align: right;">50.82</td>
+<td style="text-align: right;">19.72</td>
+<td style="text-align: right;">19.70</td>
+<td style="text-align: right;">20.78</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">91.00</td>
+<td style="text-align: right;">1252.36</td>
+<td style="text-align: right;">40.43</td>
+<td style="text-align: right;">24.79</td>
+<td style="text-align: right;">24.69</td>
+<td style="text-align: right;">26.02</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">199.95</td>
+<td style="text-align: right;">195.21</td>
+<td style="text-align: right;">5.13</td>
+<td style="text-align: right;">5.13</td>
+<td style="text-align: right;">5.23</td>
+<td style="text-align: right;">+7.9%</td>
+<td style="text-align: right;">-6.1%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">340.22</td>
+<td style="text-align: right;">168.23</td>
+<td style="text-align: right;">5.95</td>
+<td style="text-align: right;">5.98</td>
+<td style="text-align: right;">6.17</td>
+<td style="text-align: right;">+2.9%</td>
+<td style="text-align: right;">-3.9%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">457.10</td>
+<td style="text-align: right;">115.70</td>
+<td style="text-align: right;">8.65</td>
+<td style="text-align: right;">8.66</td>
+<td style="text-align: right;">8.97</td>
+<td style="text-align: right;">-1.6%</td>
+<td style="text-align: right;">+2.3%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">636.26</td>
+<td style="text-align: right;">81.10</td>
+<td style="text-align: right;">12.35</td>
+<td style="text-align: right;">12.31</td>
+<td style="text-align: right;">13.09</td>
+<td style="text-align: right;">+0.7%</td>
+<td style="text-align: right;">-0.5%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">805.08</td>
+<td style="text-align: right;">51.63</td>
+<td style="text-align: right;">19.39</td>
+<td style="text-align: right;">19.34</td>
+<td style="text-align: right;">20.55</td>
+<td style="text-align: right;">+2.6%</td>
+<td style="text-align: right;">-1.7%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4k</td>
+<td style="text-align: right;">4096</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4096.00</td>
+<td style="text-align: right;">1255.66</td>
+<td style="text-align: right;">40.22</td>
+<td style="text-align: right;">24.94</td>
+<td style="text-align: right;">24.99</td>
+<td style="text-align: right;">26.37</td>
+<td style="text-align: right;">+0.3%</td>
+<td style="text-align: right;">+0.6%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">185.82</td>
+<td style="text-align: right;">186.38</td>
+<td style="text-align: right;">5.37</td>
+<td style="text-align: right;">5.37</td>
+<td style="text-align: right;">5.37</td>
+<td style="text-align: right;">+0.2%</td>
+<td style="text-align: right;">-1.7%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">331.91</td>
+<td style="text-align: right;">164.73</td>
+<td style="text-align: right;">6.07</td>
+<td style="text-align: right;">6.07</td>
+<td style="text-align: right;">6.12</td>
+<td style="text-align: right;">+0.4%</td>
+<td style="text-align: right;">-2.0%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">457.74</td>
+<td style="text-align: right;">115.39</td>
+<td style="text-align: right;">8.69</td>
+<td style="text-align: right;">8.68</td>
+<td style="text-align: right;">9.10</td>
+<td style="text-align: right;">-1.4%</td>
+<td style="text-align: right;">+2.8%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">626.57</td>
+<td style="text-align: right;">79.89</td>
+<td style="text-align: right;">12.54</td>
+<td style="text-align: right;">12.55</td>
+<td style="text-align: right;">13.26</td>
+<td style="text-align: right;">-0.8%</td>
+<td style="text-align: right;">+1.0%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">792.11</td>
+<td style="text-align: right;">50.92</td>
+<td style="text-align: right;">19.67</td>
+<td style="text-align: right;">19.53</td>
+<td style="text-align: right;">20.76</td>
+<td style="text-align: right;">+1.0%</td>
+<td style="text-align: right;">-0.3%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32k</td>
+<td style="text-align: right;">32768</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">32768.00</td>
+<td style="text-align: right;">1242.47</td>
+<td style="text-align: right;">39.73</td>
+<td style="text-align: right;">25.23</td>
+<td style="text-align: right;">25.05</td>
+<td style="text-align: right;">26.80</td>
+<td style="text-align: right;">-0.8%</td>
+<td style="text-align: right;">+1.8%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">121856</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">121856.00</td>
+<td style="text-align: right;">192.30</td>
+<td style="text-align: right;">193.66</td>
+<td style="text-align: right;">5.16</td>
+<td style="text-align: right;">5.16</td>
+<td style="text-align: right;">5.16</td>
+<td style="text-align: right;">+3.7%</td>
+<td style="text-align: right;">-5.4%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">121856</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">121856.00</td>
+<td style="text-align: right;">335.63</td>
+<td style="text-align: right;">166.08</td>
+<td style="text-align: right;">6.02</td>
+<td style="text-align: right;">6.00</td>
+<td style="text-align: right;">6.09</td>
+<td style="text-align: right;">+1.5%</td>
+<td style="text-align: right;">-2.8%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">121856</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">121856.00</td>
+<td style="text-align: right;">449.25</td>
+<td style="text-align: right;">114.90</td>
+<td style="text-align: right;">8.73</td>
+<td style="text-align: right;">8.85</td>
+<td style="text-align: right;">9.17</td>
+<td style="text-align: right;">-3.3%</td>
+<td style="text-align: right;">+3.3%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">121856</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">121856.00</td>
+<td style="text-align: right;">618.14</td>
+<td style="text-align: right;">78.50</td>
+<td style="text-align: right;">12.76</td>
+<td style="text-align: right;">12.65</td>
+<td style="text-align: right;">13.38</td>
+<td style="text-align: right;">-2.1%</td>
+<td style="text-align: right;">+2.8%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">121856</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">121856.00</td>
+<td style="text-align: right;">760.41</td>
+<td style="text-align: right;">49.03</td>
+<td style="text-align: right;">20.49</td>
+<td style="text-align: right;">20.21</td>
+<td style="text-align: right;">22.43</td>
+<td style="text-align: right;">-3.1%</td>
+<td style="text-align: right;">+3.9%</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128k</td>
+<td style="text-align: right;">121856</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">121856.00</td>
+<td style="text-align: right;">1183.06</td>
+<td style="text-align: right;">38.25</td>
+<td style="text-align: right;">26.21</td>
+<td style="text-align: right;">26.13</td>
+<td style="text-align: right;">27.74</td>
+<td style="text-align: right;">-5.5%</td>
+<td style="text-align: right;">+5.7%</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<p>128K 为总上下文上限场景，已为输出预留空间；输入目标为 121856 tokens，不是完整 131072-token 输入。实际输入见表中 usage 统计。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

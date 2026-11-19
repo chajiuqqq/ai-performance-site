@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4-Flash-0731 · TP2 独占 GPU0,1 · util 0.965 实测 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../../index.html#reports">实测报告</a><a href="../../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>DeepSeek-V4-Flash-0731 · TP2 独占 GPU0,1 · util 0.965 实测</h1><p class="doc-meta"><a href="performance-20261011-tp2-u965.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E8%90%BD%E5%9C%B0%E9%85%8D%E7%BD%AE">落地配置</a></li><li><a href="#%E6%98%BE%E5%AD%98%E4%B8%8E-kv-%E5%AE%B9%E9%87%8F0965-%E8%83%BD%E6%94%BE%E5%A4%9A%E5%B0%91">显存与 KV 容量：0.965 能放多少</a></li><li><a href="#%E5%9F%BA%E5%87%86%E5%8F%A3%E5%BE%84">基准口径</a></li><li><a href="#%E7%A8%B3%E6%80%81%E8%BE%93%E5%87%BActx0">稳态输出（ctx=0）</a></li><li><a href="#%E4%B8%8D%E5%90%8C%E4%B8%8A%E4%B8%8B%E6%96%87%E7%9A%84%E8%BE%93%E5%87%BA-tps%E4%B8%BB%E8%A1%A8">不同上下文的输出 TPS（主表）</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%8F%A3%E5%BE%84%E5%90%AB%E7%BD%91%E7%BB%9C%E4%B8%8E%E9%A6%96-token-%E5%89%8D%E5%A4%84%E7%90%86">冷预填充（客户端口径，含网络与首 token 前处理）</a></li><li><a href="#1m-%E4%B8%8A%E4%B8%8B%E6%96%87%E9%AA%8C%E8%AF%81%E7%9C%9F%E5%AE%9E%E8%AF%B7%E6%B1%82%E4%B8%8D%E6%98%AF%E9%85%8D%E7%BD%AE%E6%95%B0%E5%AD%97">1M 上下文验证（真实请求，不是配置数字）</a></li><li><a href="#%E4%B8%8E-0975-%E5%8F%8A%E6%96%87%E6%A1%A3%E5%8F%82%E8%80%83%E7%9A%84%E5%AF%B9%E6%AF%94">与 0.975 及文档参考的对比</a></li><li><a href="#%E5%A4%8D%E7%8E%B0">复现</a></li></ul></details>
+<p>日期：2026-10-11。目标机 <code>user@benchmark-host.invalid</code>（benchmark-node），API 端口 48000。
+本文是「只保留 GPU0,1 的 TP2、上下文放到 1M、B12X 最优配置、显存利用率 0.965」这一版的
+落地配置与实测数据，包括各档并发、<strong>不同上下文长度</strong>的 TPS，以及真实 1M 输入的验证。</p>
+<h2 id="落地配置">落地配置</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>容器</td>
+<td><code>ds4-0731-kk-tp2-u965-20261011</code>（初始 <code>--restart no</code>，2026-10-11 09:44 UTC 起服务；后续记录改为 <code>unless-stopped</code>）</td>
+</tr>
+<tr>
+<td>镜像</td>
+<td><code>ghcr.io/local-inference-lab/vllm@sha256:bf2c8f5d…c397c77522</code>（<code>karmic-kraken-beta-20260922-3221ccacf71002ea</code>）</td>
+</tr>
+<tr>
+<td>模型</td>
+<td><code>/data2/DeepSeek-V4-Flash-0731</code> → <code>/model</code>（只读 bind）</td>
+</tr>
+<tr>
+<td>卡 / 并行</td>
+<td>GPU <code>0,1</code>，TP=2，DCP=1，<code>--network host</code></td>
+</tr>
+<tr>
+<td>显存利用率</td>
+<td><code>GPU_MEMORY_UTILIZATION=0.965</code></td>
+</tr>
+<tr>
+<td>上下文</td>
+<td><code>MAX_MODEL_LEN=1048576</code></td>
+</tr>
+<tr>
+<td>调度</td>
+<td><code>MAX_NUM_SEQS=8</code>、<code>MAX_NUM_BATCHED_TOKENS=4096</code>、block size 256、<code>max_cudagraph_capture_size=48</code>、async scheduling 开、chunked prefill 开</td>
+</tr>
+<tr>
+<td>注意力 / MoE</td>
+<td><code>attention_backend=B12X</code>、<code>moe_backend=b12x</code>（文档 profile 默认，B12X PCIe all-reduce 保持在默认档）</td>
+</tr>
+<tr>
+<td>KV</td>
+<td><code>kv_cache_dtype=fp8</code>，prefix caching 开（retention interval 4096）</td>
+</tr>
+<tr>
+<td>推测解码</td>
+<td><code>--mode dspark --draft-tokens 5</code>（K5，probabilistic 草稿 + standard 拒绝采样）</td>
+</tr>
+<tr>
+<td>采样</td>
+<td><code>override-generation-config '{"temperature":1.0,"top_p":1.0}'</code>，默认 thinking 开、<code>reasoning_effort=high</code></td>
+</tr>
+<tr>
+<td>API 自报版本</td>
+<td>vLLM <code>0.1.dev21691+g622912b9b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>这套就是文档 profile 的 TP2 形态，唯一与本轮之前不同的是显存利用率 <code>0.975 → 0.965</code>。
+<code>VLLM_ENABLE_PCIE_ALLREDUCE</code> <strong>保持默认（B12X 开）</strong>：ws2 有一条 B12X 专用快车道，
+实测比把 TP allreduce 交给 PYNCCL 更快（C1 190.4 → 167.1、C8 601.4 → 587.6），
+原因见 <code>../../reports/tp-sweep.md</code> 的「TP2 的 B12X vs PYNCCL 对照」。</p>
+<h2 id="显存与-kv-容量0965-能放多少">显存与 KV 容量：0.965 能放多少</h2>
+<p>vLLM 启动日志给出的显存账（每 rank，与利用率无关的固定部分）：</p>
+<pre><code>device total                          94.97 GiB
+weights + non-torch                  82.2  GiB
+peak activation                       1.2  GiB
+CUDA graph pool                       0.55 GiB
+固定开销合计                          83.95 GiB   -&gt;  利用率下限 83.95/94.97 = 0.884
+实测 FP8 KV 密度                      约 150,690 tokens / GiB
+</code></pre>
+<p>于是 <code>KV_GiB(util) ≈ util × 94.97 − 83.95</code>，实测上报值与模型吻合（差 ≤1.3%，来自 block 取整）：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;"><code>gpu_memory_utilization</code></th>
+<th style="text-align: right;">预算</th>
+<th style="text-align: right;">KV/rank</th>
+<th style="text-align: right;">上报 KV tokens</th>
+<th style="text-align: right;">1M 请求并发</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">83.6 GiB</td>
+<td style="text-align: right;"><strong>负</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td><strong>起不来</strong>（低于 0.884 下限）</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">90.98 GiB</td>
+<td style="text-align: right;">7.03 GiB</td>
+<td style="text-align: right;">≈1,060,000</td>
+<td style="text-align: right;">1.01×</td>
+<td>未实测（仅计算下限）</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>0.965（当前）</strong></td>
+<td style="text-align: right;"><strong>91.65 GiB</strong></td>
+<td style="text-align: right;"><strong>7.6 GiB</strong></td>
+<td style="text-align: right;"><strong>1,145,270</strong></td>
+<td style="text-align: right;"><strong>1.09×</strong></td>
+<td><strong>本文</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">0.9718</td>
+<td style="text-align: right;">92.29 GiB</td>
+<td style="text-align: right;">8.34 GiB</td>
+<td style="text-align: right;">≈1,257,000</td>
+<td style="text-align: right;">1.20×</td>
+<td>未实测（仅计算）</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">92.60 GiB</td>
+<td style="text-align: right;">8.55 GiB</td>
+<td style="text-align: right;">1,288,411</td>
+<td style="text-align: right;">1.23×</td>
+<td>上一版（已 <code>docker stop</code> 保留）</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个可以直接回答上一轮问题的结论：</p>
+<ol>
+<li><strong>0.88 不够</strong>。固定开销 83.95 GiB 已经占掉 88.4%，0.88 连一份 KV 都放不下，服务在
+   「Free memory ... less than 0.88」阶段就会失败。</li>
+<li><strong>单个 1M 请求的最低利用率是 0.958</strong>（需要 6.96 GiB KV）。0.965 在它之上余 0.7 个点，
+   得到 1.09× 的 1M 容量（7.6 GiB KV），同时空出约 2.4 GiB 显存余量给临时激活和碎片。
+   0.975 的 KV 只多 11%，但把余量压到接近 0——它的问题不是 OOM（在 0.975 上实测一条完整
+   1M 请求，KV 池占用峰值只有 0.657，全程零 OOM），而是没有任何回旋空间。</li>
+</ol>
+<h2 id="基准口径">基准口径</h2>
+<ul>
+<li>客户端：目标服务同镜像里的 <code>/opt/lil/bench/llm_decode_bench.py</code> v0.7.9，从本工作机
+  （<code>benchmark-host.invalid</code>）打到 <code>benchmark-host.invalid:48000</code>，因此 TTFT 含这段内网传输。</li>
+<li>稳态：<code>temperature=1</code>、<code>max_tokens=8192</code>、respect EOS，全并发就绪后预热 15 s，再测 30 s。
+  到窗口结束终止长输出，不测整请求完成时间。稳态 TPS 用 OpenAI continuous usage 的
+  <code>completion_tokens</code> 计数，Prometheus 数据用于调度与计数校验。</li>
+<li><code>context=N</code> 表示每条请求先垫到 N tokens 再开始解码，唯一前缀避免 prefix cache 加速。</li>
+<li>上下文扫描是<strong>每格一个独立进程</strong>（<code>../../scripts/ctx-cells.sh</code>）。上一轮把多格串进一次调用
+  （<code>ctx-sweep.sh</code> 的 <code>--no-resume</code> 批量）会产出与自身复测差 5 倍的脏格
+  （C4@32K 76.8 vs 393.0、C1@512K 1.9 vs 160.5），所以本页所有上下文格都是单格单跑。</li>
+<li><strong>单格单跑仍有约 ±10% 的跑间波动</strong>（见下表样本列），本页一律给中位数并列出全部原始样本，
+  不把单次读数当成高精度分位延迟。</li>
+</ul>
+<h2 id="稳态输出ctx0">稳态输出（ctx=0）</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS 中位数</th>
+<th>样本（原始读数）</th>
+<th style="text-align: right;">engine steps/s</th>
+<th style="text-align: right;">接受长度</th>
+<th style="text-align: right;">TTFT p50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>182.1</strong></td>
+<td>170.9, 174.3, 177.1, 187.2, 188.5, 189.9（n=6）</td>
+<td style="text-align: right;">67.25</td>
+<td style="text-align: right;">2.70</td>
+<td style="text-align: right;">0.479 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>270.6</strong></td>
+<td>264.6, 269.5, 270.6, 271.9, 272.9（n=5）</td>
+<td style="text-align: right;">98.57</td>
+<td style="text-align: right;">2.76</td>
+<td style="text-align: right;">0.690 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><strong>396.1</strong></td>
+<td>387.5, 391.9, 396.1, 400.6, 412.1（n=5）</td>
+<td style="text-align: right;">146.54</td>
+<td style="text-align: right;">2.71</td>
+<td style="text-align: right;">0.891 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"><strong>598.3</strong></td>
+<td>589.4, 592.5, 604.0, 612.6（n=4 有效 +1 个 <code>capacity_limited</code>）</td>
+<td style="text-align: right;">223.87</td>
+<td style="text-align: right;">2.69</td>
+<td style="text-align: right;">1.973 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>C1–C8 全部无错误、无循环输出、平均等待队列 0。C8 合计/并发 ≈ 74.8 tok/s。
+<code>engine steps/s</code> = 合计 TPS ÷ 接受长度，去掉草稿接受率差异，可直接跨配置比较；
+接受长度 2.69–2.76 表示每步平均产出约 2.7 个 token（K5 草稿）。</p>
+<h2 id="不同上下文的输出-tps主表">不同上下文的输出 TPS（主表）</h2>
+<p>合计 TPS 中位数，括号里是有效样本数；同一行的并发放进同一列，方便看"上下文变长时谁先掉"。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">上下文</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">182.1 (6)</td>
+<td style="text-align: right;">270.6 (5)</td>
+<td style="text-align: right;">396.1 (5)</td>
+<td style="text-align: right;">598.3 (4)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;"><strong>191.4</strong> (2)</td>
+<td style="text-align: right;">269.4 (2)</td>
+<td style="text-align: right;"><strong>408.4</strong> (2)</td>
+<td style="text-align: right;"><strong>606.9</strong> (3)</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">184.5 (2)</td>
+<td style="text-align: right;">268.3 (2)</td>
+<td style="text-align: right;">402.2 (2)</td>
+<td style="text-align: right;">591.4 (1)</td>
+</tr>
+<tr>
+<td style="text-align: right;">128K</td>
+<td style="text-align: right;">172.4 (2)</td>
+<td style="text-align: right;">251.0 (2)</td>
+<td style="text-align: right;">370.9 (2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">256K</td>
+<td style="text-align: right;">159.0 (4)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">344.8 (2)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">512K</td>
+<td style="text-align: right;">165.0 (3)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>—</code> 表示没测：C8 只在 ≤32K 测，因为 8×256K = 2M 已超过 1,145,270 tokens 的 KV 池；
+C4 只到 256K（4×256K = 1M，刚好放得下）；512K 只跑单路。</p>
+<p>每路均摊（合计 ÷ 并发，不含 TTFT）：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">上下文</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">135.3</td>
+<td style="text-align: right;">99.0</td>
+<td style="text-align: right;">74.8</td>
+</tr>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">134.7</td>
+<td style="text-align: right;">102.1</td>
+<td style="text-align: right;">75.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">134.2</td>
+<td style="text-align: right;">100.5</td>
+<td style="text-align: right;">73.9</td>
+</tr>
+<tr>
+<td style="text-align: right;">128K</td>
+<td style="text-align: right;">125.5</td>
+<td style="text-align: right;">92.7</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">256K</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">86.2</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>engine steps/s 与 TTFT（同为中位数），解释上面的形状：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">上下文</th>
+<th style="text-align: right;">C1 steps/s</th>
+<th style="text-align: right;">C4 steps/s</th>
+<th style="text-align: right;">C8 steps/s</th>
+<th style="text-align: right;">C1 TTFT p50</th>
+<th style="text-align: right;">C4 TTFT p50</th>
+<th style="text-align: right;">C8 TTFT p50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">67.25</td>
+<td style="text-align: right;">146.54</td>
+<td style="text-align: right;">223.87</td>
+<td style="text-align: right;">0.479</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">1.973</td>
+</tr>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">66.31</td>
+<td style="text-align: right;">141.86</td>
+<td style="text-align: right;">208.72</td>
+<td style="text-align: right;">0.527</td>
+<td style="text-align: right;">0.890</td>
+<td style="text-align: right;">1.122</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">65.01</td>
+<td style="text-align: right;">139.88</td>
+<td style="text-align: right;">208.09</td>
+<td style="text-align: right;">0.599</td>
+<td style="text-align: right;">1.110</td>
+<td style="text-align: right;">1.308</td>
+</tr>
+<tr>
+<td style="text-align: right;">128K</td>
+<td style="text-align: right;">62.69</td>
+<td style="text-align: right;">126.29</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.019</td>
+<td style="text-align: right;">1.198</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">256K</td>
+<td style="text-align: right;">55.41</td>
+<td style="text-align: right;">124.41</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.532</td>
+<td style="text-align: right;">2.312</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">512K</td>
+<td style="text-align: right;">57.82</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.451</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>怎么读这张表：</p>
+<ul>
+<li><strong>0–32K 基本是平的</strong>。C1 在 18× 上下文范围内只在 182–191 之间动，C8 在 586–607 之间动，
+  差异落在 ±10% 的跑间噪声内。常规 RAG / 长对话长度下不需要为上下文变长做吞吐预留。</li>
+<li><strong>128K 起 C1 明显下滑</strong>（182 → 172 → 159），因为单路解码每步都要把整条 KV 读一遍，
+  上下文越长每步越贵（steps/s 67.3 → 62.7 → 55.4）。C4/C8 因为每步本来就要读多路 KV，
+  相对损失更小（C4 146.5 → 126.3，−14%）。</li>
+<li><strong>合计 TPS 随并发仍然单调上升</strong>：即使 128K/256K，C4 合计（371/345）仍高于 C1（172/159）。
+  也就是说长上下文场景提高并发依然是划算的，只是每路速度下降。</li>
+<li><strong>256K C1 的中位数被两个低样本拖着</strong>（原始读数 128.2, 147.0, 171.0, 171.8）。同一格跑四次
+  跨越 34%，是从未在其它格见到的量级；512K 三次反而稳定在 149.7–169.1。也就是说
+  「256K 比 512K 慢」这个反直觉结果<strong>不能当作结论</strong>，只能说明该格有未定位的偶发慢化。
+  表格给中位数 159.0 是保守取法。</li>
+<li><strong>TTFT 随上下文线性上涨</strong>而且 C1 不到 C8 的一半（512K 单路 2.45 s），因为 8 并发时
+  8 条唯一前缀要排队过 prefill，测出来的 TTFT 是"最后一条被调度到"的时间。</li>
+</ul>
+<h2 id="冷预填充客户端口径含网络与首-token-前处理">冷预填充（客户端口径，含网络与首 token 前处理）</h2>
+<p>每条长度约 30 s 窗口内反复发全新唯一前缀的请求，取 TTFT 与输入长度算速率：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">名义输入</th>
+<th style="text-align: right;">实际输入 tokens</th>
+<th style="text-align: right;">TTFT (s)</th>
+<th style="text-align: right;">输入 tok/s</th>
+<th style="text-align: right;">样本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8K</td>
+<td style="text-align: right;">8,194</td>
+<td style="text-align: right;">1.450</td>
+<td style="text-align: right;">5,652</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td style="text-align: right;">32K</td>
+<td style="text-align: right;">32,770</td>
+<td style="text-align: right;">4.202</td>
+<td style="text-align: right;">7,799</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: right;">64K</td>
+<td style="text-align: right;">65,538</td>
+<td style="text-align: right;">8.088</td>
+<td style="text-align: right;">8,103</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">128K</td>
+<td style="text-align: right;">131,074</td>
+<td style="text-align: right;">15.215</td>
+<td style="text-align: right;">8,766</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: right;">~1M</td>
+<td style="text-align: right;">999,975</td>
+<td style="text-align: right;">187.4</td>
+<td style="text-align: right;">5,336</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>短长度速率低是固定开销（首 token 前处理 + 网络 + 调度）占比大，不是 kernels 慢。
+同一天更早的标准扫描里 32K 是 9,160 tok/s（n=8，<code>../experiments/standard/prefill.json</code>），与上表 7,799 的差别
+属于这台机已知的 prefill 时段漂移（同配置跨时段可差 −16%，见 <code>../../reports/tp-sweep.md</code>），
+所以<strong>不要跨时段比 prefill</strong>。</p>
+<h2 id="1m-上下文验证真实请求不是配置数字">1M 上下文验证（真实请求，不是配置数字）</h2>
+<p><code>../../scripts/longctx_check.py</code> 用 <code>/tokenize</code> 校准到目标长度后发一条真实请求：</p>
+<pre><code>[longctx] prompt: 4,896,901 chars -&gt; 999,892 tokens (target 1,000,000)
+[longctx] served in 187.4s  prompt_tokens=999975 completion_tokens=31 finish=stop
+[longctx] answer='OK'
+[longctx] RESULT: PASS (999,975 token prompt answered)
+</code></pre>
+<p>服务端接受 999,975 个 prompt token（<code>max_model_len=1048576</code>，KV 1.09×）并正常答对。
+第二次问「法国首都」的变体在 prefix cache 命中时 6.6 s 返回 <code>Paris</code>，说明 1M 前缀能被
+prefix caching 复用。</p>
+<p>注意本服务器默认 thinking 开、<code>reasoning_effort=high</code>：<code>max_tokens</code> 给小了（例如 16）时
+预算会全部耗在 reasoning 通道里，<code>content</code> 返回空——那是客户端检查脚本的假失败，
+不是服务异常。<code>longctx_check.py</code> 已按此修正默认预算并与 reasoning 通道一起判定。</p>
+<h2 id="与-0975-及文档参考的对比">与 0.975 及文档参考的对比</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">本机 TP2 @0.965</th>
+<th style="text-align: right;">本机 TP2 @0.975</th>
+<th style="text-align: right;">文档 TP2 (KK)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV tokens</td>
+<td style="text-align: right;">1,145,270</td>
+<td style="text-align: right;">1,288,411</td>
+<td style="text-align: right;">1,301,500</td>
+</tr>
+<tr>
+<td>1M 请求并发</td>
+<td style="text-align: right;">1.09×</td>
+<td style="text-align: right;">1.23×</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>C1 tok/s</td>
+<td style="text-align: right;">182.1（中位 6 次）</td>
+<td style="text-align: right;">192.5（5 次中位 182.3）</td>
+<td style="text-align: right;">212.5</td>
+</tr>
+<tr>
+<td>C2 tok/s</td>
+<td style="text-align: right;">270.6</td>
+<td style="text-align: right;">259.8</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>C4 tok/s</td>
+<td style="text-align: right;">396.1</td>
+<td style="text-align: right;">387.1</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>C8 tok/s</td>
+<td style="text-align: right;">598.3</td>
+<td style="text-align: right;">604.9（5 次中位 600.1）</td>
+<td style="text-align: right;">667.5</td>
+</tr>
+<tr>
+<td>32K 冷预填</td>
+<td style="text-align: right;">7,799–9,160</td>
+<td style="text-align: right;">11,075–11,131（上午）</td>
+<td style="text-align: right;">11,392</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>把利用率从 0.975 降到 0.965，代价只是 11% 的 KV 容量（8.55 → 7.6 GiB/rank），
+吞吐落在跑间噪声内</strong>（C1 182 vs 182–193、C8 598 vs 600–605）。换句话说，1.09× 的
+1M 余量几乎不花钱，而换来约 2.4 GiB/rank 的显存回旋空间。</p>
+<p>与文档 TP2 的差距（C8 598 vs 667.5、预填 vs 11,392）与上一轮结论一致，主要来自
+本机与文档机器的硬件/软件栈差异；文档没给上下文维度，本页的上下文数据是新口径。</p>
+<h2 id="复现">复现</h2>
+<p>状态（2026-10-11）：48000 上只跑 <code>ds4-0731-kk-tp2-u965-20261011</code>（GPU0,1）。
+其它 ds4 容器都已 <code>docker stop</code> <strong>保留未删</strong>（<code>ds4-0731-kk-tp2-20261010</code>、
+<code>ds4-0731-kk-tp4-*</code>、<code>ds4-0731-kk-tp3-20261011</code>、<code>ds4-0731-r27</code> 等），GPU2–5 空闲，
+GPU6 常驻用户自己的 ComfyUI（855 MiB，未动）。</p>
+<pre><code class="language-bash"># 从本部署工作目录执行；归档后脚本集中在 scripts/
+# 起服务（在 benchmark-node 上）
+TP=2 GPUS=0,1 PORT=48000 UTIL=0.965 ALLREDUCE_MODE=default \
+  RESTART_POLICY=unless-stopped \
+  NAME=ds4-0731-kk-tp2-u965-20261011 \
+  VOLUME=ds4-0731-kk-tp2-20261010-runtime bash scripts/deploy-tp-mode.sh
+
+# 冒烟（失败就不出数）
+python3 scripts/smoke.py --host http://10.10.80.30:48000
+
+# 新一轮标准并发扫描（C1/2/4/8 + 32K 冷预填）
+KV_BUDGET=1145270 bash scripts/sweep.sh \
+  /tmp/ds-endpoint-bench-client-20261010/llm_decode_bench.py \
+  v10/experiments/new-standard-run
+
+# 新一轮不同上下文的 TPS（每格一个独立进程）
+KV_BUDGET=1145270 bash scripts/ctx-cells.sh \
+  /tmp/ds-endpoint-bench-client-20261010/llm_decode_bench.py \
+  v10/experiments/new-context-run
+python3 scripts/ctx-table.py    # 从既有归档汇总成上面的主表
+
+# 真实 1M 输入
+python3 scripts/longctx_check.py --host http://10.10.80.30:48000 --target-tokens 1000000
+</code></pre>
+<p>结果目录：<code>../experiments/standard/</code>（标准扫描 + 两次复跑）、<code>../experiments/context/</code>（上下文格
+<code>cells/</code>、<code>cells2/</code>、<code>cells-repeat/</code>、<code>cells3/</code>，预填 <code>prefill-ctx.json</code>，1M 验证日志，
+汇总 <code>context-table.txt</code>）。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

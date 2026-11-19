@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4.1-Flash：8 × RTX PRO 5000 72GB 部署与优化记录 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>DeepSeek-V4.1-Flash：8 × RTX PRO 5000 72GB 部署与优化记录</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E7%89%88%E6%9C%AC%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%80%BB%E8%A7%88">版本与配置总览</a></li><li><a href="#%E7%9F%AD%E6%8F%90%E7%A4%BA-decode-%E5%AE%9E%E6%B5%8B%E6%80%BB%E8%A7%88">短提示 decode 实测总览</a></li><li><a href="#%E5%90%84%E7%89%88%E6%9C%AC%E4%BC%98%E5%8C%96%E8%BF%87%E7%A8%8B">各版本优化过程</a></li><li><a href="#v6%E5%BD%93%E5%89%8D%E9%85%8D%E7%BD%AE%E7%9A%84%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E5%BB%B6%E8%BF%9F%E8%A1%A8%E7%8E%B0">v6：当前配置的上下文与延迟表现</a></li><li><a href="#%E5%90%84%E7%89%88%E6%9C%AC%E5%86%B7-prefill-%E5%AF%B9%E6%AF%94">各版本冷 prefill 对比</a></li><li><a href="#%E6%8A%A5%E5%91%8A%E4%B8%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95">报告与原始数据索引</a></li><li><a href="#%E5%BD%93%E5%89%8D%E9%83%A8%E7%BD%B2%E4%BF%A1%E6%81%AF%E4%B8%8E%E8%BF%90%E7%BB%B4">当前部署信息与运维</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E6%B5%81%E7%A8%8B%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%BE%B9%E7%95%8C">测试流程与验证边界</a></li></ul></details>
+<p>2026-10-10 在 <code>user@benchmark-host.invalid</code> 部署原始 checkpoint，2026-10-13 完成 B12X PCIe oneshot 对照与完整验证，当前运行 <strong>v6：autotune + 自适应 K7 + cost-scale 0.5 + oneshot off</strong>。<a href="../ds41-flash-nvfp4-pro5000-tp8/README.html">NVFP4 部署</a> 与本部署共用这 8 张 GPU，处于停止状态；本文数据均来自原始 checkpoint。</p>
+<p>版本号按<strong>服务配置</strong>分配：不同配置各占一个版本，同配置的首测、复测、上下文扫描和 A/B 测试归入同一版本。未采用的实验配置也保留版本号；测试轮数、上下文和启动时测得的 KV 预算不同，不单独增加版本。早期报告中的“当前”“最优”指当时的状态，以本文的 v6 为当前设置。</p>
+<h2 id="版本与配置总览">版本与配置总览</h2>
+<p>各版本共同使用 TP8 / DCP1、DSpark <code>--draft-tokens 7</code>、probabilistic 草稿采样、RAM Engram、131072 总上下文、32 请求槽位、4096 prefill budget、GPU-only prefix cache、B12X attention/linear/MoE 内核及完整 decode CUDA graphs。测试期间每卡功率上限为 300 W，未修改 GPU 时钟、驱动或 NUMA 绑定。</p>
+<p>下表的 oneshot 阈值同时指 <code>VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE</code> 与 <code>VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE</code>。v1–v5 使用原默认值 98304（96 KiB），v6 将二者显式置 0；<code>VLLM_PCIE_TWOSHOT_ALLREDUCE_MAX_SIZE=off</code>、<code>VLLM_PCIE_DMA_MIN_BYTES=6291456</code> 保持不变。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>测试日期</th>
+<th style="text-align: right;"><code>B12X_AUTOTUNE</code></th>
+<th><code>--adaptive-verification</code></th>
+<th style="text-align: right;"><code>--adaptive-verification-cost-scale</code></th>
+<th style="text-align: right;">oneshot 阈值</th>
+<th>相对前序配置的调整与结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="performance-20261010.html">v1</a></td>
+<td>2026-10-10</td>
+<td style="text-align: right;">0</td>
+<td>true</td>
+<td style="text-align: right;">1.0（默认）</td>
+<td style="text-align: right;">98304</td>
+<td>原始基线，自适应 K7 上限</td>
+</tr>
+<tr>
+<td><a href="performance-tuned-k7-20261010.html">v2</a></td>
+<td>2026-10-10</td>
+<td style="text-align: right;">1</td>
+<td>false</td>
+<td style="text-align: right;">不生效</td>
+<td style="text-align: right;">98304</td>
+<td>相对 v1 开启调优并固定 K7；C1/C32 严重退化，未采用</td>
+</tr>
+<tr>
+<td><a href="performance-adaptive-tuned-20261010.html">v3</a></td>
+<td>2026-10-10</td>
+<td style="text-align: right;">1</td>
+<td>true</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">98304</td>
+<td>相对 v2 恢复自适应验证；保留调优，消除固定 K7 的主要退化</td>
+</tr>
+<tr>
+<td><a href="performance-adaptive-cost-scale-20261010.html">v4</a></td>
+<td>2026-10-10、2026-10-13</td>
+<td style="text-align: right;">1</td>
+<td>true</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">98304</td>
+<td>相对 v3 降低验证成本系数；C4 大幅提升，曾作为默认配置；另见<a href="performance-context-cs05-20261010.html">上下文测试</a>、<a href="performance-oneshot-ab-20261013.html">A/B on 组</a></td>
+</tr>
+<tr>
+<td><a href="performance-adaptive-cost-scale-20261010.html">v5</a></td>
+<td>2026-10-10</td>
+<td style="text-align: right;">1</td>
+<td>true</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">98304</td>
+<td>相对 v4 继续降低成本系数；低并发退化，测试后回到 v4</td>
+</tr>
+<tr>
+<td><strong><a href="performance-oneshot-off-tp8-20261013.html">v6</a></strong></td>
+<td><strong>2026-10-13</strong></td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td><strong>true</strong></td>
+<td style="text-align: right;"><strong>0.5</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td><strong>在 v4 上关闭 oneshot；小并发大幅提升，完整验证后采用</strong>；另见<a href="performance-oneshot-ab-20261013.html">A/B off 组</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>2026-10-10 的调优测试日期采用 America/New_York，服务器日志与原始数据目录为 2026-10-11 UTC；2026-10-13 的 oneshot 报告按 UTC 记日。</p>
+<h2 id="短提示-decode-实测总览">短提示 decode 实测总览</h2>
+<p>C1/C2/C4/C8/C16/C32 表示并发请求数，单位均为<strong>合计输出 tok/s</strong>。context=0 表示不添加额外填充，实际请求约含 91 tokens 提示词。</p>
+<p>v1–v5 保留报告中的首轮 / 复测原始值；v1 的 C2/C16/C32 只有一轮。v6 为完整上下文验证的<strong>五轮中位数</strong>，不是择优值。各列轮数及启动状态不同，跨版本的小幅差异只作参考；oneshot 的受控 A/B 单列在 v6 小节。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;"><a href="performance-20261010.html">v1：原始基线</a></th>
+<th style="text-align: right;"><a href="performance-tuned-k7-20261010.html">v2：固定 K7</a></th>
+<th style="text-align: right;"><a href="performance-adaptive-tuned-20261010.html">v3：adaptive 1.0</a></th>
+<th style="text-align: right;"><a href="performance-adaptive-cost-scale-20261010.html">v4：adaptive 0.5</a></th>
+<th style="text-align: right;"><a href="performance-adaptive-cost-scale-20261010.html">v5：adaptive 0.25</a></th>
+<th style="text-align: right;"><a href="performance-oneshot-off-tp8-20261013.html">v6：oneshot off</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">45.1 / 46.6</td>
+<td style="text-align: right;">9.6 / 9.8</td>
+<td style="text-align: right;">48.3 / 48.3</td>
+<td style="text-align: right;">47.5 / 48.3</td>
+<td style="text-align: right;">37.1 / 36.8</td>
+<td style="text-align: right;"><strong>185.36</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">77.6</td>
+<td style="text-align: right;">256.2 / 262.1</td>
+<td style="text-align: right;">79.1 / 79.2</td>
+<td style="text-align: right;">61.8 / 60.8</td>
+<td style="text-align: right;">37.7 / 54.1</td>
+<td style="text-align: right;"><strong>330.68</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100.2 / 94.1</td>
+<td style="text-align: right;">319.9 / 312.4</td>
+<td style="text-align: right;">111.7 / 121.8</td>
+<td style="text-align: right;">334.6 / 287.8</td>
+<td style="text-align: right;">320.4 / 324.7</td>
+<td style="text-align: right;"><strong>464.36</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">403.7 / 385.7</td>
+<td style="text-align: right;">427.1 / 421.4</td>
+<td style="text-align: right;">416.0 / 425.9</td>
+<td style="text-align: right;">418.7 / 409.6</td>
+<td style="text-align: right;">411.3 / 422.6</td>
+<td style="text-align: right;"><strong>631.67</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">779.8</td>
+<td style="text-align: right;">670.7 / 673.0</td>
+<td style="text-align: right;">780.3 / 785.1</td>
+<td style="text-align: right;">771.9 / 759.3</td>
+<td style="text-align: right;">754.4 / 744.4</td>
+<td style="text-align: right;"><strong>784.49</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1149.1</td>
+<td style="text-align: right;">293.8 / 285.4</td>
+<td style="text-align: right;">1277.9 / 1290.5</td>
+<td style="text-align: right;">1243.9 / 1262.8</td>
+<td style="text-align: right;">1215.1 / 1204.5</td>
+<td style="text-align: right;"><strong>1252.36</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="各版本优化过程">各版本优化过程</h2>
+<h3 id="v1原始部署基线"><a href="performance-20261010.html">v1：原始部署基线</a></h3>
+<p>配置：<code>B12X_AUTOTUNE=0</code>，自适应验证开启，K7 为草稿上限，cost-scale 默认 1.0，oneshot 使用默认 96 KiB 阈值。</p>
+<p>实测 C1 为 45.1 / 46.6 tok/s，C8 为 403.7 / 385.7，C32 为 1149.1。短提示 C1 TTFT 为 0.315 / 0.302 秒；冷 prefill 8K/32K 为 10221 / 10812 tok/s，TTFT 为 0.802 / 3.031 秒。首轮全梯度加 C1/C4/C8 复测共 9 个 decode 窗口均无请求错误。</p>
+<p>这是后续优化的比较起点。初始启动约 11 分钟，其中引擎 profiling/cache/warmup 为 425 秒。报告：<a href="performance-20261010.html">原始基线</a>。</p>
+<h3 id="v2开启-b12x-autotune同时固定-k7未采用"><a href="performance-tuned-k7-20261010.html">v2：开启 B12X autotune，同时固定 K7（未采用）</a></h3>
+<p>相对 v1 修改两项：<code>B12X_AUTOTUNE=1</code>，并通过 <code>--adaptive-verification=false</code> 固定完整 K7；其余服务参数保持不变。</p>
+<p>实测 C2 从 77.6 升到 256.2 / 262.1，C4 从 100.2 / 94.1 升到 319.9 / 312.4；但 C1 掉到 9.6 / 9.8，C32 掉到 293.8 / 285.4。首轮相对 v1，C1 下降 78.7%、C32 下降 74.4%，均已复测确认。冷 prefill 8K/32K 也降到 7507 / 9603 tok/s，分别下降 26.6% / 11.2%。</p>
+<p>固定 K7 增加的每步接受 token 数不足以补偿执行步速下降，因此未作为通用配置采用。本次同时修改了调优与验证策略，不能仅凭 v1/v2 对比拆分两项变化的贡献。首次调优到 API 就绪约 29 分钟，引擎初始化 1537 秒；选中的计划与编译产物保存在 runtime 卷。报告：<a href="performance-tuned-k7-20261010.html">autotune + 固定 K7</a>。</p>
+<h3 id="v3保留-autotune恢复自适应-k7"><a href="performance-adaptive-tuned-20261010.html">v3：保留 autotune，恢复自适应 K7</a></h3>
+<p>相对 v2 只恢复 <code>--adaptive-verification=true</code>，草稿上限仍为 7，cost-scale 保持默认 1.0；复用已缓存的调优结果。</p>
+<p>实测 C1 恢复到 48.3 / 48.3，C32 恢复到 1277.9 / 1290.5，分别约为 v2 的 5.0 倍和 4.4 倍。相对 v1，C4 两轮均值提升约 20%、C32 约 12%，C1/C2/C16 接近基线。冷 prefill 8K/32K 为 9929 / 10480 tok/s，恢复至基线附近。</p>
+<p>这是第一组消除固定 K7 主要退化、同时保留调优收益的配置。但 C2 为 79.1 / 79.2、C4 为 111.7 / 121.8，仍明显低于固定 K7 在这两个并发点的结果，因此继续扫描验证成本系数。缓存启动约 8 分钟，引擎初始化降至 235.95 秒。报告：<a href="performance-adaptive-tuned-20261010.html">autotune + 自适应 K7</a>，也作为 <a href="performance-adaptive-cost-scale-20261010.html">cost-scale 扫描</a> 的 1.0 对照组。</p>
+<h3 id="v4cost-scale-降为-05合并参数扫描上下文测试与-ab-on-组"><a href="performance-adaptive-cost-scale-20261010.html">v4：cost-scale 降为 0.5，合并参数扫描、上下文测试与 A/B on 组</a></h3>
+<p>相对 v3 只设置 <code>--adaptive-verification-cost-scale 0.5</code>。该参数缩放自适应验证估计的增量目标验证成本，小于 1 倾向保留更多草稿。</p>
+<p>同配置的三批实验归入本版本：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>轮数与范围</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="performance-adaptive-cost-scale-20261010.html">cost-scale 扫描的 0.5 组</a></td>
+<td>短提示 C1–C32，每并发两轮；冷 prefill 单轮</td>
+<td>C4 两轮均值 311.2，对 v3 的 116.8 提升约 166%；C2 从 79.2 降到 61.3，约 -23%；C32 均值 1253.4</td>
+</tr>
+<tr>
+<td><a href="performance-context-cs05-20261010.html">上下文扫描</a></td>
+<td>0 / 4K / 32K / 121856 输入，C1–C32，每格单轮</td>
+<td>C32 从短提示 1240.03 降到 121856 输入的 1184.04（-4.5%）；TTFT p50 从 0.753 升到 3.002 秒</td>
+</tr>
+<tr>
+<td><a href="performance-oneshot-ab-20261013.html">oneshot A/B 的 on 组</a></td>
+<td>短提示 C1/C2/C8，每并发五轮</td>
+<td>中位数为 47.70 / 72.36 / 422.78；复现关闭 oneshot 前的小并发瓶颈</td>
+</tr>
+</tbody>
+</table></div>
+<p>v4 相对 v3 的主要收益是 C4，代价是扫描中的 C2 下降；C1/C8/C16/C32 的两轮均值差异约在 2% 内。上下文扫描的 C2 为 82.71–83.56，A/B on 组为 72.36，说明同配置不同批次也有波动，应分别保留，不能当作新版本或挑选最好值替代。</p>
+<p>上下文扫描的短提示 C4 被 runner 标为 <code>capacity_limited=True</code>、INVALID，该格不作为有效基准；4K/32K/121856 的 C4 分别为 311.68 / 306.17 / 323.59。冷 prefill 在参数扫描中为 9719 / 9992 tok/s，在上下文测试中为 9547 / 10151。长上下文主要增加 TTFT，高并发稳态 decode 衰减较小。</p>
+<p>v4 是成本系数扫描后采用的配置；v5 测试结束后回到 v4，直至 2026-10-13 的 oneshot 优化。</p>
+<h3 id="v5cost-scale-继续降为-025未采用"><a href="performance-adaptive-cost-scale-20261010.html">v5：cost-scale 继续降为 0.25（未采用）</a></h3>
+<p>相对 v4 只设置 <code>--adaptive-verification-cost-scale 0.25</code>，其余保持不变。</p>
+<p>实测 C1 为 37.1 / 36.8、C2 为 37.7 / 54.1，两轮均值相对 v4 分别下降约 23% / 25%；C16/C32 均值也下降约 2% / 3%。C4 为 320.4 / 324.7，均值较 v4 略高约 4%，但处于 v4 的跨轮波动范围内，不能说明继续降低系数有稳定收益。冷 prefill 8K/32K 为 9812 / 10330 tok/s。</p>
+<p>该设置没有显示足以抵消低并发退化的收益，未采用，测试后恢复 v4。报告：<a href="performance-adaptive-cost-scale-20261010.html">cost-scale 扫描的 0.25 组</a>。</p>
+<h3 id="v6关闭-b12x-pcie-oneshot当前采用"><a href="performance-oneshot-off-tp8-20261013.html">v6：关闭 B12X PCIe oneshot（当前采用）</a></h3>
+<p>以 v4 为基础，保留 cost-scale 0.5，只把以下两个阈值由 98304 同时置 0：</p>
+<pre><code class="language-yaml">B12X_AUTOTUNE: "1"
+VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE: "0"
+VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE: "0"
+</code></pre>
+<p>在这台双路 Xeon 6515P、TP8 跨 UPI 的主机上，小消息因此改走 PYNCCL。受控 A/B 每并发五轮，直接比较相同成本系数下的 v4（on）与 v6（off）：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;"><a href="performance-oneshot-ab-20261013.html">v4：oneshot on</a></th>
+<th style="text-align: right;"><a href="performance-oneshot-ab-20261013.html">v6：oneshot off</a></th>
+<th style="text-align: right;">提升倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">47.70</td>
+<td style="text-align: right;">186.08</td>
+<td style="text-align: right;">×3.90</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">72.36</td>
+<td style="text-align: right;">331.75</td>
+<td style="text-align: right;">×4.58</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">422.78</td>
+<td style="text-align: right;">634.63</td>
+<td style="text-align: right;">×1.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>单位 tok/s，均为五轮中位数。TTFT p50 基本不变：C1 约 0.31 → 0.29 秒，C2 0.46 → 0.43 秒，C8 0.63 → 0.58 秒。由服务端计数推导，C1 估算步速提高约 2.5 倍、有效接受长度提高约 1.57 倍；C8 的收益主要来自步速提高。数据支持通信执行路径是小并发瓶颈，但没有做 GPU profiler 或控制器内部定位。</p>
+<p>随后保持同一配置，完成 C1–C32 × 四档上下文及 8K/32K 冷 prefill 的五轮验证。24 个 decode 单元格与 2 个 prefill 单元格的每轮均有效。短提示 C1/C2/C8 为 185.36 / 330.68 / 631.67，与 A/B off 组差异小于 1%；C16/C32 为 784.49 / 1252.36，未发现高并发退化。配置已写入 <a href="compose.yaml">compose.yaml</a> 并重启生效，缓存启动到就绪为 419 秒，约 7 分钟。</p>
+<p>报告：<a href="performance-oneshot-ab-20261013.html">oneshot 阈值 A/B 的 off 组</a>、<a href="performance-oneshot-off-tp8-20261013.html">oneshot-off 完整验证</a>。这两批实验属于同一 v6。</p>
+<h2 id="v6当前配置的上下文与延迟表现"><a href="performance-oneshot-off-tp8-20261013.html">v6：当前配置的上下文与延迟表现</a></h2>
+<p>合计 TPS，单位 tok/s，每格为五轮中位数。4K/32K 分别为 4096/32768 输入 tokens；“128K 场景”的实际输入为 <strong>121856 tokens</strong>，为输出与校准预留空间，不能表述为完整 131072-token 输入。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">短提示（约 91 tokens）</th>
+<th style="text-align: right;">4K</th>
+<th style="text-align: right;">32K</th>
+<th style="text-align: right;">121856</th>
+<th style="text-align: right;">121856 相对短提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">185.36</td>
+<td style="text-align: right;">199.95</td>
+<td style="text-align: right;">185.82</td>
+<td style="text-align: right;">192.30</td>
+<td style="text-align: right;">+3.7%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">330.68</td>
+<td style="text-align: right;">340.22</td>
+<td style="text-align: right;">331.91</td>
+<td style="text-align: right;">335.63</td>
+<td style="text-align: right;">+1.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">464.36</td>
+<td style="text-align: right;">457.10</td>
+<td style="text-align: right;">457.74</td>
+<td style="text-align: right;">449.25</td>
+<td style="text-align: right;">-3.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">631.67</td>
+<td style="text-align: right;">636.26</td>
+<td style="text-align: right;">626.57</td>
+<td style="text-align: right;">618.14</td>
+<td style="text-align: right;">-2.1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">784.49</td>
+<td style="text-align: right;">805.08</td>
+<td style="text-align: right;">792.11</td>
+<td style="text-align: right;">760.41</td>
+<td style="text-align: right;">-3.1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1252.36</td>
+<td style="text-align: right;">1255.66</td>
+<td style="text-align: right;">1242.47</td>
+<td style="text-align: right;">1183.06</td>
+<td style="text-align: right;">-5.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>关键延迟同样取各轮统计值的中位数。TPOT 不含 TTFT，来自每请求平均 token 间隔；合计 TPS / 并发只是平均分摊吞吐，不等同于单请求 TPS 或 TPOT 的倒数。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">TTFT p50（秒）</th>
+<th style="text-align: right;">TPOT p50（毫秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短提示</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.292</td>
+<td style="text-align: right;">5.46</td>
+</tr>
+<tr>
+<td>短提示</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.432</td>
+<td style="text-align: right;">6.19</td>
+</tr>
+<tr>
+<td>短提示</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.579</td>
+<td style="text-align: right;">12.55</td>
+</tr>
+<tr>
+<td>短提示</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.694</td>
+<td style="text-align: right;">24.69</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.335</td>
+<td style="text-align: right;">5.37</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1.192</td>
+<td style="text-align: right;">25.05</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">5.16</td>
+</tr>
+<tr>
+<td>121856</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3.082</td>
+<td style="text-align: right;">26.13</td>
+</tr>
+</tbody>
+</table></div>
+<p>长上下文的主要代价仍是 TTFT：C32 从 0.694 升到 3.082 秒，稳态吞吐只下降 5.5%。v4 单轮记录的 C32 衰减为 4.5%，与 v6 同量级；该比较不是完整矩阵的受控 A/B。每窗口初始请求约 C 个，尤其 C1/C2 的延迟样本很少，不能外推为稳定的线上分位数。</p>
+<h2 id="各版本冷-prefill-对比">各版本冷 prefill 对比</h2>
+<p>单并发、唯一前缀避免 prefix-cache 命中，8K/32K 实际输入为 8194/32770 tokens。吞吐按 client 输入 tokens / TTFT 统计，包含首 token 前的服务开销及推测解码收尾，不是纯 GPU prefill 内核速度。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本 / 实验</th>
+<th style="text-align: right;">8K（tok/s）</th>
+<th style="text-align: right;">32K（tok/s）</th>
+<th>统计口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="performance-20261010.html">v1</a></td>
+<td style="text-align: right;">10221</td>
+<td style="text-align: right;">10812</td>
+<td>单轮</td>
+</tr>
+<tr>
+<td><a href="performance-tuned-k7-20261010.html">v2</a></td>
+<td style="text-align: right;">7507</td>
+<td style="text-align: right;">9603</td>
+<td>单轮</td>
+</tr>
+<tr>
+<td><a href="performance-adaptive-tuned-20261010.html">v3</a></td>
+<td style="text-align: right;">9929</td>
+<td style="text-align: right;">10480</td>
+<td>单轮</td>
+</tr>
+<tr>
+<td><a href="performance-adaptive-cost-scale-20261010.html">v4：cost-scale 扫描</a></td>
+<td style="text-align: right;">9719</td>
+<td style="text-align: right;">9992</td>
+<td>单轮</td>
+</tr>
+<tr>
+<td><a href="performance-context-cs05-20261010.html">v4：上下文扫描</a></td>
+<td style="text-align: right;">9547</td>
+<td style="text-align: right;">10151</td>
+<td>单轮</td>
+</tr>
+<tr>
+<td><a href="performance-adaptive-cost-scale-20261010.html">v5</a></td>
+<td style="text-align: right;">9812</td>
+<td style="text-align: right;">10330</td>
+<td>单轮</td>
+</tr>
+<tr>
+<td><strong><a href="performance-oneshot-off-tp8-20261013.html">v6：完整验证</a></strong></td>
+<td style="text-align: right;"><strong>10292</strong></td>
+<td style="text-align: right;"><strong>10574</strong></td>
+<td><strong>五轮中位数</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>v6 冷 prefill 的 TTFT 为 0.796 / 3.099 秒。固定 K7 的明显退化在恢复自适应后消失；关闭 oneshot 后没有发现冷 prefill 退化。</p>
+<h2 id="报告与原始数据索引">报告与原始数据索引</h2>
+<p>一份报告可能包含多个版本的对照，同一版本也可能包含多份报告；按下表定位各实验。所有测试服务地址均为 <code>benchmark-host.invalid:8000</code>。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>报告</th>
+<th>本地原始数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v1</td>
+<td><a href="performance-20261010.html">原始基线</a></td>
+<td>本目录 <code>decode.json</code>、<code>decode-repeat.json</code>、<code>prefill.json</code></td>
+</tr>
+<tr>
+<td>v2</td>
+<td><a href="performance-tuned-k7-20261010.html">固定 K7 + autotune</a></td>
+<td><span class="unavailable" title="该附件未收录于静态站">bench-tuned-k7-20261011/</span></td>
+</tr>
+<tr>
+<td>v3</td>
+<td><a href="performance-adaptive-tuned-20261010.html">自适应 K7 + autotune</a>、<a href="performance-adaptive-cost-scale-20261010.html">cost-scale 扫描的 1.0 组</a></td>
+<td><span class="unavailable" title="该附件未收录于静态站">bench-adaptive-tuned-20261011/</span></td>
+</tr>
+<tr>
+<td>v4</td>
+<td><a href="performance-adaptive-cost-scale-20261010.html">cost-scale 扫描的 0.5 组</a>、<a href="performance-context-cs05-20261010.html">上下文扫描</a>、<a href="performance-oneshot-ab-20261013.html">oneshot A/B 的 on 组</a></td>
+<td><span class="unavailable" title="该附件未收录于静态站">bench-adaptive-cs05-20261011/</span>、<span class="unavailable" title="该附件未收录于静态站">bench-context-cs05-20261011/</span>、<span class="unavailable" title="该附件未收录于静态站">bench-oneshot-ab-20261013/on/</span></td>
+</tr>
+<tr>
+<td>v5</td>
+<td><a href="performance-adaptive-cost-scale-20261010.html">cost-scale 扫描的 0.25 组</a></td>
+<td><span class="unavailable" title="该附件未收录于静态站">bench-adaptive-cs025-20261011/</span></td>
+</tr>
+<tr>
+<td>v6</td>
+<td><a href="performance-oneshot-ab-20261013.html">oneshot A/B 的 off 组</a>、<a href="performance-oneshot-off-tp8-20261013.html">oneshot-off 完整验证</a></td>
+<td><span class="unavailable" title="该附件未收录于静态站">bench-oneshot-ab-20261013/off/</span>、<span class="unavailable" title="该附件未收录于静态站">bench-oneshot-off-ctx-20261013/</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>各报告保留方法、启动日志、异常与远端归档路径。性能宣传卡见 <span class="unavailable" title="该附件未收录于静态站">cards/</span>。
+「优化前满血版 / 优化后满血版 / 优化后 NVFP4」三方对比图见
+<a href="cards/oneshot-three-way/three-way-comparison.png">cards/oneshot-three-way/three-way-comparison.png</a>，
+数值来自本目录 v6 报告与 <a href="../ds41-flash-nvfp4-pro5000-tp8/reports/performance-oneshot-off-20261013.html">NVFP4 oneshot-off 报告</a>。</p>
+<h2 id="当前部署信息与运维">当前部署信息与运维</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>当前配置版本</td>
+<td>v6</td>
+</tr>
+<tr>
+<td>服务器</td>
+<td><code>user@benchmark-host.invalid</code></td>
+</tr>
+<tr>
+<td>远端 Compose</td>
+<td><code>/home/user/ds41-flash-tp8/compose.yaml</code></td>
+</tr>
+<tr>
+<td>容器</td>
+<td><code>ds41-flash-tp8</code></td>
+</tr>
+<tr>
+<td>API base</td>
+<td><code>http://100.91.163.25:8000/v1</code></td>
+</tr>
+<tr>
+<td>API model</td>
+<td><code>DeepSeek-V4.1-Flash</code></td>
+</tr>
+<tr>
+<td>模型只读挂载</td>
+<td><code>/data/DeepSeek-V4.1-Flash</code> → <code>/models/DeepSeek-V4.1-Flash</code></td>
+</tr>
+<tr>
+<td>runtime 缓存卷</td>
+<td><code>ds41-flash-tp8-runtime</code></td>
+</tr>
+<tr>
+<td>镜像</td>
+<td><code>ghcr.io/local-inference-lab/vllm:karmic-kraken-beta</code></td>
+</tr>
+<tr>
+<td>已安装镜像 ID</td>
+<td><code>sha256:cf8e87217901a88a258beeb545a52e893323671735b926cd25bd3879e48e965e</code></td>
+</tr>
+<tr>
+<td>vLLM / PyTorch</td>
+<td><code>0.1.dev21823+g19f2c20ed</code> / <code>2.14.0a0+4fdf77b940.nv26.08</code></td>
+</tr>
+<tr>
+<td>镜像 CUDA / 主机驱动</td>
+<td>CUDA 13.4 / 595.99.02（nvidia-smi 显示 CUDA 13.2）</td>
+</tr>
+</tbody>
+</table></div>
+<p>当前启动参数：</p>
+<pre><code class="language-text">--checkpoint original
+--engram-table-memory ram
+--mode dspark
+--draft-tokens 7
+--adaptive-verification=true
+--adaptive-verification-cost-scale 0.5
+</code></pre>
+<p>必须保留 <code>--checkpoint original</code>：已安装 beta 镜像的默认 checkpoint 已改为另一种 CSF checkpoint。<code>HF_HUB_OFFLINE=1</code>、<code>TRANSFORMERS_OFFLINE=1</code> 防止下载替代模型；<code>pull_policy: never</code> 复用本机镜像。</p>
+<p>在服务器上运行：</p>
+<pre><code class="language-bash">cd /home/user/ds41-flash-tp8
+docker compose up -d
+docker compose logs -f --tail 100 model
+curl -fsS http://127.0.0.1:8000/health
+python3 smoke.py
+# 需要停止服务时执行
+docker compose stop
+</code></pre>
+<p><code>restart: unless-stopped</code> 支持主机/Docker 重启后恢复。服务监听 <code>0.0.0.0:8000</code>，未设置 API key。镜像内兼容库已通过实际 CUDA 执行、内核准备、图捕获与聊天生成；更换镜像或驱动后需重新验证。</p>
+<h2 id="测试流程与验证边界">测试流程与验证边界</h2>
+<p>共享执行器和完整指标定义见 <a href="../benchmark/README.html">部署基准测试流程</a>。所有版本使用镜像内 <code>llm_decode_bench.py</code> v0.7.9、服务器 loopback 客户端、15 秒预热和 30 秒稳态计量窗口；temperature=1、top_p=0.95、respect EOS、max_tokens=8192，以 OpenAI stream continuous usage 计数，Prometheus 交叉验证。上下文 decode 测试可能共享前缀，不能据此推断无共享前缀时的冷 prefill 或 KV 容量。</p>
+<p>在服务器部署目录、共享 <code>../benchmark/</code> 可用时执行。以下 KV 预算 5244362 来自 v6 验证时的启动日志；每次启动后应换成该次日志的实际值，两个结果目录均须使用新名称。</p>
+<pre><code class="language-bash">cd /home/user/ds41-flash-tp8
+python3 ../benchmark/run.py /cache/context-new-run \
+  --suite full --rounds 5 --kv-budget 5244362 --dry-run
+python3 ../benchmark/run.py /cache/context-new-run \
+  --suite full --rounds 5 --kv-budget 5244362 \
+  --local-dir /home/user/ds41-flash-tp8/context-new-run
+</code></pre>
+<p><code>bench.sh</code> 和 <code>bench-tuned-k7.sh</code> 也委托给共享执行器，分别保留原始梯度与复测流程。完整矩阵包括 C1–C32、0/4K/32K/121856 上下文及 8K/32K 冷 prefill；默认五轮取中位数，任一轮无效则整格 INVALID，不覆盖历史数据。</p>
+<p>模型索引中的 48 个 checkpoint shards 均已确认存在。健康检查与模型列表返回 HTTP 200，包含经 Tailscale 从部署客户端访问的模型列表。<code>thinking=false</code> 与 <code>thinking=true</code> 的流式 smoke 均正常，算术请求返回 391。</p>
+<p>v1 模型加载为每卡 50.14 GiB，KV 可用显存为每卡 12.75 GiB，逻辑共享 KV 预算为 5,232,502 tokens；v3–v5 的自适应测试约为 5,263,024–5,271,047，v6 完整验证为 5,244,362。KV tokens 由请求共享，不是单请求上下文上限，启动间变化不单独构成配置版本。早期调优测试后显存占用约 71,117–71,145 MiB/卡，已验证运行未发生 OOM 或自动重启。</p>
+<p>启动时出现过可选 Triton/DeepSelect 导入警告，但选用的 B12X 路径完成了初始化与生成。v6 已验证最长 121856 输入、最多 32 并发的稳态性能；视觉路径、长链路思考质量、超过 32 并发的排队行为及更长输入未验证。oneshot A/B 每组一次启动，完整验证也为单次启动内五轮，尚不能排除启动间执行路径差异。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

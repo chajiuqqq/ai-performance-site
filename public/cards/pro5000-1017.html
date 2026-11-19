@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek-V4.1-Flash-1017 · 性能图</title><link rel="stylesheet" href="../assets/site.css"></head>
+<body class="poster-body"><main class="poster" id="poster">
+<p class="eyebrow">AI 推理性能实测 · 2026-11-11</p><h1>DeepSeek-V4.1-Flash-1017</h1>
+<p class="detail-hardware">8 × RTX PRO 5000 · TP8 / DCP1 / PP1 · 双路跨 UPI</p><p>UNCENSORED-FP8 · 128K / 32 槽</p>
+<div class="poster-chart"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<p class="chart-legend"><span>■ 第 1 轮</span><span>■ 第 2 轮</span></p><ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:19.12142%"></i></div><span>164.1</span></div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-2" style="width:19.38942%"></i></div><span>166.4</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:46.46935%"></i></div><span>398.8</span></div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-2" style="width:49.56887%"></i></div><span>425.4</span></div></div></li><li><strong>C32</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:96.43440%"></i></div><span>827.6</span></div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-2" style="width:100.00000%"></i></div><span>858.2</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>5,218,026 tokens</strong></p></div></div><p class="poster-note">固定 128 输入 / 512 输出，保留两轮读数。另有 1M / 8 槽配置的启动及短请求验证。</p>
+</main></body></html>

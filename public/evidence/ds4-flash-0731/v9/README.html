@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>v9：KK TP2 PYNCCL band0 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>v9：KK TP2 PYNCCL band0</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p><a href="../README.html">返回总览</a> · <a href="config.json">配置摘要</a></p>
+<p>在 v2 的 TP2/GPU0/1/util=0.975 上使用 <code>ALLREDUCE_MODE=band0</code>：
+保留 B12X 注册，同时设置普通与 fused 两条阈值为 <code>0KB</code>，让 TP allreduce 回落 PYNCCL，
+避开 v8 的旧 custom allreduce 崩溃路径。KV 仍为 1,288,411 tokens。</p>
+<p>五轮有效中位数：<strong>C1=174.1、C8=586.6 tok/s</strong>。与 v2 同批 B12X 的
+196.8 / 601.7 相比为 -11.6% / -2.5%（用未四舍五入的 JSON 计算）。
+32K 冷预填=9,254，和同批 B12X 的 9,224–9,366 基本接近；冒烟 3/3 PASS。</p>
+<p>C2/C4 原始文件实际上各有两次测量：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>decode.json</td>
+<td style="text-align: right;">233.5</td>
+<td style="text-align: right;">389.6</td>
+</tr>
+<tr>
+<td>decode-run2.json</td>
+<td style="text-align: right;">271.9</td>
+<td style="text-align: right;">392.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>旧报告只列第一行并写“只有一次扫描”；本版本记录补齐两行，C1/C8 的五轮统计不变。
+原始数据在 <span class="unavailable" title="该附件未收录于静态站">experiments/band0/</span>，
+对照分析见 <a href="../reports/performance-20261011-tp2-pynccl.html">通信报告</a>。
+本机 TP2 保持 B12X 默认档的证据更好，PYNCCL 在 TP2 上未带来吞吐收益。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

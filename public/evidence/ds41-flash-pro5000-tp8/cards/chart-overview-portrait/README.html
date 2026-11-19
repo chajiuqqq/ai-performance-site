@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>竖版性能总览 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../../index.html#reports">实测报告</a><a href="../../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<article class="document"><h1>竖版性能总览</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p>APIMart <code>gpt-image-2</code>，4:5，2K。</p>
+<ul>
+<li><code>ds41-tp8-chart-overview.png</code>：指标卡、并发合计吞吐、上下文合计吞吐、简要配置。</li>
+<li><code>ds41-tp8-chart-overview-dual-axis.png</code>：并发图增加右轴折线，展示合计吞吐除以并发数。</li>
+</ul>
+<p>双轴图数值：</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>并发</th>
+<th style="text-align: right;">左轴：合计 tok/s</th>
+<th style="text-align: right;">右轴：合计 / 并发，tok/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td style="text-align: right;">48.25</td>
+<td style="text-align: right;">48.25</td>
+</tr>
+<tr>
+<td>C2</td>
+<td style="text-align: right;">82.71</td>
+<td style="text-align: right;">41.36</td>
+</tr>
+<tr>
+<td>C8</td>
+<td style="text-align: right;">422.01</td>
+<td style="text-align: right;">52.75</td>
+</tr>
+<tr>
+<td>C16</td>
+<td style="text-align: right;">764.76</td>
+<td style="text-align: right;">47.80</td>
+</tr>
+<tr>
+<td>C32</td>
+<td style="text-align: right;">1240.03</td>
+<td style="text-align: right;">38.75</td>
+</tr>
+</tbody>
+</table></div>
+<p>左轴为蓝色柱形，右轴为橙色折线；右轴数据为平均分摊吞吐，
+不是各请求速度的分位数，也不含启动 TTFT。
+数据来源：<a href="../../performance-context-cs05-20261010.html">上下文报告</a>。
+短提示约 91 tokens；单轮 30 秒稳态测试，非五轮中位数；C4 无效样本未列入。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

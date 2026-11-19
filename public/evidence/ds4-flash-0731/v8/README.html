@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>v8：KK TP2 allreduce off 启动失败 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../../index.html#reports">实测报告</a><a href="../../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../../archive.html#ds4-flash-0731">← 测试归档</a></p>
+<article class="document"><h1>v8：KK TP2 allreduce off 启动失败</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p>
+<p><a href="../README.html">返回总览</a> · <a href="config.json">配置摘要</a></p>
+<p>尝试在 v2 的 TP2/GPU0/1/util=0.975 上设置
+<code>ALLREDUCE_MODE=off</code>（<code>VLLM_ENABLE_PCIE_ALLREDUCE=0</code>）。</p>
+<p><strong>启动失败，无性能数据。</strong> 该开关使 TP2 落入旧 custom allreduce 路径，
+报 <code>custom_all_reduce.cuh:164 'invalid argument'</code>。因此不能照搬 v5 的 TP4 做法。
+v9 改用两条带宽同时设为 0 的方式完成 PYNCCL 对照。
+证据来自 <a href="../reports/performance-20261011-tp2-pynccl.html">通信对照报告</a>；
+本地未保存该次独立启动日志。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

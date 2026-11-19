@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepSeek-V4-Flash-0731 · v10 · B12X 默认档 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<p class="breadcrumbs"><a href="../index.html#reports">← 实测报告</a></p>
+<section class="detail-hero"><div class="card-meta"><span class="badge">TP2</span><time datetime="2026-10-11">2026-10-11</time></div>
+<h1>DeepSeek-V4-Flash-0731</h1><p class="detail-hardware">2 × RTX PRO 6000 · GPU 0/1 · 同 NUMA</p><p>v10 · B12X 默认档</p>
+<a class="button" href="../evidence/ds4-flash-0731/v10/reports/performance-20261011-tp2-u965.html">阅读完整实测报告 →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>实测数据</h2><p>短提示有效窗口中位数，C1/C2/C4/C8 分别有 6/5/5/4 个样本。另验证了 999,975-token 实际输入。</p></div></div><div class="snapshot"><div><h3>短提示 Decode 吞吐</h3><p class="muted">合计输出 tok/s · 条长从零起算</p>
+<ul class="bars"><li><strong>C1</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:30.43624%"></i></div><span>182.1</span></div></div></li><li><strong>C2</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:45.22815%"></i></div><span>270.6</span></div></div></li><li><strong>C4</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:66.20425%"></i></div><span>396.1</span></div></div></li><li><strong>C8</strong><div><div class="bar-lane"><div class="bar-track"><i class="bar-fill round-1" style="width:100.00000%"></i></div><span>598.3</span></div></div></li></ul><p class="kv-note">服务上报逻辑 KV 容量 <strong>1,145,270 tokens</strong></p></div><div class="table-scroll"><table><thead><tr><th>并发</th><th>合计输出 (tok/s)</th></tr></thead><tbody><tr><th scope="row">C1</th><td>182.1</td></tr><tr><th scope="row">C2</th><td>270.6</td></tr><tr><th scope="row">C4</th><td>396.1</td></tr><tr><th scope="row">C8</th><td>598.3</td></tr></tbody></table></div></div></section>
+<section class="panel"><div class="section-heading"><h2>部署配置与测试记录</h2><a class="subtle-link" href="../archive.html#ds4-flash-0731">浏览归档 →</a></div>
+<div class="snapshot"><div><h3>报告和测试口径</h3><ul class="doc-list"><li><a href="../evidence/ds4-flash-0731/v10/reports/performance-20261011-tp2-u965.html">DeepSeek-V4-Flash-0731 · TP2 独占 GPU0,1 · util 0.965 实测</a></li><li><a href="../evidence/ds4-flash-0731/v10/README.html">v10：KK TP2 B12X util 0.965 最后记录配置</a></li><li><a href="../evidence/ds4-flash-0731/README.html">DeepSeek-V4-Flash-0731 部署优化与实测记录</a></li><li><a href="../evidence/ds4-flash-0731/comparisons/tp2-vs-tp3.html">DeepSeek-V4-Flash-0731：TP2（2 卡）vs TP3（3 卡）性能对比</a></li></ul></div><div><h3>配置快照</h3><ul class="doc-list"><li><a href="../evidence/ds4-flash-0731/v10/config.json">v10/config.json</a></li></ul></div></div></section>
+<section><div class="section-heading"><h2>性能图</h2></div><div class="gallery"><figure class="image-tile"><a class="image-frame" href="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-html.png" aria-label="查看原图 · RTX PRO 6000 · TP2 / TP3 / TP4">
+<img src="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-vs-tp4-html.png" alt="RTX PRO 6000 · TP2 / TP3 / TP4" loading="lazy" decoding="async"></a>
+<figcaption><strong>RTX PRO 6000 · TP2 / TP3 / TP4</strong><span>历史批次与不同通信路径</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-v3.png" aria-label="查看原图 · TP2 与 TP3 · v3 修正版">
+<img src="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-tp3-v3.png" alt="TP2 与 TP3 · v3 修正版" loading="lazy" decoding="async"></a>
+<figcaption><strong>TP2 与 TP3 · v3 修正版</strong><span>不同镜像与采样轮数</span></figcaption></figure><figure class="image-tile"><a class="image-frame" href="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-community-tp2.png" aria-label="查看原图 · TP2 与社区参考配置">
+<img src="../evidence/ds4-flash-0731/comparisons/cards/tp2-vs-community-tp2.png" alt="TP2 与社区参考配置" loading="lazy" decoding="async"></a>
+<figcaption><strong>TP2 与社区参考配置</strong><span>含社区数据</span></figcaption></figure></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

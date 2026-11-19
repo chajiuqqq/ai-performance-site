@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>部署基准测试流程 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#benchmark">← 测试归档</a></p>
+<article class="document"><h1>部署基准测试流程</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%B5%8B%E8%AF%95%E7%9F%A9%E9%98%B5%E4%B8%8E%E5%8F%A3%E5%BE%84">测试矩阵与口径</a></li><li><a href="#%E4%BD%BF%E7%94%A8">使用</a></li><li><a href="#%E4%BA%A7%E7%89%A9%E4%B8%8E%E8%A7%A3%E8%AF%BB">产物与解读</a></li></ul></details>
+<p>从 <code>ds41-flash-pro5000-tp8</code> 提取的公共流程，使用运行中容器自带的
+<code>/opt/lil/bench/llm_decode_bench.py</code>。运行机需要 Python 3 和 Docker CLI；
+Python 编排及汇总只用标准库。不会启动、调参或重启模型服务。</p>
+<h2 id="测试矩阵与口径">测试矩阵与口径</h2>
+<p>默认五轮，每轮顺序测试以下项目；每个 decode 上下文单独启动工具，预热 15 秒，
+各并发等级全并发就绪后测量 30 秒。长上下文等待就绪最多 600 秒，避免 32 条长输入
+排队 prefill 时被旧工具的 60/180 秒默认超时误判。EOS、循环检测、容量和并发异常照常记录。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>上下文／输入目标</th>
+<th>并发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短提示 decode 基线</td>
+<td>0 额外填充（原部署实际约 91 tokens）</td>
+<td>1,2,4,8,16,32</td>
+</tr>
+<tr>
+<td>长上下文 decode</td>
+<td>4K、32K、128K 场景</td>
+<td>1,2,4,8,16,32</td>
+</tr>
+<tr>
+<td>冷 prefill</td>
+<td>8K、32K，client ISL/TTFT</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>沿用 temperature=1、工具默认 top_p（现有 v0.7.9 为 .95）、respect EOS、
+max_tokens=8192、exact /tokenize 校准、关闭硬件监控与 resume。前缀缓存行为沿用上游：
+每次工具运行使用独立 run ID；同一轮同一上下文可能共享前缀。这是稳态 decode 比较，
+不据此推断冷 prefill 或无共享前缀时的 KV 容量。输出含推测解码接受率影响，
+CSV 同时保留 verifier steps/s、accepted length、有效并发及队列数据。</p>
+<h3 id="128k-上限">128K 上限</h3>
+<p>K=1024，128K 输入为 131072 tokens。当前 DS4.1 服务的 <strong>总上下文上限也是 131072</strong>；
+原工具会跳过 <code>context + max_tokens &gt; max_model_len</code> 的格子。流程对 128K 场景使用
+<code>min(131072, model_context_limit - max_tokens - context_margin)</code>，默认输入目标为
+<strong>121856 tokens（119K）</strong>，预留 8192 输出及 1024 校准余量（上游 exact 容许 0.5% 误差）。
+manifest 和汇总同时保存场景标签、输入目标及 usage 实际输入，不能把该结果写成“完整 128K 输入”。</p>
+<p>需要严格 128K 输入时加 <code>--strict-contexts</code>，并在服务确实支持更长上下文后传入对应
+<code>--model-context-limit</code>（如 262144）。此参数仅描述已部署服务，不修改服务；必须与实际配置一致。
+所有上下文使用相同输出上限，避免为 128K 单独缩短输出导致频繁结束／重新 prefill。
+五轮固定窗口内输入会随生成增长，EOS 后可能补发请求；TPOT 也受输出内容影响，
+不能把差异完全归因于 attention 成本。</p>
+<h2 id="使用">使用</h2>
+<p>将公共目录和部署目录一起复制到服务所在机器，在仓库根目录运行。
+KV budget 必须使用该次启动日志中的实际 shared logical KV tokens；以下值来自 tuned K7 脚本，
+不是所有启动通用值。测试期间让服务保持空闲，配置、时钟及其他负载保持一致。</p>
+<pre><code class="language-bash"># 先检查计划：无 Docker 调用、不写文件、不发推理请求
+python3 deployments/benchmark/run.py /cache/context-new-run \
+  --kv-budget 5722954 --dry-run
+
+# 完整矩阵，默认五轮；两个目录均须是新目录
+python3 deployments/benchmark/run.py /cache/context-new-run \
+  --kv-budget 5722954 --local-dir deployments/benchmark/results/context-new-run
+
+# 快测：一轮或较少并发
+python3 deployments/benchmark/run.py /cache/context-quick \
+  --kv-budget 5722954 --rounds 1 --concurrency 1,4,8
+
+# 替换模型或容器
+python3 deployments/benchmark/run.py /cache/other-new-run \
+  --container other-model --model other-model --host http://127.0.0.1:8000 \
+  --kv-budget 6000000 --model-context-limit 262144 --strict-contexts
+</code></pre>
+<p>原入口已委托公共流程，保留测试顺序及容器内输出文件名：</p>
+<pre><code class="language-bash">bash deployments/ds41-flash-pro5000-tp8/bench.sh /cache/legacy-new-run
+bash deployments/ds41-flash-pro5000-tp8/bench-tuned-k7.sh /cache/tuned-new-run 5722954
+</code></pre>
+<p><code>legacy</code> 是一组 context=0 梯度及 prefill；<code>tuned</code> 额外保留 C1/C4/C8 复测和
+C2/C16/C32 复测。新入口默认 <code>full</code>，每轮包含全部上下文与 prefill。
+不指定 <code>--local-dir</code> 时使用公共目录下 UTC 时间命名的 <code>results/</code> 子目录。
+旧部署脚本现在要求显式指定新容器目录，避免覆盖历史结果；同名目录即失败。</p>
+<h2 id="产物与解读">产物与解读</h2>
+<p>每项保留原始 JSON、完整日志，manifest 保存计划、全部命令和退出状态；
+<code>samples.csv</code> 保存每轮指标及异常，<code>summary.md</code> 按同一输入目标和并发汇总各轮中位数，
+并列出相对 context=0 的合计 TPS 和 TPOT 变化。冷 prefill 原始统计在 <code>prefill*.json</code>。
+工具失败后保留已产生的数据，并把尚未运行的 decode 项标为缺失。
+容量跳过、循环、错误、预热超时或并发不足的格子不会生成正常中位数；任一轮无效则整格 INVALID，
+返回非零退出码。计划中的 KV 超预算格子会显示在 manifest；不会悄悄降低并发。</p>
+<ul>
+<li>TPOT(ms)：<code>inter_token_latency_avg × 1000</code>，每请求 <code>(最后 token 时间 - 首 token 时间)/(输出 tokens - 1)</code>，不含 TTFT。</li>
+<li>TPOT p50/p90：请求平均 TPOT 的分位数，再跨轮取中位数；C1 样本很少。</li>
+<li>单请求 TPS：<code>output_tps_per_user_avg</code>，来自每请求 TPOT 倒数的平均；不等于合计 TPS / C。</li>
+<li>合计 TPS：<code>aggregate_tps</code>，稳态窗口所有请求的输出吞吐；保留上游计数来源。</li>
+<li>SSE chunk 间隔可能含多个推测输出 token，不能当成 TPOT；完整请求延迟只适用于已完成请求。</li>
+<li>请求 TPOT 覆盖已观察到的生成段（含窗口就绪前的 decode），合计 TPS 只覆盖稳态窗口，两者时间口径不同。</li>
+</ul>
+<p>可单独汇总已有目录（无 manifest 时直接读取 <code>decode*.json</code>，无法验证计划缺失项）：</p>
+<pre><code class="language-bash">python3 deployments/benchmark/summarize.py deployments/ds41-flash-pro5000-tp8
+python3 -m unittest discover -s deployments/benchmark -p 'test_*.py'
+</code></pre>
+<p>完整默认矩阵仅 decode 计量就有 60 分钟，加上预热、长输入 prefill、等待排空会更久。
+本流程的建立与离线验证不代表已执行新的 GPU 基准。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>
