@@ -6,6 +6,10 @@
 
 直接打开 `public/index.html`，或将 `public/` 作为静态网站目录上传。所有站内资源使用相对路径，可以部署在域名的子路径下。运行站点无需构建工具或后端服务。
 
+## GitLab Pages
+
+默认分支更新时，GitLab CI 安装依赖、重新生成站点并将 `public/` 发布到 Pages。部署成功后，可在 GitLab 项目的 **Deploy → Pages** 查看站点地址。
+
 ## 更新报告
 
 使用 Python 3.10 或更新版本。
