@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Qwen3-32B 不同长度的并发测试 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#knowledge-benchmarks">← 测试归档</a></p>
+<article class="document"><h1>Qwen3-32B 不同长度的并发测试</h1><p class="doc-meta"><a href="qwen3-32b.md" download>下载 Markdown ↓</a></p>
+<p>32 并发，两档输入与目标输出长度相同。GPU 型号、权重精度未注明。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入 / 目标输出（token）</th>
+<th style="text-align: right;">平均首字延迟（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512 / 512</td>
+<td style="text-align: right;">0.91</td>
+</tr>
+<tr>
+<td>2,048 / 2,048</td>
+<td style="text-align: right;">21.15</td>
+</tr>
+</tbody>
+</table></div>
+<p>知识库来源《Qwen3-32B.md》。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

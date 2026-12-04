@@ -12,14 +12,50 @@
 <a class="skip" href="#main">跳到内容</a>
 <header class="site-header"><div class="wrap header-inner">
 <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
-<nav aria-label="主导航"><a href="index.html#reports">实测报告</a><a href="gallery.html">性能图集</a></nav>
+<nav aria-label="主导航"><a href="index.html#hardware-matrix">硬件矩阵</a><a href="model-matrix.html">模型性能矩阵</a><a href="index.html#reports">实测报告</a><a href="gallery.html">性能图集</a></nav>
 </div></header>
 <main class="wrap" id="main">
 <section class="hero"><div class="hero-body"><h1>AI 推理性能实测</h1>
 <p>不同硬件和部署拓扑下的模型实测。按硬件、TP 或模型筛选，查看并发吞吐、上下文表现及部署配置。</p>
-<div class="hero-links"><a class="button" href="#reports">浏览实测报告 ↓</a><a class="button secondary" href="gallery.html">查看性能图集 →</a></div></div>
+<div class="hero-links"><a class="button" href="#hardware-matrix">查看硬件矩阵</a><a class="button secondary" href="#reports">浏览实测报告</a></div></div>
 <dl class="hero-summary"><div><dt>硬件平台</dt><dd>3</dd></div><div><dt>实测条目</dt><dd>09</dd></div><div><dt>归档范围</dt><dd>2026.10–11</dd></div></dl></section>
-<section id="reports"><div class="section-heading"><div><h2>实测报告</h2><p>首页展示短提示 Decode。各报告的模型、输入长度和测试口径见详情。</p></div></div>
+<section id="hardware-matrix"><div class="section-heading"><div><h2>硬件矩阵</h2>
+<p>按 GPU 型号和数量查看测过的模型。点击配置，比较单用户速度及原始报告。</p></div><span class="matrix-legend">蓝色为已有实测</span></div>
+<div class="table-scroll matrix-scroll" tabindex="0" role="region" aria-label="硬件配置矩阵，可横向滚动"><table class="hardware-matrix">
+<caption class="visually-hidden">GPU 型号与数量对应的模型实测入口</caption><thead><tr><th scope="col">GPU / 数量</th><th scope="col">1 张</th><th scope="col">2 张</th><th scope="col">3 张</th><th scope="col">4 张</th><th scope="col">8 张</th></tr></thead>
+<tbody><tr><th scope="row">RTX PRO 5000</th><td><a class="hardware-cell" href="hardware/pro5000-1.html"
+aria-label="1 × RTX PRO 5000：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span></span>
+<strong>1 × PRO 5000</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell" href="hardware/pro5000-2.html"
+aria-label="2 × RTX PRO 5000：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span></span>
+<strong>2 × PRO 5000</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell" href="hardware/pro5000-3.html"
+aria-label="3 × RTX PRO 5000：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span></span>
+<strong>3 × PRO 5000</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell" href="hardware/pro5000-4.html"
+aria-label="4 × RTX PRO 5000：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+<strong>4 × PRO 5000</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell measured" href="hardware/pro5000-8.html"
+aria-label="8 × RTX PRO 5000：2 个模型 · 3 组实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+<strong>8 × PRO 5000</strong><span>2 个模型 · 3 组实测</span></a></td></tr><tr><th scope="row">RTX PRO 6000</th><td><a class="hardware-cell" href="hardware/pro6000-1.html"
+aria-label="1 × RTX PRO 6000：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span></span>
+<strong>1 × PRO 6000</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell measured" href="hardware/pro6000-2.html"
+aria-label="2 × RTX PRO 6000：2 个模型 · 3 组实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span></span>
+<strong>2 × PRO 6000</strong><span>2 个模型 · 3 组实测</span></a></td><td><a class="hardware-cell measured" href="hardware/pro6000-3.html"
+aria-label="3 × RTX PRO 6000：1 个模型 · 1 组实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span></span>
+<strong>3 × PRO 6000</strong><span>1 个模型 · 1 组实测</span></a></td><td><a class="hardware-cell measured" href="hardware/pro6000-4.html"
+aria-label="4 × RTX PRO 6000：1 个模型 · 1 组实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+<strong>4 × PRO 6000</strong><span>1 个模型 · 1 组实测</span></a></td><td><a class="hardware-cell" href="hardware/pro6000-8.html"
+aria-label="8 × RTX PRO 6000：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+<strong>8 × PRO 6000</strong><span>缺失 · 暂无实测</span></a></td></tr><tr><th scope="row">NVIDIA GB10</th><td><a class="hardware-cell measured" href="hardware/gb10-1.html"
+aria-label="1 × NVIDIA GB10：1 个模型 · 1 组实测"><span class="gpu-chips" aria-hidden="true"><span></span></span>
+<strong>1 × GB10</strong><span>1 个模型 · 1 组实测</span></a></td><td><a class="hardware-cell" href="hardware/gb10-2.html"
+aria-label="2 × NVIDIA GB10：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span></span>
+<strong>2 × GB10</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell" href="hardware/gb10-3.html"
+aria-label="3 × NVIDIA GB10：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span></span>
+<strong>3 × GB10</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell" href="hardware/gb10-4.html"
+aria-label="4 × NVIDIA GB10：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+<strong>4 × GB10</strong><span>缺失 · 暂无实测</span></a></td><td><a class="hardware-cell" href="hardware/gb10-8.html"
+aria-label="8 × NVIDIA GB10：缺失 · 暂无实测"><span class="gpu-chips" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+<strong>8 × GB10</strong><span>缺失 · 暂无实测</span></a></td></tr></tbody></table></div><p class="matrix-note">缺失表示本站尚未收录该配置的数据。</p></section>
+<section id="reports"><div class="section-heading"><div><h2>实测报告</h2><p>首页展示短提示 Decode。各报告的模型、输入长度和测试口径见详情。</p></div>
+<a class="subtle-link" href="evidence/test-archive/README.html">归档日志性能总览</a></div>
 <div class="filters" hidden><label>硬件 <select id="hardware"><option value="">全部硬件</option><option value="pro6000">RTX PRO 6000</option><option value="pro5000">RTX PRO 5000</option><option value="gb10">NVIDIA GB10</option></select></label>
 <label>并行 <select id="topology"><option value="">全部 TP</option><option value="1">TP1</option><option value="2">TP2</option><option value="3">TP3</option><option value="4">TP4</option><option value="8">TP8</option></select></label>
 <label>模型 <select id="model"><option value="">全部模型</option><option value="DeepSeek-V4-Flash-0731">DeepSeek-V4-Flash-0731</option><option value="DeepSeek-V4-Flash-Vision-Exp">DeepSeek-V4-Flash-Vision-Exp</option><option value="DeepSeek-V4.1-Flash">DeepSeek-V4.1-Flash</option><option value="DeepSeek-V4.1-Flash-1017">DeepSeek-V4.1-Flash-1017</option><option value="Qwen3.6-35B-A3B">Qwen3.6-35B-A3B</option></select></label><span aria-live="polite" id="result-count"></span></div>

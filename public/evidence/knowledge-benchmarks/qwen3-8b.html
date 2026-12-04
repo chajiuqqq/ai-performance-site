@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Qwen3-8B 并发测试 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#knowledge-benchmarks">← 测试归档</a></p>
+<article class="document"><h1>Qwen3-8B 并发测试</h1><p class="doc-meta"><a href="qwen3-8b.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E5%8D%95%E5%8D%A1">单卡</a></li><li><a href="#%E5%A4%9A%E5%8D%A1">多卡</a></li></ul></details>
+<h2 id="单卡">单卡</h2>
+<p>单卡，输入与目标输出各 512 token。GPU 型号、权重精度未注明。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">平均首字延迟（ms）</th>
+<th style="text-align: right;">系统输出（tok/s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">4,890</td>
+</tr>
+</tbody>
+</table></div>
+<p>知识库来源《Qwen3-8B.md》。</p>
+<h2 id="多卡">多卡</h2>
+<p>知识库另有 8 卡并行策略对比。</p>
+<p>知识库来源《Qwen3-8B-多卡.md》。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

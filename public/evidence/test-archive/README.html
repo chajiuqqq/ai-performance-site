@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>归档日志性能总览 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#test-archive">← 测试归档</a></p>
+<article class="document"><h1>归档日志性能总览</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%95%B0%E6%8D%AE%E5%8F%A3%E5%BE%84">数据口径</a></li></ul></details>
+<p>从 test-archive 提取了 <strong>173 个测试档位</strong>，覆盖 4 个模型。每个模型报告提供可下载的 Markdown、测试条件和完整档位数据。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">档位</th>
+<th>测试覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="minimax-m2.5.html">MiniMax-M2.5</a></td>
+<td style="text-align: right;">57</td>
+<td>v2 四种输入输出组合，v3 的 1K–190K 并发扫描</td>
+</tr>
+<tr>
+<td><a href="minimax-m2.7.html">MiniMax-M2.7</a></td>
+<td style="text-align: right;">75</td>
+<td>1K–192K 常规并发、容量扫描、PP/TP 对照</td>
+</tr>
+<tr>
+<td><a href="qwen3.6-35b.html">Qwen3.6-35B-A3B</a></td>
+<td style="text-align: right;">23</td>
+<td>s1k、s8k、s32k 并发扫描</td>
+</tr>
+<tr>
+<td><a href="gemma-4-31b.html">Gemma 4 31B</a></td>
+<td style="text-align: right;">18</td>
+<td>s1k、s8k、s32k 并发扫描</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="数据口径">数据口径</h2>
+<p>逐档提取 GenAI-Perf 汇总 JSON，并用对应 CSV 核对数值。服务配置来自同批容器启动日志，缺失项在报告内标注。发布内容为汇总指标，原始请求、响应和服务日志留在源归档。</p>
+<p>有 3 个档位只留有输入文件，未纳入统计。另有 3 个档位缺请求级导出但有汇总指标，表中用 ‡ 标记。实际输入长度可能与场景名不同，请按表内 token 均值解读。</p>
+<p>模型矩阵保留已有硬件栏的口径。本批日志未明确记录对应 GPU 型号，可从模型名打开报告查看数据。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

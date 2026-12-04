@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>1 × NVIDIA GB10 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../index.html#hardware-matrix">硬件矩阵</a><a href="../model-matrix.html">模型性能矩阵</a><a href="../index.html#reports">实测报告</a><a href="../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../index.html#hardware-matrix">返回硬件矩阵</a></p>
+<section class="detail-hero"><h1>1 × NVIDIA GB10</h1><p>1 个模型 · 1 组实测配置</p></section>
+<section><div class="section-heading"><div><h2>模型性能表现</h2><p>每组模型配置仅展示单用户 Decode TPS 最高的有效并发档位。</p></div></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="模型性能表，可横向滚动"><table class="hardware-performance"><caption class="visually-hidden">1 × NVIDIA GB10 模型性能表现</caption>
+<thead><tr><th scope="col">模型名称</th><th scope="col">精度</th><th scope="col">推理引擎</th><th scope="col">prefill速度</th><th scope="col">decode速度</th><th scope="col">并发数量</th><th scope="col">md来源链接</th><th scope="col">日期</th></tr></thead><tbody><tr><th scope="row"><a href="../reports/gb10.html">Qwen3.6-35B-A3B</a>
+<small>NVFP4-Fast · MTP2 · seq16</small><small>TP1 · 128 GB 统一内存</small></th><td>NVFP4-Fast</td><td>NVIDIA NIM / vLLM 0.24.0 · MTP2</td>
+<td><strong>4,880</strong><small>tok/s · 冷 Prefill / 32K / C1</small></td><td><strong>73.00</strong><small>tok/s / 用户</small><small>单请求 TPS · 1 轮</small></td><td class="concurrency-cell">1</td>
+<td class="source-cell"><a href="../evidence/qwen36-gb10/REPORT.md">Markdown</a><a href="../evidence/qwen36-gb10/REPORT.html">阅读报告</a><a href="../evidence/qwen36-gb10/results/run-20261118-seq16/samples.csv">测量数据</a></td>
+<td><time datetime="2026-11-18">2026-11-18</time></td></tr></tbody></table></div>
+<div class="performance-method"><h3>数据口径</h3><p>Decode 在同一配置的短提示（ctx=0）有效档位中按单用户 TPS 选最高值；同档多轮取中位数，剔除无效及容量受限档位。不同精度和部署配置分别列出。</p>
+<p>优先使用原始记录的单请求 TPS；只有 TPOT 时按 1000 / TPOT(ms) 推导；只有合计吞吐时按合计 TPS ÷ 并发均摊。每行标明具体口径，单用户速度不含首 token 等待时间。</p>
+<p>Prefill 独立展示同配置的 32K 冷输入速度（C1，输入 tokens / TTFT），不是所选 Decode 短提示的 Prefill。精度指模型权重精度；原文未明确记录时标注“缺失”，不以 KV Cache 精度代替。</p></div></section></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

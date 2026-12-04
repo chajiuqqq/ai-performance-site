@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Qwen3.6-35B-A3B 性能报告 · AI 推理性能实测</title>
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#test-archive">← 测试归档</a></p>
+<article class="document"><h1>Qwen3.6-35B-A3B 性能报告</h1><p class="doc-meta"><a href="qwen3.6-35b.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%B5%8B%E8%AF%95%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%9D%A5%E6%BA%90">测试配置与来源</a></li><li><a href="#%E5%B9%B6%E5%8F%91%E6%98%8E%E7%BB%86">并发明细</a></li></ul></details>
+<p>归档中的服务名为 Qwen3.6-35B，包含 <strong>23 个并发档位</strong>。归档未确认 GPU 型号、权重量化格式、服务端框架和 TP。站内 GB10 / NVFP4-Fast 测试另有报告。</p>
+<ul>
+<li><strong>s1k</strong> 的 C1 系统输出 148.05 tok/s，首字 106.56 ms。C64 达到该场景观测峰值 <strong>1,468.23 tok/s</strong>，平均首字 1.73 秒。升至 C80 时，吞吐降至 1,208.53 tok/s，平均首字升到 8.34 秒。</li>
+<li><strong>s8k</strong> 的 C48 达到 <strong>880.21 tok/s</strong>，平均首字 7.22 秒。</li>
+<li><strong>s32k</strong> 各档平均实际输入约 <strong>19.2K–22.1K token</strong>，C24 系统输出 481.59 tok/s。</li>
+</ul>
+<h2 id="测试配置与来源">测试配置与来源</h2>
+<p>来源 <code>Qwen3.6-35B-results</code> 的 OpenAI Chat 流式测试导出。s8k C1 和 s32k C1 各只有 1 个样本（†）。同目录额外存在一份 Qwen3.5-35B 的输入文件，未找到对应测量结果。</p>
+<h2 id="并发明细">并发明细</h2>
+<h3 id="s1k">s1k</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">请求数</th>
+<th style="text-align: right;">平均输入 / 输出（token）</th>
+<th style="text-align: right;">系统输出（tok/s）</th>
+<th style="text-align: right;">单用户输出（tok/s）</th>
+<th style="text-align: right;">TTFT 均值 / P99（ms）</th>
+<th style="text-align: right;">ITL 均值（ms）</th>
+<th style="text-align: right;">端到端均值 / P99（s）</th>
+<th style="text-align: right;">请求/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">999.4 / 1,023.7</td>
+<td style="text-align: right;">148.05</td>
+<td style="text-align: right;">150.28</td>
+<td style="text-align: right;">106.56 / 116.41</td>
+<td style="text-align: right;">6.65</td>
+<td style="text-align: right;">6.91 / 6.93</td>
+<td style="text-align: right;">0.145</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">999.4 / 986.1</td>
+<td style="text-align: right;">289.11</td>
+<td style="text-align: right;">89.88</td>
+<td style="text-align: right;">213.63 / 245.76</td>
+<td style="text-align: right;">11.21</td>
+<td style="text-align: right;">11.23 / 12.14</td>
+<td style="text-align: right;">0.293</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">999.4 / 1,023.8</td>
+<td style="text-align: right;">392.98</td>
+<td style="text-align: right;">72.71</td>
+<td style="text-align: right;">327.34 / 397.80</td>
+<td style="text-align: right;">14.31</td>
+<td style="text-align: right;">14.96 / 16.26</td>
+<td style="text-align: right;">0.384</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">982.1 / 1,001.6</td>
+<td style="text-align: right;">722.90</td>
+<td style="text-align: right;">47.48</td>
+<td style="text-align: right;">614.83 / 636.11</td>
+<td style="text-align: right;">21.06</td>
+<td style="text-align: right;">21.69 / 22.17</td>
+<td style="text-align: right;">0.722</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">993.3 / 960.4</td>
+<td style="text-align: right;">972.10</td>
+<td style="text-align: right;">33.66</td>
+<td style="text-align: right;">1,132.91 / 1,154.30</td>
+<td style="text-align: right;">29.71</td>
+<td style="text-align: right;">29.67 / 31.61</td>
+<td style="text-align: right;">1.012</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">993.5 / 982.7</td>
+<td style="text-align: right;">1,468.23</td>
+<td style="text-align: right;">24.93</td>
+<td style="text-align: right;">1,727.36 / 2,178.11</td>
+<td style="text-align: right;">40.12</td>
+<td style="text-align: right;">41.14 / 42.83</td>
+<td style="text-align: right;">1.494</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">991.2 / 965.6</td>
+<td style="text-align: right;">1,208.53</td>
+<td style="text-align: right;">27.83</td>
+<td style="text-align: right;">8,336.40 / 43,753.01</td>
+<td style="text-align: right;">37.80</td>
+<td style="text-align: right;">44.85 / 63.92</td>
+<td style="text-align: right;">1.252</td>
+</tr>
+<tr>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">987.1 / 969.3</td>
+<td style="text-align: right;">1,280.55</td>
+<td style="text-align: right;">27.59</td>
+<td style="text-align: right;">14,030.17 / 44,035.76</td>
+<td style="text-align: right;">37.16</td>
+<td style="text-align: right;">49.99 / 72.66</td>
+<td style="text-align: right;">1.321</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s8k">s8k</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">请求数</th>
+<th style="text-align: right;">平均输入 / 输出（token）</th>
+<th style="text-align: right;">系统输出（tok/s）</th>
+<th style="text-align: right;">单用户输出（tok/s）</th>
+<th style="text-align: right;">TTFT 均值 / P99（ms）</th>
+<th style="text-align: right;">ITL 均值（ms）</th>
+<th style="text-align: right;">端到端均值 / P99（s）</th>
+<th style="text-align: right;">请求/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1†</td>
+<td style="text-align: right;">7,564.0 / 1,024.0</td>
+<td style="text-align: right;">142.85</td>
+<td style="text-align: right;">149.47</td>
+<td style="text-align: right;">324.22 / 324.22</td>
+<td style="text-align: right;">6.69</td>
+<td style="text-align: right;">7.17 / 7.17</td>
+<td style="text-align: right;">0.139</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4†</td>
+<td style="text-align: right;">7,940.0 / 1,024.0</td>
+<td style="text-align: right;">303.85</td>
+<td style="text-align: right;">82.68</td>
+<td style="text-align: right;">1,100.57 / 1,241.96</td>
+<td style="text-align: right;">12.10</td>
+<td style="text-align: right;">13.48 / 13.48</td>
+<td style="text-align: right;">0.297</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8†</td>
+<td style="text-align: right;">7,521.2 / 957.6</td>
+<td style="text-align: right;">407.30</td>
+<td style="text-align: right;">60.47</td>
+<td style="text-align: right;">1,835.48 / 2,243.22</td>
+<td style="text-align: right;">16.55</td>
+<td style="text-align: right;">17.71 / 18.81</td>
+<td style="text-align: right;">0.425</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">7,368.1 / 963.8</td>
+<td style="text-align: right;">442.04</td>
+<td style="text-align: right;">42.74</td>
+<td style="text-align: right;">2,306.07 / 3,105.52</td>
+<td style="text-align: right;">23.43</td>
+<td style="text-align: right;">24.81 / 26.17</td>
+<td style="text-align: right;">0.459</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">7,386.2 / 913.6</td>
+<td style="text-align: right;">535.59</td>
+<td style="text-align: right;">41.63</td>
+<td style="text-align: right;">2,887.43 / 4,094.39</td>
+<td style="text-align: right;">24.09</td>
+<td style="text-align: right;">24.74 / 27.29</td>
+<td style="text-align: right;">0.586</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">7,500.5 / 993.2</td>
+<td style="text-align: right;">685.82</td>
+<td style="text-align: right;">33.50</td>
+<td style="text-align: right;">4,074.27 / 6,234.11</td>
+<td style="text-align: right;">29.95</td>
+<td style="text-align: right;">33.85 / 34.76</td>
+<td style="text-align: right;">0.691</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">7,447.5 / 934.7</td>
+<td style="text-align: right;">735.83</td>
+<td style="text-align: right;">28.62</td>
+<td style="text-align: right;">5,075.95 / 8,226.75</td>
+<td style="text-align: right;">35.13</td>
+<td style="text-align: right;">37.77 / 40.65</td>
+<td style="text-align: right;">0.787</td>
+</tr>
+<tr>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">7,502.1 / 942.9</td>
+<td style="text-align: right;">880.21</td>
+<td style="text-align: right;">23.00</td>
+<td style="text-align: right;">7,219.46 / 12,395.07</td>
+<td style="text-align: right;">43.83</td>
+<td style="text-align: right;">48.25 / 51.42</td>
+<td style="text-align: right;">0.933</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s32k">s32k</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">请求数</th>
+<th style="text-align: right;">平均输入 / 输出（token）</th>
+<th style="text-align: right;">系统输出（tok/s）</th>
+<th style="text-align: right;">单用户输出（tok/s）</th>
+<th style="text-align: right;">TTFT 均值 / P99（ms）</th>
+<th style="text-align: right;">ITL 均值（ms）</th>
+<th style="text-align: right;">端到端均值 / P99（s）</th>
+<th style="text-align: right;">请求/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1†</td>
+<td style="text-align: right;">19,193.0 / 721.0</td>
+<td style="text-align: right;">125.30</td>
+<td style="text-align: right;">146.33</td>
+<td style="text-align: right;">833.60 / 833.60</td>
+<td style="text-align: right;">6.83</td>
+<td style="text-align: right;">5.75 / 5.75</td>
+<td style="text-align: right;">0.174</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2†</td>
+<td style="text-align: right;">19,194.0 / 1,024.0</td>
+<td style="text-align: right;">177.80</td>
+<td style="text-align: right;">100.99</td>
+<td style="text-align: right;">1,380.68 / 1,615.85</td>
+<td style="text-align: right;">9.91</td>
+<td style="text-align: right;">11.52 / 11.52</td>
+<td style="text-align: right;">0.174</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4†</td>
+<td style="text-align: right;">19,195.2 / 928.5</td>
+<td style="text-align: right;">241.56</td>
+<td style="text-align: right;">80.14</td>
+<td style="text-align: right;">2,556.45 / 3,158.46</td>
+<td style="text-align: right;">12.52</td>
+<td style="text-align: right;">14.22 / 15.37</td>
+<td style="text-align: right;">0.260</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8†</td>
+<td style="text-align: right;">20,918.8 / 1,023.8</td>
+<td style="text-align: right;">354.59</td>
+<td style="text-align: right;">56.15</td>
+<td style="text-align: right;">4,698.90 / 6,846.95</td>
+<td style="text-align: right;">17.96</td>
+<td style="text-align: right;">23.07 / 23.10</td>
+<td style="text-align: right;">0.346</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">21,876.0 / 1,023.0</td>
+<td style="text-align: right;">362.78</td>
+<td style="text-align: right;">37.76</td>
+<td style="text-align: right;">6,394.83 / 10,477.90</td>
+<td style="text-align: right;">26.79</td>
+<td style="text-align: right;">33.78 / 33.84</td>
+<td style="text-align: right;">0.355</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">22,075.5 / 987.1</td>
+<td style="text-align: right;">411.45</td>
+<td style="text-align: right;">33.84</td>
+<td style="text-align: right;">7,879.12 / 13,927.39</td>
+<td style="text-align: right;">30.13</td>
+<td style="text-align: right;">37.43 / 38.38</td>
+<td style="text-align: right;">0.417</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">21,527.3 / 1,017.4</td>
+<td style="text-align: right;">481.59</td>
+<td style="text-align: right;">27.08</td>
+<td style="text-align: right;">11,911.06 / 20,711.61</td>
+<td style="text-align: right;">37.78</td>
+<td style="text-align: right;">50.30 / 50.70</td>
+<td style="text-align: right;">0.473</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="读表说明">读表说明</h3>
+<p>并发为发压设置。请求数为 GenAI-Perf 计入汇总的样本数。† 表示样本少于 10 个，P99 只供参考。‡ 表示有汇总指标但缺请求级导出。输入与输出长度使用实际均值，s1k、s8k 等保留归档场景名。</p>
+<p>TTFT 为首 token 延迟，ITL 为相邻 token 的平均间隔。系统输出是全部请求的输出吞吐，单用户输出使用工具直接给出的每用户指标。归档没有统一的失败数分母，报告未计算成功率。见<a href="README.html">归档测试总览</a>。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>
