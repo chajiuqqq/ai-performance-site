@@ -237,7 +237,7 @@ summary { cursor: pointer; }
 <a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
 <nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
 </div></header>
-<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#knowledge-benchmarks">← 测试归档</a></p>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
 <article class="document"><h1>MiMo-V2.5 NVFP4 能力与稳定性记录</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E9%95%BF%E4%B8%8A%E4%B8%8B%E6%96%87%E8%BE%93%E5%87%BA%E5%BC%82%E5%B8%B8">长上下文输出异常</a></li><li><a href="#%E8%83%BD%E5%8A%9B%E6%B5%8B%E8%AF%95">能力测试</a></li></ul></details>
 <h2 id="长上下文输出异常">长上下文输出异常</h2>
 <p><code>MiMo-V2.5-0703-NVFP4</code> 使用 FP8 KV Cache，在 32K 长上下文中出现连续重复 <code>!</code>。该记录中，关闭 MTP 后仍复现。矩阵暂未收录 C1 / C8 吞吐。</p>

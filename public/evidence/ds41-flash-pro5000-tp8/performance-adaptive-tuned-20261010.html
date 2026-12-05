@@ -237,7 +237,7 @@ summary { cursor: pointer; }
 <a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
 <nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
 </div></header>
-<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
 <article class="document"><h1>DS4.1 Flash / TP8 PRO 5000：B12X 调优 + 自适应 K7</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E9%85%8D%E7%BD%AE">配置</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E5%8F%A3%E5%BE%84">测试口径</a></li><li><a href="#%E4%B8%89%E7%BB%84%E9%85%8D%E7%BD%AE%E5%AF%B9%E6%AF%94">三组配置对比</a></li><li><a href="#ttft">TTFT</a></li><li><a href="#%E5%86%B7%E9%A2%84%E5%A1%AB%E5%85%85">冷预填充</a></li><li><a href="#%E6%9C%BA%E5%88%B6%E8%A7%82%E5%AF%9F">机制观察</a></li><li><a href="#%E5%89%A9%E4%BD%99%E6%9C%BA%E4%BC%9A">剩余机会</a></li><li><a href="#%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5%E4%B8%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE">健康检查与原始数据</a></li></ul></details>
 <p>测试日期：2026-10-10（America/New_York）；服务器 UTC 为 2026-10-11。服务 <code>benchmark-host.invalid:8000</code>，8 × RTX PRO 5000 72GB。</p>
 <p>结论：这是目前最好的组合，也是第一组没有明显退化的配置。相比原始基线，C4/C8/C32 提升，C1/C2/C16 持平，冷预填充基本持平；相比固定 K7，C1 提升约 5 倍、C32 提升约 4.4 倍，并消除了固定 K7 的主要退化。剩余机会集中在 C2/C4：自适应在那里几乎不草拟，仍有 2–3 倍空间。</p>

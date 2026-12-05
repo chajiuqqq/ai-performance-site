@@ -237,7 +237,7 @@ summary { cursor: pointer; }
 <a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
 <nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
 </div></header>
-<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#benchmark">← 测试归档</a></p>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
 <article class="document"><h1>部署基准测试流程</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%B5%8B%E8%AF%95%E7%9F%A9%E9%98%B5%E4%B8%8E%E5%8F%A3%E5%BE%84">测试矩阵与口径</a></li><li><a href="#%E4%BD%BF%E7%94%A8">使用</a></li><li><a href="#%E4%BA%A7%E7%89%A9%E4%B8%8E%E8%A7%A3%E8%AF%BB">产物与解读</a></li></ul></details>
 <p>从 <code>ds41-flash-pro5000-tp8</code> 提取的公共流程。<code>run.py</code> 用当前 Python 直接运行同目录的
 <code>llm_decode_bench.py</code>，请求发送到 <code>--host</code> 指定的服务，结果直接写入本地目录。
