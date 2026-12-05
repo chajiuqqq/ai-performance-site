@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>config.json</title><h1>config.json</h1><a download="config.json">下载原文件</a><pre>{
+  &quot;version&quot;: &quot;v7&quot;,
+  &quot;title&quot;: &quot;KK TP4 NUMA1 util 0.96&quot;,
+  &quot;status&quot;: &quot;measured&quot;,
+  &quot;comparison_base&quot;: &quot;v6&quot;,
+  &quot;record_dates&quot;: [
+    &quot;2026-10-11&quot;
+  ],
+  &quot;settings&quot;: {
+    &quot;model_path&quot;: &quot;/data2/DeepSeek-V4-Flash-0731&quot;,
+    &quot;served_model_name&quot;: &quot;DeepSeek-V4-Flash-0731&quot;,
+    &quot;dcp&quot;: 1,
+    &quot;mode&quot;: &quot;dspark&quot;,
+    &quot;draft_tokens&quot;: 5,
+    &quot;kv_cache_dtype&quot;: &quot;fp8&quot;,
+    &quot;enable_prefix_caching&quot;: true,
+    &quot;image&quot;: &quot;ghcr.io/local-inference-lab/vllm@sha256:bf2c8f5da6f1de82b345367102b528692231a23eadc1b49c180c82c397c77522&quot;,
+    &quot;profile&quot;: &quot;ds4-flash&quot;,
+    &quot;hardware_profile&quot;: &quot;rtx-pro-6000-pcie&quot;,
+    &quot;max_model_len&quot;: 1048576,
+    &quot;max_num_seqs&quot;: 8,
+    &quot;max_num_batched_tokens&quot;: 4096,
+    &quot;gpu_memory_utilization&quot;: 0.96,
+    &quot;block_size&quot;: 256,
+    &quot;max_cudagraph_capture_size&quot;: 48,
+    &quot;attention_backend&quot;: &quot;B12X&quot;,
+    &quot;moe_backend&quot;: &quot;b12x&quot;,
+    &quot;async_scheduling&quot;: true,
+    &quot;enable_chunked_prefill&quot;: true,
+    &quot;temperature&quot;: 1.0,
+    &quot;top_p&quot;: 1.0,
+    &quot;allreduce_mode&quot;: &quot;default&quot;,
+    &quot;port&quot;: 48001,
+    &quot;tp&quot;: 4,
+    &quot;gpus&quot;: [
+      3,
+      4,
+      5,
+      6
+    ],
+    &quot;tp_allreduce_backend&quot;: [
+      &quot;B12X_PCIE&quot;,
+      &quot;PYNCCL&quot;
+    ]
+  },
+  &quot;reported_kv_cache_tokens&quot;: 7167192,
+  &quot;evidence&quot;: [
+    &quot;v7/experiments/tp-scan/decode.json&quot;,
+    &quot;v7/experiments/prefill-rerun/prefill-now.json&quot;,
+    &quot;reports/tp-sweep.md&quot;
+  ],
+  &quot;path_base&quot;: &quot;deployment root&quot;,
+  &quot;shared_resolved_profile&quot;: &quot;v2/experiments/document-five-rounds/resolved-profile.json&quot;,
+  &quot;profile_note&quot;: &quot;v2 的完整解析为公共基准；本版本 settings 中的 TP/GPU/util/通信覆盖项优先。失败版本只记录计划配置。&quot;
+}
+</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>

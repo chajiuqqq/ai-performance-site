@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>compose.yaml</title><h1>compose.yaml</h1><a download="compose.yaml">下载原文件</a><pre>name: ds41-flash-pro5000-tp8
+services:
+  model:
+    image: ghcr.io/local-inference-lab/vllm:karmic-kraken-beta
+    pull_policy: never
+    container_name: ds41-flash-tp8
+    init: true
+    restart: unless-stopped
+    network_mode: host
+    ipc: host
+    shm_size: 32g
+    ulimits:
+      memlock: {soft: -1, hard: -1}
+      stack: {soft: 67108864, hard: 67108864}
+    security_opt:
+      - seccomp=unconfined
+    volumes:
+      - /data/DeepSeek-V4.1-Flash:/models/DeepSeek-V4.1-Flash:ro
+      - runtime-cache:/cache
+    environment:
+      PROFILE: ds41-flash
+      HARDWARE_PROFILE: rtx-pro-6000-pcie
+      MODEL: /models/DeepSeek-V4.1-Flash
+      SERVED_MODEL_NAME: DeepSeek-V4.1-Flash
+      TP: &quot;8&quot;
+      PORT: &quot;8000&quot;
+      MAX_MODEL_LEN: &quot;131072&quot;
+      MAX_NUM_SEQS: &quot;32&quot;
+      MAX_NUM_BATCHED_TOKENS: &quot;4096&quot;
+      GPU_MEMORY_UTILIZATION: &quot;0.95&quot;
+      HF_HUB_OFFLINE: &quot;1&quot;
+      TRANSFORMERS_OFFLINE: &quot;1&quot;
+      # Tune B12X kernels and persist the selected plans in the runtime cache.
+      B12X_AUTOTUNE: &quot;1&quot;
+      # Disable the B12X PCIe oneshot all-reduce path. On this dual-socket TP8
+      # topology it costs ~20 ms/step and makes adaptive verification trim the
+      # draft depth to K1; 0 routes small messages through PYNCCL instead.
+      VLLM_PCIE_ONESHOT_ALLREDUCE_MAX_SIZE: &quot;0&quot;
+      VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE: &quot;0&quot;
+    command: [&quot;--checkpoint&quot;, &quot;original&quot;, &quot;--engram-table-memory&quot;, &quot;ram&quot;, &quot;--mode&quot;, &quot;dspark&quot;, &quot;--draft-tokens&quot;, &quot;7&quot;, &quot;--adaptive-verification=true&quot;, &quot;--adaptive-verification-cost-scale&quot;, &quot;0.5&quot;]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: [&quot;0&quot;, &quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;, &quot;6&quot;, &quot;7&quot;]
+              capabilities: [gpu]
+volumes:
+  runtime-cache:
+    name: ds41-flash-tp8-runtime
+</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>

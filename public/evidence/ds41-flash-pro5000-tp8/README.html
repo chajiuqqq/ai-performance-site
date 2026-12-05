@@ -1,21 +1,244 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
 <title>DeepSeek-V4.1-Flash：8 × RTX PRO 5000 72GB 部署与优化记录 · AI 推理性能实测</title>
-<link rel="stylesheet" href="../../assets/site.css">
-
+<style>:root {
+  color-scheme: light;
+  --ink: #17243a;
+  --muted: #506079;
+  --blue: #154ace;
+  --blue-hover: #1039a6;
+  --wash: #f0f6ff;
+  --line: #dce6f2;
+  --shadow: 0 2px 4px #17243a08, 0 8px 24px #1f45820a;
+  font-family: system-ui, -apple-system, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fcfdff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.6; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: var(--blue-hover); }
+:focus-visible { outline: 3px solid #165df7; outline-offset: 3px; }
+.skip { position: absolute; inset: .75rem auto auto .75rem; padding: .5rem; background: white; z-index: 1; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.wrap { width: min(1220px, calc(100% - 64px)); margin-inline: auto; }
+.site-header { background: white; border-bottom: 1px solid var(--line); }
+.header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font-size: .98rem; font-weight: 760; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; background: var(--blue); color: white; border-radius: 8px; width: 32px; height: 32px; }
+nav { display: flex; gap: 1.5rem; }
+nav a { text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 650; }
+main.wrap { padding-block: 32px 60px; }
+footer { background: white; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
+footer a { text-decoration: none; }
+.hero, .detail-hero {
+  padding: clamp(26px, 4.5vw, 58px);
+  border: 1px solid #d4e4ff;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #edf5ff, #f6faff 68%, white);
+  box-shadow: var(--shadow);
+}
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+.hero h1, .detail-hero h1, .poster h1 { font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.16; margin: 0; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero p { max-width: 34rem; margin: 1rem 0 1.35rem; color: var(--muted); }
+.hero-links { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button { display: inline-block; background: var(--blue); border: 1px solid var(--blue); color: white; border-radius: 9px; padding: .62rem .95rem; text-decoration: none; font-size: .9rem; font-weight: 700; }
+.button:hover { color: white; background: var(--blue-hover); }
+.button.secondary { background: white; color: var(--blue); border-color: #c9ddff; }
+.button.secondary:hover { background: #e6efff; }
+.hero-summary { display: grid; grid-template-columns: .85fr .85fr 1.65fr; margin: 0; gap: 4px; padding: 6px; background: #ffffffb8; border: 1px solid #d8e6fa; border-radius: 13px; }
+.hero-summary div { padding: .7rem clamp(.35rem, 1.1vw, 1rem); }
+.hero-summary div + div { border-left: 1px solid var(--line); }
+.hero-summary dt { font-size: .8rem; color: var(--muted); }
+.hero-summary dd { margin: .16rem 0 0; color: var(--blue); font-size: clamp(1rem, 2.2vw, 1.7rem); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+section + section { margin-top: 42px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin: 0 0 17px; }
+.section-heading h2, .section-heading h1 { margin: 0; line-height: 1.3; }
+.section-heading h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.section-heading p, .muted { color: var(--muted); font-size: .92rem; }
+.section-heading p { margin: .36rem 0 0; }
+.subtle-link { flex: none; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.subtle-link:hover { text-decoration: underline; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin: 0 0 18px; padding: 11px 15px; background: var(--wash); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: .88rem; }
+.filters label { display: flex; align-items: center; gap: .5rem; }
+.filters select { max-width: 100%; padding: .42rem .6rem; border: 1px solid #cbd9ee; border-radius: 7px; background: white; color: var(--ink); font: inherit; }
+.filters span { margin-inline-start: auto; }
+.report-grid, .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.report-card, .image-tile, .panel, .document {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.report-card { display: flex; flex-direction: column; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+.report-card:hover { border-color: #a6c5fc; box-shadow: 0 6px 22px #154ace12; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.badge { background: var(--blue); border-radius: 6px; padding: .12rem .52rem; color: white; font-weight: 750; letter-spacing: .03em; }
+.hardware { margin-top: .85rem; border-radius: 9px; border: 1px solid #d4e4ff; background: var(--wash); padding: .52rem .72rem; font-weight: 800; }
+.hardware span { color: var(--blue); margin-right: .25rem; }
+.report-card h3 { margin: .88rem 0 .15rem; line-height: 1.25; font-size: 1.07rem; overflow-wrap: anywhere; }
+.variant, .topology { margin: 0 0 .18rem; color: var(--muted); font-size: .84rem; }
+.topology { margin-bottom: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: auto 0 0; }
+.metrics div { background: var(--wash); border-radius: 8px; padding: .46rem .65rem; }
+.metrics dt { color: var(--muted); font-size: .76rem; }
+.metrics dd { color: var(--blue); margin: .08rem 0 0; font-size: clamp(.98rem, 1.65vw, 1.48rem); font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.22; }
+.units { margin: .5rem 0 .85rem; color: var(--muted); font-size: .74rem; }
+.card-link { display: flex; justify-content: space-between; color: var(--blue); text-decoration: none; padding: .46rem .7rem; border: 1px solid #d4e4ff; border-radius: 8px; font-weight: 750; font-size: .86rem; }
+.card-link:hover { background: var(--wash); }
+.notice { border: 1px solid var(--line); background: var(--wash); padding: 1rem; border-radius: 10px; }
+.gallery-heading { margin: 0 0 24px; }
+.image-tile { margin: 0; overflow: hidden; }
+.image-frame { display: block; aspect-ratio: 1.5; overflow: hidden; padding: .85rem; border-bottom: 1px solid var(--line); background: var(--wash); }
+.image-frame img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .18s; }
+.image-frame:hover img { transform: scale(1.025); }
+figcaption { padding: .65rem .9rem .85rem; }
+figcaption strong, figcaption span { display: block; }
+figcaption strong { font-size: .9rem; }
+figcaption span { color: var(--muted); font-size: .83rem; }
+.breadcrumbs { margin: 0 0 .75rem; font-size: .9rem; }
+.breadcrumbs a { text-decoration: none; font-weight: 650; }
+.detail-hero .card-meta { justify-content: start; gap: .8rem; margin-bottom: .8rem; }
+.detail-hero .detail-hardware, .poster .detail-hardware { color: var(--blue); font-weight: 750; margin: .75rem 0 0; }
+.detail-hero p, .poster p { margin: .25rem 0 .85rem; }
+.panel, .document { padding: clamp(15px, 3vw, 32px); }
+.snapshot { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: start; }
+h3 { margin: 0 0 .38rem; font-size: 1.03rem; }
+.snapshot > div { min-width: 0; }
+.snapshot p { margin: 0 0 .6rem; }
+.doc-list { margin: .45rem 0 0; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+.doc-list li { margin-block: .3rem; }
+.table-scroll { max-width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--line); margin: .45rem 0; }
+table { border-collapse: collapse; width: 100%; background: white; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #e8edf5; }
+tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+thead th { background: var(--wash); }
+.bars { padding: 0; margin: .55rem 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 2.8rem 1fr; align-items: start; padding: .21rem 0; font-size: .84rem; }
+.bar-lane { display: grid; grid-template-columns: minmax(0, 1fr) 6.7rem; align-items: center; gap: .55rem; font-variant-numeric: tabular-nums; }
+.bar-track { height: .62rem; border-radius: 5px; background: #eaf1fd; }
+.bar-fill { display: block; height: 100%; border-radius: 5px; background: #215adc; }
+.bar-fill.round-2 { background: #007c85; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .8rem; color: #174dc8; font-size: .82rem; }
+.chart-legend span + span { color: #006f76; }
+.kv-note { color: var(--muted); font-size: .88rem; }
+.document { min-width: 0; overflow-wrap: anywhere; }
+.document h1 { font-size: clamp(1.55rem, 3.5vw, 2.5rem); line-height: 1.25; margin: 0; }
+.document h2 { margin-block: 1.8rem .55rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); font-size: 1.3rem; }
+.document h3 { margin-top: 1.3rem; }
+.document table { min-width: min(100%, 32rem); }
+.document td { min-width: 4.1rem; }
+.document img { display: block; max-width: min(100%, 670px); height: auto; margin: .9rem auto; }
+.document blockquote { margin-inline: 0; border-left: 3px solid #b8d3ff; padding: .15rem .85rem; background: var(--wash); }
+.document pre { overflow: auto; padding: .7rem; border-radius: 8px; background: #f0f4fa; }
+.document code { font-family: ui-monospace, monospace; font-size: .9em; background: #f0f4fa; }
+.doc-toc { color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
+.doc-meta { font-size: .86rem; }
+.unavailable { color: var(--muted); }
+.archive-group { margin: 14px 0; }
+.archive-group:target { border-color: #7fa9f8; }
+summary { cursor: pointer; }
+.archive-group summary span { margin-left: .35rem; color: var(--muted); font-size: .85rem; }
+.poster-body { padding: clamp(10px, 4vw, 40px); background: #f0f6ff; }
+.poster { max-width: 960px; margin: 0 auto; background: linear-gradient(135deg, #f2f7ff, white); border: 1px solid #cddfff; border-radius: 20px; padding: clamp(18px, 4.3vw, 54px); }
+.poster h1 { font-size: clamp(1.45rem, 4vw, 2.8rem); }
+.poster .eyebrow { color: var(--blue); font-size: .85rem; font-weight: 750; margin-bottom: .65rem; }
+.poster-chart { margin: 1rem 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: clamp(12px, 2.6vw, 26px); }
+.poster .poster-note { margin: 0; color: var(--muted); font-size: .9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hardware-matrix { scroll-margin-top: 24px; }
+.matrix-legend, .matrix-note { color: var(--muted); font-size: .875rem; }
+.matrix-note { margin: .65rem 0 0; }
+.matrix-scroll { border-radius: 15px; box-shadow: var(--shadow); }
+.hardware-matrix { min-width: 960px; table-layout: fixed; font-size: .875rem; }
+.hardware-matrix th:first-child { width: 150px; }
+.hardware-matrix thead th { padding: .85rem; text-align: center; font-size: 1rem; }
+.hardware-matrix tbody th { padding: 1rem; background: #f8fbff; font-size: 1rem; }
+.hardware-matrix td { padding: .45rem; border-left: 1px solid #e8edf5; }
+.hardware-cell { display: flex; flex-direction: column; justify-content: center; gap: .45rem; min-height: 142px; padding: .85rem .7rem; border-radius: 10px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
+.hardware-cell strong { font-size: 1rem; }
+.hardware-cell > span:last-child { font-size: .875rem; }
+.hardware-cell.measured { color: var(--blue); background: #edf4ff; border-color: #d2e2fc; }
+.hardware-cell:hover { color: var(--blue-hover); background: #e6efff; border-color: #95b7f7; }
+.gpu-chips { display: grid; grid-template-columns: repeat(4, 17px); gap: 5px; min-height: 36px; align-content: center; }
+.gpu-chips span { width: 17px; height: 14px; border: 1px solid currentColor; border-radius: 3px; opacity: .6; box-shadow: inset 0 0 0 3px #ffffff70; }
+.measured .gpu-chips span { opacity: 1; background: #a9c8ff; }
+.hardware-performance { min-width: 1120px; font-size: .875rem; }
+.hardware-performance thead th { padding: 1rem .85rem; white-space: nowrap; }
+.hardware-performance td, .hardware-performance tbody th { padding: 1.1rem .85rem; vertical-align: top; }
+.hardware-performance tbody th { min-width: 235px; font-size: 1rem; }
+.hardware-performance tbody th a { text-decoration: none; }
+.hardware-performance tbody tr:hover { background: #f8fbff; }
+.hardware-performance small { display: block; margin-top: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted); line-height: 1.5; }
+.hardware-performance td strong { color: var(--blue); font-size: 1.25rem; white-space: nowrap; }
+.hardware-performance td time { white-space: nowrap; }
+.source-cell a { display: block; margin-bottom: .35rem; }
+.concurrency-cell { text-align: center; font-weight: 750; font-size: 1.1rem; }
+.missing-data { display: inline-block; padding: .15rem .5rem; border: 1px solid #e5d8bd; background: #fff8e9; color: #78541b; border-radius: 5px; white-space: nowrap; }
+.hardware-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
+.performance-method { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+.performance-method p { color: var(--muted); font-size: .875rem; margin: .65rem 0 0; }
+.model-performance { min-width: 1090px; table-layout: fixed; font-size: .875rem; }
+.model-performance th, .model-performance td { padding: 1rem .75rem; vertical-align: middle; }
+.model-performance thead th { text-align: center; border-right: 1px solid var(--line); }
+.model-performance thead th:first-child { position: sticky; left: 0; z-index: 2; width: 250px; text-align: left; }
+.model-performance thead th:nth-child(2) { width: 150px; }
+.model-performance tbody th { position: sticky; left: 0; z-index: 1; background: white; font-size: 1rem; overflow-wrap: anywhere; box-shadow: 1px 0 var(--line); }
+.model-performance tbody th > a { color: var(--ink); text-decoration: none; }
+.model-performance tbody th a:hover { color: var(--blue); text-decoration: underline; }
+.model-performance td { text-align: center; border-left: 1px solid #e8edf5; }
+.model-performance small { display: block; margin-top: .35rem; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.model-performance .matrix-measured { background: #f3f7ff; }
+.matrix-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: center; }
+.matrix-metrics > * + * { border-left: 1px solid #d4e2f8; }
+.matrix-result { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding-block: .25rem; text-decoration: none; border-radius: 6px; }
+.matrix-result:hover strong, .matrix-precision a:hover { text-decoration: underline; }
+.matrix-result strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.matrix-result small { margin-top: 0; }
+.matrix-precision a { font-weight: 650; text-decoration: none; }
+.matrix-missing { color: var(--muted); font-size: 1.15rem; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-summary { max-width: 28rem; }
+  .report-grid, .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-inner { min-height: 60px; gap: .5rem; }
+  .brand { font-size: .87rem; gap: .4rem; }
+  .brand-mark { width: 26px; height: 26px; }
+  nav { gap: .65rem; }
+  nav a { font-size: .78rem; }
+  .header-inner { flex-wrap: wrap; padding-block: .6rem; }
+  nav { flex-wrap: wrap; }
+  .model-performance thead th:first-child { width: 190px; }
+  main.wrap { padding-block: 18px 38px; }
+  .hero-summary dd { font-size: 1rem; }
+  .report-grid, .gallery, .snapshot { grid-template-columns: 1fr; }
+  .metrics dd { font-size: 1.3rem; }
+  .section-heading { align-items: start; flex-wrap: wrap; }
+  .filters span { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳到内容</a>
 <header class="site-header"><div class="wrap header-inner">
-<a href="../../index.html" class="brand"><span class="brand-mark" aria-hidden="true">▦</span>AI 推理性能实测</a>
+<a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
 <nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
 </div></header>
 <main class="wrap" id="main"><p class="breadcrumbs"><a href="../../archive.html#ds41-flash-pro5000-tp8">← 测试归档</a></p>
-<article class="document"><h1>DeepSeek-V4.1-Flash：8 × RTX PRO 5000 72GB 部署与优化记录</h1><p class="doc-meta"><a href="README.md" download>下载 Markdown ↓</a></p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E7%89%88%E6%9C%AC%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%80%BB%E8%A7%88">版本与配置总览</a></li><li><a href="#%E7%9F%AD%E6%8F%90%E7%A4%BA-decode-%E5%AE%9E%E6%B5%8B%E6%80%BB%E8%A7%88">短提示 decode 实测总览</a></li><li><a href="#%E5%90%84%E7%89%88%E6%9C%AC%E4%BC%98%E5%8C%96%E8%BF%87%E7%A8%8B">各版本优化过程</a></li><li><a href="#v6%E5%BD%93%E5%89%8D%E9%85%8D%E7%BD%AE%E7%9A%84%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E5%BB%B6%E8%BF%9F%E8%A1%A8%E7%8E%B0">v6：当前配置的上下文与延迟表现</a></li><li><a href="#%E5%90%84%E7%89%88%E6%9C%AC%E5%86%B7-prefill-%E5%AF%B9%E6%AF%94">各版本冷 prefill 对比</a></li><li><a href="#%E6%8A%A5%E5%91%8A%E4%B8%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95">报告与原始数据索引</a></li><li><a href="#%E5%BD%93%E5%89%8D%E9%83%A8%E7%BD%B2%E4%BF%A1%E6%81%AF%E4%B8%8E%E8%BF%90%E7%BB%B4">当前部署信息与运维</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E6%B5%81%E7%A8%8B%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%BE%B9%E7%95%8C">测试流程与验证边界</a></li></ul></details>
+<article class="document"><h1>DeepSeek-V4.1-Flash：8 × RTX PRO 5000 72GB 部署与优化记录</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E7%89%88%E6%9C%AC%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%80%BB%E8%A7%88">版本与配置总览</a></li><li><a href="#%E7%9F%AD%E6%8F%90%E7%A4%BA-decode-%E5%AE%9E%E6%B5%8B%E6%80%BB%E8%A7%88">短提示 decode 实测总览</a></li><li><a href="#%E5%90%84%E7%89%88%E6%9C%AC%E4%BC%98%E5%8C%96%E8%BF%87%E7%A8%8B">各版本优化过程</a></li><li><a href="#v6%E5%BD%93%E5%89%8D%E9%85%8D%E7%BD%AE%E7%9A%84%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E5%BB%B6%E8%BF%9F%E8%A1%A8%E7%8E%B0">v6：当前配置的上下文与延迟表现</a></li><li><a href="#%E5%90%84%E7%89%88%E6%9C%AC%E5%86%B7-prefill-%E5%AF%B9%E6%AF%94">各版本冷 prefill 对比</a></li><li><a href="#%E6%8A%A5%E5%91%8A%E4%B8%8E%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95">报告与原始数据索引</a></li><li><a href="#%E5%BD%93%E5%89%8D%E9%83%A8%E7%BD%B2%E4%BF%A1%E6%81%AF%E4%B8%8E%E8%BF%90%E7%BB%B4">当前部署信息与运维</a></li><li><a href="#%E6%B5%8B%E8%AF%95%E6%B5%81%E7%A8%8B%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%BE%B9%E7%95%8C">测试流程与验证边界</a></li></ul></details>
 <p>2026-10-10 在 <code>user@benchmark-host.invalid</code> 部署原始 checkpoint，2026-10-13 完成 B12X PCIe oneshot 对照与完整验证，当前运行 <strong>v6：autotune + 自适应 K7 + cost-scale 0.5 + oneshot off</strong>。<a href="../ds41-flash-nvfp4-pro5000-tp8/README.html">NVFP4 部署</a> 与本部署共用这 8 张 GPU，处于停止状态；本文数据均来自原始 checkpoint。</p>
 <p>版本号按<strong>服务配置</strong>分配：不同配置各占一个版本，同配置的首测、复测、上下文扫描和 A/B 测试归入同一版本。未采用的实验配置也保留版本号；测试轮数、上下文和启动时测得的 KV 预算不同，不单独增加版本。早期报告中的“当前”“最优”指当时的状态，以本文的 v6 为当前设置。</p>
 <h2 id="版本与配置总览">版本与配置总览</h2>
@@ -250,7 +473,7 @@ VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE: "0"
 </tbody>
 </table></div>
 <p>单位 tok/s，均为五轮中位数。TTFT p50 基本不变：C1 约 0.31 → 0.29 秒，C2 0.46 → 0.43 秒，C8 0.63 → 0.58 秒。由服务端计数推导，C1 估算步速提高约 2.5 倍、有效接受长度提高约 1.57 倍；C8 的收益主要来自步速提高。数据支持通信执行路径是小并发瓶颈，但没有做 GPU profiler 或控制器内部定位。</p>
-<p>随后保持同一配置，完成 C1–C32 × 四档上下文及 8K/32K 冷 prefill 的五轮验证。24 个 decode 单元格与 2 个 prefill 单元格的每轮均有效。短提示 C1/C2/C8 为 185.36 / 330.68 / 631.67，与 A/B off 组差异小于 1%；C16/C32 为 784.49 / 1252.36，未发现高并发退化。配置已写入 <a href="compose.yaml">compose.yaml</a> 并重启生效，缓存启动到就绪为 419 秒，约 7 分钟。</p>
+<p>随后保持同一配置，完成 C1–C32 × 四档上下文及 8K/32K 冷 prefill 的五轮验证。24 个 decode 单元格与 2 个 prefill 单元格的每轮均有效。短提示 C1/C2/C8 为 185.36 / 330.68 / 631.67，与 A/B off 组差异小于 1%；C16/C32 为 784.49 / 1252.36，未发现高并发退化。配置已写入 <a href="compose.yaml.html">compose.yaml</a> 并重启生效，缓存启动到就绪为 419 秒，约 7 分钟。</p>
 <p>报告：<a href="performance-oneshot-ab-20261013.html">oneshot 阈值 A/B 的 off 组</a>、<a href="performance-oneshot-off-tp8-20261013.html">oneshot-off 完整验证</a>。这两批实验属于同一 v6。</p>
 <h2 id="v6当前配置的上下文与延迟表现"><a href="performance-oneshot-off-tp8-20261013.html">v6：当前配置的上下文与延迟表现</a></h2>
 <p>合计 TPS，单位 tok/s，每格为五轮中位数。4K/32K 分别为 4096/32768 输入 tokens；“128K 场景”的实际输入为 <strong>121856 tokens</strong>，为输出与校准预留空间，不能表述为完整 131072-token 输入。</p>
@@ -480,7 +703,7 @@ VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE: "0"
 </table></div>
 <p>各报告保留方法、启动日志、异常与远端归档路径。性能宣传卡见 <span class="unavailable" title="该附件未收录于静态站">cards/</span>。
 「优化前满血版 / 优化后满血版 / 优化后 NVFP4」三方对比图见
-<a href="cards/oneshot-three-way/three-way-comparison.png">cards/oneshot-three-way/three-way-comparison.png</a>，
+<a href="cards/oneshot-three-way/three-way-comparison.png.html">cards/oneshot-three-way/three-way-comparison.png</a>，
 数值来自本目录 v6 报告与 <a href="../ds41-flash-nvfp4-pro5000-tp8/reports/performance-oneshot-off-20261013.html">NVFP4 oneshot-off 报告</a>。</p>
 <h2 id="当前部署信息与运维">当前部署信息与运维</h2>
 <div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
@@ -509,7 +732,7 @@ VLLM_PCIE_ONESHOT_FUSED_ADD_RMS_NORM_MAX_SIZE: "0"
 </tr>
 <tr>
 <td>API base</td>
-<td><code>http://100.91.163.25:8000/v1</code></td>
+<td><code>http://benchmark-host.invalid:8000/v1</code></td>
 </tr>
 <tr>
 <td>API model</td>
@@ -562,13 +785,12 @@ docker compose stop
 <p><code>restart: unless-stopped</code> 支持主机/Docker 重启后恢复。服务监听 <code>0.0.0.0:8000</code>，未设置 API key。镜像内兼容库已通过实际 CUDA 执行、内核准备、图捕获与聊天生成；更换镜像或驱动后需重新验证。</p>
 <h2 id="测试流程与验证边界">测试流程与验证边界</h2>
 <p>共享执行器和完整指标定义见 <a href="../benchmark/README.html">部署基准测试流程</a>。所有版本使用镜像内 <code>llm_decode_bench.py</code> v0.7.9、服务器 loopback 客户端、15 秒预热和 30 秒稳态计量窗口；temperature=1、top_p=0.95、respect EOS、max_tokens=8192，以 OpenAI stream continuous usage 计数，Prometheus 交叉验证。上下文 decode 测试可能共享前缀，不能据此推断无共享前缀时的冷 prefill 或 KV 容量。</p>
-<p>在服务器部署目录、共享 <code>../benchmark/</code> 可用时执行。以下 KV 预算 5244362 来自 v6 验证时的启动日志；每次启动后应换成该次日志的实际值，两个结果目录均须使用新名称。</p>
+<p>在服务器部署目录、共享 <code>../benchmark/</code> 可用时执行。当前 runner 用本机 Python 运行随附的客户端，直接写入新的本地结果目录。以下 KV 预算 5244362 来自 v6 验证时的启动日志，每次启动后应换成该次日志的实际值。</p>
 <pre><code class="language-bash">cd /home/user/ds41-flash-tp8
-python3 ../benchmark/run.py /cache/context-new-run \
+python3 ../benchmark/run.py context-new-run \
   --suite full --rounds 5 --kv-budget 5244362 --dry-run
-python3 ../benchmark/run.py /cache/context-new-run \
-  --suite full --rounds 5 --kv-budget 5244362 \
-  --local-dir /home/user/ds41-flash-tp8/context-new-run
+python3 ../benchmark/run.py context-new-run \
+  --suite full --rounds 5 --kv-budget 5244362
 </code></pre>
 <p><code>bench.sh</code> 和 <code>bench-tuned-k7.sh</code> 也委托给共享执行器，分别保留原始梯度与复测流程。完整矩阵包括 C1–C32、0/4K/32K/121856 上下文及 8K/32K 冷 prefill；默认五轮取中位数，任一轮无效则整格 INVALID，不覆盖历史数据。</p>
 <p>模型索引中的 48 个 checkpoint shards 均已确认存在。健康检查与模型列表返回 HTTP 200，包含经 Tailscale 从部署客户端访问的模型列表。<code>thinking=false</code> 与 <code>thinking=true</code> 的流式 smoke 均正常，算术请求返回 391。</p>

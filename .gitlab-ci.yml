@@ -3,11 +3,10 @@ stages:
 
 pages:
   stage: deploy
-  image: python:3.12-slim
+  image: alpine:3
   script:
-    - python -m pip install --disable-pip-version-check -r requirements.txt
-    - python build.py
     - test -s public/index.html
+    - test -z "$(find public -type f ! -name '*.html' -print -quit)"
   artifacts:
     paths:
       - public

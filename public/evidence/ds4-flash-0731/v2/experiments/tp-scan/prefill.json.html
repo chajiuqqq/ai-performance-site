@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prefill.json</title><h1>prefill.json</h1><a download="prefill.json">下载原文件</a><pre>{
+  &quot;metadata&quot;: {
+    &quot;version&quot;: &quot;0.7.9&quot;,
+    &quot;engine&quot;: &quot;vllm&quot;,
+    &quot;model&quot;: &quot;DeepSeek-V4-Flash-0731&quot;,
+    &quot;server&quot;: &quot;http://benchmark-host.invalid:48000&quot;,
+    &quot;timestamp&quot;: &quot;2026-10-11T01:34:25.051167&quot;,
+    &quot;decode_mode&quot;: &quot;duration&quot;,
+    &quot;primary_decode_layer&quot;: &quot;sustained_decode&quot;,
+    &quot;duration_per_test&quot;: 30.0,
+    &quot;request_count&quot;: 0,
+    &quot;warmup_request_count&quot;: 0,
+    &quot;run_burst&quot;: false,
+    &quot;prefill_mode&quot;: &quot;standalone_cold&quot;,
+    &quot;standalone_prefill&quot;: true,
+    &quot;prefill_only&quot;: true,
+    &quot;skip_prefill&quot;: false,
+    &quot;burst_e2e_status&quot;: &quot;not_run_use_--run-burst&quot;,
+    &quot;burst_request_count&quot;: 0,
+    &quot;burst_warmup_request_count&quot;: 0,
+    &quot;burst_requests_per_concurrency&quot;: 5,
+    &quot;decode_warmup_seconds&quot;: 15.0,
+    &quot;decode_warmup_context&quot;: 0,
+    &quot;decode_warmup_loop_diagnostics&quot;: [],
+    &quot;loop_detection&quot;: {
+      &quot;enabled&quot;: true,
+      &quot;scope&quot;: &quot;decode_cells_and_their_warmups&quot;,
+      &quot;confirmed_min_chars&quot;: 4096,
+      &quot;confirmed_min_cycles&quot;: 4,
+      &quot;max_period_chars&quot;: 32768,
+      &quot;history_chars_per_request_channel&quot;: 131072,
+      &quot;check_interval_chars&quot;: 256,
+      &quot;invalid_cell_aggregate_tps_sentinel&quot;: -3.0,
+      &quot;limitation&quot;: &quot;exact repeated text heuristic; not a semantic correctness test&quot;
+    },
+    &quot;decode_warmup_concurrency&quot;: 1,
+    &quot;cell_warmup_timeout_seconds&quot;: 0.0,
+    &quot;cell_warmup_timeout_policy&quot;: &quot;&lt;=32k:60s,64k:120s,&gt;=128k:180s when override is 0&quot;,
+    &quot;show_capacity_limited_values&quot;: false,
+    &quot;max_tokens&quot;: 8192,
+    &quot;temperature&quot;: 1.0,
+    &quot;ignore_eos&quot;: false,
+    &quot;max_total_tokens&quot;: 1288411,
+    &quot;dcp_size&quot;: 0,
+    &quot;metrics_available&quot;: true,
+    &quot;metrics_warning&quot;: &quot;&quot;,
+    &quot;concurrency_levels&quot;: [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    &quot;context_lengths&quot;: [
+      0,
+      16384,
+      32768,
+      65536,
+      131072
+    ],
+    &quot;startup_diagnostics_available&quot;: true,
+    &quot;nvidia_p2p_override_effective&quot;: false,
+    &quot;p2pmark_status&quot;: &quot;not_run&quot;,
+    &quot;amd_fabric_status&quot;: &quot;not_run&quot;,
+    &quot;mixed_only&quot;: false,
+    &quot;mixed_prefill&quot;: null
+  },
+  &quot;startup_diagnostics&quot;: {
+    &quot;version&quot;: &quot;0.7.9&quot;,
+    &quot;server_url&quot;: &quot;http://benchmark-host.invalid:48000&quot;,
+    &quot;hostname&quot;: &quot;dev-T6AD&quot;,
+    &quot;uname&quot;: &quot;Linux dev-T6AD 7.0.0-31-generic #31~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Mon Aug 10 09:38:02 UTC 2 x86_64 x86_64 x86_64 GNU/Linux&quot;,
+    &quot;env&quot;: {},
+    &quot;args&quot;: {
+      &quot;concurrency&quot;: &quot;1,2,4,8,16,32,64,128&quot;,
+      &quot;contexts&quot;: &quot;0,16k,32k,64k,128k&quot;,
+      &quot;max_tokens&quot;: 8192,
+      &quot;duration&quot;: 30.0,
+      &quot;request_count&quot;: 0,
+      &quot;run_burst&quot;: false,
+      &quot;standalone_prefill&quot;: true,
+      &quot;prefill_only&quot;: true,
+      &quot;skip_prefill&quot;: false,
+      &quot;prefill_contexts&quot;: &quot;32k&quot;,
+      &quot;prefill_metric&quot;: &quot;client&quot;,
+      &quot;mixed_prefill_contexts&quot;: &quot;&quot;,
+      &quot;mixed_only&quot;: false,
+      &quot;dcp_size&quot;: 0,
+      &quot;kv_budget&quot;: 1288411
+    },
+    &quot;nvidia_p2p_override&quot;: {
+      &quot;effective&quot;: false,
+      &quot;configured&quot;: false,
+      &quot;params_path&quot;: &quot;/proc/driver/nvidia/params&quot;,
+      &quot;params_available&quot;: true,
+      &quot;modprobe_path&quot;: &quot;/etc/modprobe.d/nvidia-p2p-override.conf&quot;,
+      &quot;modprobe_available&quot;: false,
+      &quot;runtime&quot;: {
+        &quot;ForceP2P&quot;: &quot;&quot;,
+        &quot;RMForceP2PType&quot;: &quot;&quot;,
+        &quot;RMPcieP2PType&quot;: &quot;&quot;,
+        &quot;GrdmaPciTopoCheckOverride&quot;: &quot;0&quot;,
+        &quot;EnableResizableBar&quot;: &quot;0&quot;,
+        &quot;DmaRemapPeerMmio&quot;: &quot;1&quot;
+      },
+      &quot;expected&quot;: {
+        &quot;ForceP2P&quot;: &quot;0x11&quot;,
+        &quot;RMForceP2PType&quot;: &quot;1&quot;,
+        &quot;RMPcieP2PType&quot;: &quot;2&quot;,
+        &quot;GrdmaPciTopoCheckOverride&quot;: &quot;1&quot;,
+        &quot;EnableResizableBar&quot;: &quot;1&quot;
+      },
+      &quot;missing&quot;: [
+        &quot;ForceP2P&quot;,
+        &quot;RMForceP2PType&quot;,
+        &quot;RMPcieP2PType&quot;
+      ],
+      &quot;mismatched&quot;: {
+        &quot;GrdmaPciTopoCheckOverride&quot;: {
+          &quot;expected&quot;: &quot;1&quot;,
+          &quot;actual&quot;: &quot;0&quot;
+        },
+        &quot;EnableResizableBar&quot;: {
+          &quot;expected&quot;: &quot;1&quot;,
+          &quot;actual&quot;: &quot;0&quot;
+        }
+      },
+      &quot;registry_dwords&quot;: &quot;&quot;,
+      &quot;suggested_modprobe_line&quot;: &quot;options nvidia NVreg_RegistryDwords=\&quot;ForceP2P=0x11;RMForceP2PType=1;RMPcieP2PType=2;GrdmaPciTopoCheckOverride=1;EnableResizableBar=1\&quot;&quot;,
+      &quot;suggested_reload&quot;: &quot;stop GPU workloads, then reload NVIDIA modules or reboot; the modprobe file alone is not enough until the nvidia module is reloaded&quot;
+    },
+    &quot;p2pmark&quot;: {
+      &quot;status&quot;: &quot;not_run&quot;
+    },
+    &quot;amd_fabric&quot;: {
+      &quot;status&quot;: &quot;not_run&quot;
+    },
+    &quot;nvidia_smi_query&quot;: {
+      &quot;cmd&quot;: [
+        &quot;nvidia-smi&quot;,
+        &quot;--query-gpu=index,name,driver_version,pci.bus_id,pcie.link.gen.current,pcie.link.width.current,power.limit&quot;,
+        &quot;--format=csv,noheader,nounits&quot;
+      ],
+      &quot;returncode&quot;: 18,
+      &quot;stdout&quot;: &quot;Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 580.178&quot;,
+      &quot;stderr&quot;: &quot;&quot;
+    },
+    &quot;nvidia_smi_topo&quot;: {
+      &quot;cmd&quot;: [
+        &quot;nvidia-smi&quot;,
+        &quot;topo&quot;,
+        &quot;-m&quot;
+      ],
+      &quot;returncode&quot;: 18,
+      &quot;stdout&quot;: &quot;Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 580.178&quot;,
+      &quot;stderr&quot;: &quot;&quot;
+    }
+  },
+  &quot;nvidia_p2p_override&quot;: {
+    &quot;effective&quot;: false,
+    &quot;configured&quot;: false,
+    &quot;params_path&quot;: &quot;/proc/driver/nvidia/params&quot;,
+    &quot;params_available&quot;: true,
+    &quot;modprobe_path&quot;: &quot;/etc/modprobe.d/nvidia-p2p-override.conf&quot;,
+    &quot;modprobe_available&quot;: false,
+    &quot;runtime&quot;: {
+      &quot;ForceP2P&quot;: &quot;&quot;,
+      &quot;RMForceP2PType&quot;: &quot;&quot;,
+      &quot;RMPcieP2PType&quot;: &quot;&quot;,
+      &quot;GrdmaPciTopoCheckOverride&quot;: &quot;0&quot;,
+      &quot;EnableResizableBar&quot;: &quot;0&quot;,
+      &quot;DmaRemapPeerMmio&quot;: &quot;1&quot;
+    },
+    &quot;expected&quot;: {
+      &quot;ForceP2P&quot;: &quot;0x11&quot;,
+      &quot;RMForceP2PType&quot;: &quot;1&quot;,
+      &quot;RMPcieP2PType&quot;: &quot;2&quot;,
+      &quot;GrdmaPciTopoCheckOverride&quot;: &quot;1&quot;,
+      &quot;EnableResizableBar&quot;: &quot;1&quot;
+    },
+    &quot;missing&quot;: [
+      &quot;ForceP2P&quot;,
+      &quot;RMForceP2PType&quot;,
+      &quot;RMPcieP2PType&quot;
+    ],
+    &quot;mismatched&quot;: {
+      &quot;GrdmaPciTopoCheckOverride&quot;: {
+        &quot;expected&quot;: &quot;1&quot;,
+        &quot;actual&quot;: &quot;0&quot;
+      },
+      &quot;EnableResizableBar&quot;: {
+        &quot;expected&quot;: &quot;1&quot;,
+        &quot;actual&quot;: &quot;0&quot;
+      }
+    },
+    &quot;registry_dwords&quot;: &quot;&quot;,
+    &quot;suggested_modprobe_line&quot;: &quot;options nvidia NVreg_RegistryDwords=\&quot;ForceP2P=0x11;RMForceP2PType=1;RMPcieP2PType=2;GrdmaPciTopoCheckOverride=1;EnableResizableBar=1\&quot;&quot;,
+    &quot;suggested_reload&quot;: &quot;stop GPU workloads, then reload NVIDIA modules or reboot; the modprobe file alone is not enough until the nvidia module is reloaded&quot;
+  },
+  &quot;p2pmark&quot;: {
+    &quot;status&quot;: &quot;not_run&quot;
+  },
+  &quot;amd_fabric&quot;: {
+    &quot;status&quot;: &quot;not_run&quot;
+  },
+  &quot;hardware_run_summary&quot;: {},
+  &quot;event_log&quot;: [],
+  &quot;prefill&quot;: {
+    &quot;32768&quot;: {
+      &quot;ttft_seconds&quot;: 2.959,
+      &quot;prefill_seconds&quot;: 2.959,
+      &quot;tok_per_sec&quot;: 11075.0,
+      &quot;client_ttft_seconds&quot;: 2.959,
+      &quot;client_tok_per_sec&quot;: 11075.0,
+      &quot;prompt_tokens&quot;: 32770,
+      &quot;samples&quot;: 10,
+      &quot;method&quot;: &quot;client&quot;,
+      &quot;server_validation&quot;: {
+        &quot;method&quot;: &quot;&quot;,
+        &quot;tok_per_sec&quot;: 0.0,
+        &quot;prefill_seconds&quot;: 0.0,
+        &quot;prompt_tokens&quot;: 0,
+        &quot;request_prompt_tokens&quot;: 0,
+        &quot;cached_tokens&quot;: 0,
+        &quot;token_source&quot;: &quot;&quot;,
+        &quot;samples&quot;: 0,
+        &quot;invalid_reason&quot;: &quot;&quot;
+      },
+      &quot;hardware_summary&quot;: {}
+    }
+  },
+  &quot;results&quot;: [],
+  &quot;summary_table&quot;: {},
+  &quot;burst_results&quot;: [],
+  &quot;burst_summary_table&quot;: {},
+  &quot;mixed_prefill&quot;: {},
+  &quot;methodology&quot;: {
+    &quot;prefill&quot;: {
+      &quot;name&quot;: &quot;Prefill&quot;,
+      &quot;present&quot;: true,
+      &quot;mode&quot;: &quot;standalone_cold&quot;,
+      &quot;formula&quot;: &quot;prompt_tokens / TTFT&quot;,
+      &quot;notes&quot;: &quot;Default mode records the required decode scout request for each non-zero decode context, so normal runs do not pay for a separate prefill phase. Standalone mode repeats cold-prefill samples. Prometheus prefill counters, when available and uncontaminated, are stored as validation.&quot;
+    },
+    &quot;sustained_decode&quot;: {
+      &quot;name&quot;: &quot;Sustained Decode&quot;,
+      &quot;present&quot;: false,
+      &quot;formula&quot;: &quot;OpenAI stream usage completion_tokens per measured window; client chunk fallback only when continuous usage is unavailable&quot;,
+      &quot;notes&quot;: &quot;Duration-based steady-state cell after warmup. This is the main tuning/regression signal for kernels, NCCL, DCP, MTP, and scheduling. Prometheus metrics are stored as validation and scheduler state, not the default headline.&quot;
+    },
+    &quot;burst_e2e_decode&quot;: {
+      &quot;name&quot;: &quot;Burst / E2E Decode&quot;,
+      &quot;present&quot;: false,
+      &quot;status&quot;: &quot;not run; use --run-burst&quot;,
+      &quot;formula&quot;: &quot;sum(completion_tokens) / profiling_wall_time&quot;,
+      &quot;notes&quot;: &quot;Finite client-facing request burst using OpenAI stream usage. It includes request admission, scheduling, prefill/cache behavior, and completion.&quot;
+    },
+    &quot;mixed_prefill&quot;: {
+      &quot;name&quot;: &quot;Mixed Prefill + Decode&quot;,
+      &quot;present&quot;: false,
+      &quot;formula&quot;: &quot;slowdown = ttft_under_load_s / ttft_alone_s; bg_tok_s_&lt;window&gt; = background usage completion_tokens deltas in the window / window seconds&quot;,
+      &quot;windows&quot;: {
+        &quot;before&quot;: &quot;window_seconds before the arrival is sent (after the background warmup)&quot;,
+        &quot;during&quot;: &quot;arrival send -&gt; its first streamed token (its prefill under load)&quot;,
+        &quot;after&quot;: &quot;its first token -&gt; window_seconds later&quot;
+      },
+      &quot;notes&quot;: &quot;Per context: a unique prompt of that length is sent alone on an idle server (ttft_alone_s). Then decode_streams background streams decode unique decode_prompt_tokens prompts (max_tokens decode_max_tokens, restarted at once when one finishes, continuous usage stats); after warmup_seconds a second unique prompt of the same length arrives (ttft_under_load_s) and the background keeps running window_seconds after its first token. Background tokens come from usage.completion_tokens deltas, so multi-token chunks (MTP) count fully. Prompts are calibrated filler text whose leading tag is unique per request, so the prefix cache cannot shorten them; prompt token counts come from usage.&quot;
+    },
+    &quot;acceptance_normalization&quot;: {
+      &quot;name&quot;: &quot;Acceptance-normalized decode (MTP / speculative)&quot;,
+      &quot;present&quot;: false,
+      &quot;formula&quot;: &quot;engine_steps = spec_drafts + max(0, output_tokens - (accepted_tokens + spec_drafts)); accept_len_effective = output_tokens / engine_steps; steps_per_s = aggregate_tps / accept_len_effective&quot;,
+      &quot;notes&quot;: &quot;With speculative decoding tok/s = steps_per_s * accept_len, so raw tok/s mixes engine speed with data-dependent acceptance. steps_per_s (target-model forward passes per second) is the acceptance-independent speed used to compare runs; server_spec_pos_accept holds per-draft-position acceptance probabilities. Counters are vLLM window deltas; SGLang falls back to its lifetime accept-length gauge.&quot;
+    }
+  }
+}</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>

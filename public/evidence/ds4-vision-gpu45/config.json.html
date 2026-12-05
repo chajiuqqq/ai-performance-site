@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>config.json</title><h1>config.json</h1><a download="config.json">下载原文件</a><pre>{
+  &quot;version&quot;: &quot;v1&quot;,
+  &quot;title&quot;: &quot;DeepSeek-V4-Flash-Vision-Exp TP2 GPU4/5 DSpark K3 util 0.95&quot;,
+  &quot;status&quot;: &quot;measured&quot;,
+  &quot;comparison_base&quot;: &quot;models/deepseek-v4-flash-vision.md (ds4-vision profile)&quot;,
+  &quot;record_date&quot;: &quot;2026-11-03&quot;,
+  &quot;settings&quot;: {
+    &quot;model_path&quot;: &quot;/data2/DeepSeek-V4-Flash-Vision-Exp&quot;,
+    &quot;model_revision&quot;: &quot;6821d6ad3681a4b137b066b76094fa82ebd0a380&quot;,
+    &quot;served_model_name&quot;: &quot;DeepSeek-V4-Flash-Vision-Exp&quot;,
+    &quot;image_digest&quot;: &quot;ghcr.io/local-inference-lab/vllm@sha256:bf2c8f5da6f1de82b345367102b528692231a23eadc1b49c180c82c397c77522&quot;,
+    &quot;image_tag&quot;: &quot;ghcr.io/local-inference-lab/vllm:karmic-kraken-beta-20260922-3221ccacf71002ea&quot;,
+    &quot;profile&quot;: &quot;ds4-vision&quot;,
+    &quot;hardware_profile&quot;: &quot;rtx-pro-6000-pcie&quot;,
+    &quot;tp&quot;: 2,
+    &quot;dcp&quot;: 1,
+    &quot;gpus&quot;: [4, 5],
+    &quot;port&quot;: 48010,
+    &quot;mode&quot;: &quot;dspark&quot;,
+    &quot;draft_tokens&quot;: 3,
+    &quot;max_num_seqs&quot;: 4,
+    &quot;max_num_batched_tokens&quot;: 4096,
+    &quot;gpu_memory_utilization&quot;: 0.95,
+    &quot;kernel&quot;: &quot;B12X&quot;,
+    &quot;nvhost_note&quot;: &quot;GPU4 co-locates bge-m3 topic service (~2.5G used); util lowered 0.975-&gt;0.95 to leave headroom&quot;,
+    &quot;restart_policy&quot;: &quot;no&quot;,
+    &quot;container_name&quot;: &quot;ds4-vision-tp2-45-20261103&quot;,
+    &quot;runtime_volume&quot;: &quot;ds4-vision-tp2-45-runtime&quot;
+  },
+  &quot;reported_kv_cache_tokens&quot;: 814460,
+  &quot;reported_max_model_len&quot;: 814336,
+  &quot;startup_log&quot;: &quot;evidence/startup.log&quot;,
+  &quot;startup_note&quot;: &quot;max_model_len auto-fit from 1048576 to 814336 (KV budget 6.1 GiB); init engine took 864.7s; FULL_AND_PIECEWISE overridden to FULL_DECODE_ONLY&quot;,
+  &quot;benchmark&quot;: {
+    &quot;results_dir&quot;: &quot;results/quick-20261103&quot;,
+    &quot;flow&quot;: &quot;deployments/benchmark/run.py&quot;,
+    &quot;rounds&quot;: 1,
+    &quot;concurrency&quot;: [1, 2, 4],
+    &quot;max_tokens&quot;: 8192,
+    &quot;date&quot;: &quot;2026-11-03&quot;,
+    &quot;summary&quot;: &quot;ctx=0 C1/C2/C4 aggregate 175.2/266.1/323.3 tok/s; all 12 decode cells valid; prefill 8K/32K 6959/8787 tok/s&quot;
+  },
+  &quot;smoke_test&quot;: {
+    &quot;result&quot;: &quot;PASS 4/4 (capital/arithmetic/instruction/vision)&quot;,
+    &quot;tool&quot;: &quot;smoke.py&quot;,
+    &quot;date&quot;: &quot;2026-11-03&quot;
+  },
+  &quot;vision_input_test&quot;: {
+    &quot;result&quot;: &quot;PASS 4/4 (naming + detail/count on model example images)&quot;,
+    &quot;tool&quot;: &quot;vision_input_test.py&quot;,
+    &quot;artifact&quot;: &quot;results/vision-input-20261103.json&quot;,
+    &quot;note&quot;: &quot;image tokenized to 108-312 multimodal tokens; detail queries need max_tokens&gt;=1024 due to reasoning_effort=high&quot;,
+    &quot;date&quot;: &quot;2026-11-03&quot;
+  }
+}
+</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>

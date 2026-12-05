@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>config.json</title><h1>config.json</h1><a download="config.json">下载原文件</a><pre>{
+  &quot;version&quot;: &quot;v1&quot;,
+  &quot;title&quot;: &quot;旧 r27 TP3 基线&quot;,
+  &quot;status&quot;: &quot;measured&quot;,
+  &quot;comparison_base&quot;: null,
+  &quot;record_dates&quot;: [
+    &quot;2026-10-10&quot;
+  ],
+  &quot;settings&quot;: {
+    &quot;model_path&quot;: &quot;/data2/DeepSeek-V4-Flash-0731&quot;,
+    &quot;served_model_name&quot;: &quot;DeepSeek-V4-Flash-0731&quot;,
+    &quot;dcp&quot;: 1,
+    &quot;mode&quot;: &quot;dspark&quot;,
+    &quot;draft_tokens&quot;: 5,
+    &quot;kv_cache_dtype&quot;: &quot;fp8&quot;,
+    &quot;enable_prefix_caching&quot;: true,
+    &quot;image&quot;: &quot;voipmonitor/vllm:gilded-gnosis-v20-vllm966d57c-sibbbdccc-fi801d57a-cu132-20260803-r27&quot;,
+    &quot;docker_image_id&quot;: &quot;sha256:2605fda01797f33239af4c95ec7449505fe57d9b9de9687792f5b8273d3201a7&quot;,
+    &quot;tp&quot;: 3,
+    &quot;gpus&quot;: [
+      0,
+      1,
+      2
+    ],
+    &quot;port&quot;: 48000,
+    &quot;gpu_memory_utilization&quot;: 0.88,
+    &quot;max_model_len&quot;: 1000000,
+    &quot;max_num_seqs&quot;: 16,
+    &quot;max_num_batched_tokens&quot;: 8192,
+    &quot;tp_allreduce_backend&quot;: &quot;PYNCCL&quot;
+  },
+  &quot;reported_kv_cache_tokens&quot;: 1658649,
+  &quot;evidence&quot;: [
+    &quot;v2/experiments/document-five-rounds/deployment-state.json&quot;,
+    &quot;v1/logs/original-runtime.log&quot;,
+    &quot;v1/experiments/baseline/decode.json&quot;
+  ],
+  &quot;path_base&quot;: &quot;deployment root&quot;
+}
+</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>
