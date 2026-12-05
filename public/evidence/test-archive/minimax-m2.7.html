@@ -238,7 +238,7 @@ summary { cursor: pointer; }
 <nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
 </div></header>
 <main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
-<article class="document"><h1>MiniMax-M2.7 性能报告</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%B5%8B%E8%AF%95%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%9D%A5%E6%BA%90">测试配置与来源</a></li><li><a href="#%E5%B8%B8%E8%A7%84%E5%B9%B6%E5%8F%91%E6%98%8E%E7%BB%86">常规并发明细</a></li><li><a href="#%E5%AE%B9%E9%87%8F%E6%89%AB%E6%8F%8F%E6%98%8E%E7%BB%86">容量扫描明细</a></li><li><a href="#pp1-tp4-%E6%98%8E%E7%BB%86">PP1 / TP4 明细</a></li><li><a href="#pp2-tp2-%E6%98%8E%E7%BB%86">PP2 / TP2 明细</a></li></ul></details>
+<article class="document"><h1>MiniMax-M2.7 性能报告</h1><p>测试硬件：RTX PRO 6000（由测试维护者补充确认）。</p><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%B5%8B%E8%AF%95%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%9D%A5%E6%BA%90">测试配置与来源</a></li><li><a href="#%E5%B8%B8%E8%A7%84%E5%B9%B6%E5%8F%91%E6%98%8E%E7%BB%86">常规并发明细</a></li><li><a href="#%E5%AE%B9%E9%87%8F%E6%89%AB%E6%8F%8F%E6%98%8E%E7%BB%86">容量扫描明细</a></li><li><a href="#pp1-tp4-%E6%98%8E%E7%BB%86">PP1 / TP4 明细</a></li><li><a href="#pp2-tp2-%E6%98%8E%E7%BB%86">PP2 / TP2 明细</a></li></ul></details>
 <p>归档收录 <strong>75 个并发档位</strong>，包含常规并发、容量扫描和并行策略对照三类测试。</p>
 <ul>
 <li><strong>常规并发</strong>中，s1k 的 C4 达到 <strong>243.04 tok/s</strong>。单并发的平均首字从 s1k 的 129.15 ms 增至 s192k 的 <strong>40.86 秒</strong>，后者实际输入 189,585 token。</li>
