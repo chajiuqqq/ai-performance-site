@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<title>pro6000-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1 · AI 推理性能实测</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #17243a;
+  --muted: #506079;
+  --blue: #154ace;
+  --blue-hover: #1039a6;
+  --wash: #f0f6ff;
+  --line: #dce6f2;
+  --shadow: 0 2px 4px #17243a08, 0 8px 24px #1f45820a;
+  font-family: system-ui, -apple-system, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fcfdff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.6; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: var(--blue-hover); }
+:focus-visible { outline: 3px solid #165df7; outline-offset: 3px; }
+.skip { position: absolute; inset: .75rem auto auto .75rem; padding: .5rem; background: white; z-index: 1; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.wrap { width: min(1220px, calc(100% - 64px)); margin-inline: auto; }
+.site-header { background: white; border-bottom: 1px solid var(--line); }
+.header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font-size: .98rem; font-weight: 760; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; background: var(--blue); color: white; border-radius: 8px; width: 32px; height: 32px; }
+nav { display: flex; gap: 1.5rem; }
+nav a { text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 650; }
+main.wrap { padding-block: 32px 60px; }
+footer { background: white; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
+footer a { text-decoration: none; }
+.hero, .detail-hero {
+  padding: clamp(26px, 4.5vw, 58px);
+  border: 1px solid #d4e4ff;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #edf5ff, #f6faff 68%, white);
+  box-shadow: var(--shadow);
+}
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+.hero h1, .detail-hero h1, .poster h1 { font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.16; margin: 0; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero p { max-width: 34rem; margin: 1rem 0 1.35rem; color: var(--muted); }
+.hero-links { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button { display: inline-block; background: var(--blue); border: 1px solid var(--blue); color: white; border-radius: 9px; padding: .62rem .95rem; text-decoration: none; font-size: .9rem; font-weight: 700; }
+.button:hover { color: white; background: var(--blue-hover); }
+.button.secondary { background: white; color: var(--blue); border-color: #c9ddff; }
+.button.secondary:hover { background: #e6efff; }
+.hero-summary { display: grid; grid-template-columns: .85fr .85fr 1.65fr; margin: 0; gap: 4px; padding: 6px; background: #ffffffb8; border: 1px solid #d8e6fa; border-radius: 13px; }
+.hero-summary div { padding: .7rem clamp(.35rem, 1.1vw, 1rem); }
+.hero-summary div + div { border-left: 1px solid var(--line); }
+.hero-summary dt { font-size: .8rem; color: var(--muted); }
+.hero-summary dd { margin: .16rem 0 0; color: var(--blue); font-size: clamp(1rem, 2.2vw, 1.7rem); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+section + section { margin-top: 42px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin: 0 0 17px; }
+.section-heading h2, .section-heading h1 { margin: 0; line-height: 1.3; }
+.section-heading h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.section-heading p, .muted { color: var(--muted); font-size: .92rem; }
+.section-heading p { margin: .36rem 0 0; }
+.subtle-link { flex: none; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.subtle-link:hover { text-decoration: underline; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin: 0 0 18px; padding: 11px 15px; background: var(--wash); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: .88rem; }
+.filters label { display: flex; align-items: center; gap: .5rem; }
+.filters select { max-width: 100%; padding: .42rem .6rem; border: 1px solid #cbd9ee; border-radius: 7px; background: white; color: var(--ink); font: inherit; }
+.filters span { margin-inline-start: auto; }
+.report-grid, .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.report-card, .image-tile, .panel, .document {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.report-card { display: flex; flex-direction: column; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+.report-card:hover { border-color: #a6c5fc; box-shadow: 0 6px 22px #154ace12; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.badge { background: var(--blue); border-radius: 6px; padding: .12rem .52rem; color: white; font-weight: 750; letter-spacing: .03em; }
+.hardware { margin-top: .85rem; border-radius: 9px; border: 1px solid #d4e4ff; background: var(--wash); padding: .52rem .72rem; font-weight: 800; }
+.hardware span { color: var(--blue); margin-right: .25rem; }
+.report-card h3 { margin: .88rem 0 .15rem; line-height: 1.25; font-size: 1.07rem; overflow-wrap: anywhere; }
+.variant, .topology { margin: 0 0 .18rem; color: var(--muted); font-size: .84rem; }
+.topology { margin-bottom: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: auto 0 0; }
+.metrics div { background: var(--wash); border-radius: 8px; padding: .46rem .65rem; }
+.metrics dt { color: var(--muted); font-size: .76rem; }
+.metrics dd { color: var(--blue); margin: .08rem 0 0; font-size: clamp(.98rem, 1.65vw, 1.48rem); font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.22; }
+.units { margin: .5rem 0 .85rem; color: var(--muted); font-size: .74rem; }
+.card-link { display: flex; justify-content: space-between; color: var(--blue); text-decoration: none; padding: .46rem .7rem; border: 1px solid #d4e4ff; border-radius: 8px; font-weight: 750; font-size: .86rem; }
+.card-link:hover { background: var(--wash); }
+.notice { border: 1px solid var(--line); background: var(--wash); padding: 1rem; border-radius: 10px; }
+.gallery-heading { margin: 0 0 24px; }
+.image-tile { margin: 0; overflow: hidden; }
+.image-frame { display: block; aspect-ratio: 1.5; overflow: hidden; padding: .85rem; border-bottom: 1px solid var(--line); background: var(--wash); }
+.image-frame img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .18s; }
+.image-frame:hover img { transform: scale(1.025); }
+figcaption { padding: .65rem .9rem .85rem; }
+figcaption strong, figcaption span { display: block; }
+figcaption strong { font-size: .9rem; }
+figcaption span { color: var(--muted); font-size: .83rem; }
+.breadcrumbs { margin: 0 0 .75rem; font-size: .9rem; }
+.breadcrumbs a { text-decoration: none; font-weight: 650; }
+.detail-hero .card-meta { justify-content: start; gap: .8rem; margin-bottom: .8rem; }
+.detail-hero .detail-hardware, .poster .detail-hardware { color: var(--blue); font-weight: 750; margin: .75rem 0 0; }
+.detail-hero p, .poster p { margin: .25rem 0 .85rem; }
+.panel, .document { padding: clamp(15px, 3vw, 32px); }
+.snapshot { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: start; }
+h3 { margin: 0 0 .38rem; font-size: 1.03rem; }
+.snapshot > div { min-width: 0; }
+.snapshot p { margin: 0 0 .6rem; }
+.doc-list { margin: .45rem 0 0; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+.doc-list li { margin-block: .3rem; }
+.table-scroll { max-width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--line); margin: .45rem 0; }
+table { border-collapse: collapse; width: 100%; background: white; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #e8edf5; }
+tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+thead th { background: var(--wash); }
+.bars { padding: 0; margin: .55rem 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 2.8rem 1fr; align-items: start; padding: .21rem 0; font-size: .84rem; }
+.bar-lane { display: grid; grid-template-columns: minmax(0, 1fr) 6.7rem; align-items: center; gap: .55rem; font-variant-numeric: tabular-nums; }
+.bar-track { height: .62rem; border-radius: 5px; background: #eaf1fd; }
+.bar-fill { display: block; height: 100%; border-radius: 5px; background: #215adc; }
+.bar-fill.round-2 { background: #007c85; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .8rem; color: #174dc8; font-size: .82rem; }
+.chart-legend span + span { color: #006f76; }
+.kv-note { color: var(--muted); font-size: .88rem; }
+.document { min-width: 0; overflow-wrap: anywhere; }
+.document h1 { font-size: clamp(1.55rem, 3.5vw, 2.5rem); line-height: 1.25; margin: 0; }
+.document h2 { margin-block: 1.8rem .55rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); font-size: 1.3rem; }
+.document h3 { margin-top: 1.3rem; }
+.document table { min-width: min(100%, 32rem); }
+.document td { min-width: 4.1rem; }
+.document img { display: block; max-width: min(100%, 670px); height: auto; margin: .9rem auto; }
+.document blockquote { margin-inline: 0; border-left: 3px solid #b8d3ff; padding: .15rem .85rem; background: var(--wash); }
+.document pre { overflow: auto; padding: .7rem; border-radius: 8px; background: #f0f4fa; }
+.document code { font-family: ui-monospace, monospace; font-size: .9em; background: #f0f4fa; }
+.doc-toc { color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
+.doc-meta { font-size: .86rem; }
+.unavailable { color: var(--muted); }
+.archive-group { margin: 14px 0; }
+.archive-group:target { border-color: #7fa9f8; }
+summary { cursor: pointer; }
+.archive-group summary span { margin-left: .35rem; color: var(--muted); font-size: .85rem; }
+.poster-body { padding: clamp(10px, 4vw, 40px); background: #f0f6ff; }
+.poster { max-width: 960px; margin: 0 auto; background: linear-gradient(135deg, #f2f7ff, white); border: 1px solid #cddfff; border-radius: 20px; padding: clamp(18px, 4.3vw, 54px); }
+.poster h1 { font-size: clamp(1.45rem, 4vw, 2.8rem); }
+.poster .eyebrow { color: var(--blue); font-size: .85rem; font-weight: 750; margin-bottom: .65rem; }
+.poster-chart { margin: 1rem 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: clamp(12px, 2.6vw, 26px); }
+.poster .poster-note { margin: 0; color: var(--muted); font-size: .9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hardware-matrix { scroll-margin-top: 24px; }
+.matrix-legend, .matrix-note { color: var(--muted); font-size: .875rem; }
+.matrix-note { margin: .65rem 0 0; }
+.matrix-scroll { border-radius: 15px; box-shadow: var(--shadow); }
+.hardware-matrix { min-width: 960px; table-layout: fixed; font-size: .875rem; }
+.hardware-matrix th:first-child { width: 150px; }
+.hardware-matrix thead th { padding: .85rem; text-align: center; font-size: 1rem; }
+.hardware-matrix tbody th { padding: 1rem; background: #f8fbff; font-size: 1rem; }
+.hardware-matrix td { padding: .45rem; border-left: 1px solid #e8edf5; }
+.hardware-cell { display: flex; flex-direction: column; justify-content: center; gap: .45rem; min-height: 142px; padding: .85rem .7rem; border-radius: 10px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
+.hardware-cell strong { font-size: 1rem; }
+.hardware-cell > span:last-child { font-size: .875rem; }
+.hardware-cell.measured { color: var(--blue); background: #edf4ff; border-color: #d2e2fc; }
+.hardware-cell:hover { color: var(--blue-hover); background: #e6efff; border-color: #95b7f7; }
+.gpu-chips { display: grid; grid-template-columns: repeat(4, 17px); gap: 5px; min-height: 36px; align-content: center; }
+.gpu-chips span { width: 17px; height: 14px; border: 1px solid currentColor; border-radius: 3px; opacity: .6; box-shadow: inset 0 0 0 3px #ffffff70; }
+.measured .gpu-chips span { opacity: 1; background: #a9c8ff; }
+.hardware-performance { min-width: 1120px; font-size: .875rem; }
+.hardware-performance thead th { padding: 1rem .85rem; white-space: nowrap; }
+.hardware-performance td, .hardware-performance tbody th { padding: 1.1rem .85rem; vertical-align: top; }
+.hardware-performance tbody th { min-width: 235px; font-size: 1rem; }
+.hardware-performance tbody th a { text-decoration: none; }
+.hardware-performance tbody tr:hover { background: #f8fbff; }
+.hardware-performance small { display: block; margin-top: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted); line-height: 1.5; }
+.hardware-performance td strong { color: var(--blue); font-size: 1.25rem; white-space: nowrap; }
+.hardware-performance td time { white-space: nowrap; }
+.source-cell a { display: block; margin-bottom: .35rem; }
+.concurrency-cell { text-align: center; font-weight: 750; font-size: 1.1rem; }
+.missing-data { display: inline-block; padding: .15rem .5rem; border: 1px solid #e5d8bd; background: #fff8e9; color: #78541b; border-radius: 5px; white-space: nowrap; }
+.hardware-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
+.performance-method { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+.performance-method p { color: var(--muted); font-size: .875rem; margin: .65rem 0 0; }
+.model-performance { min-width: 1090px; table-layout: fixed; font-size: .875rem; }
+.model-performance th, .model-performance td { padding: 1rem .75rem; vertical-align: middle; }
+.model-performance thead th { text-align: center; border-right: 1px solid var(--line); }
+.model-performance thead th:first-child { position: sticky; left: 0; z-index: 2; width: 250px; text-align: left; }
+.model-performance thead th:nth-child(2) { width: 150px; }
+.model-performance tbody th { position: sticky; left: 0; z-index: 1; background: white; font-size: 1rem; overflow-wrap: anywhere; box-shadow: 1px 0 var(--line); }
+.model-performance tbody th > a { color: var(--ink); text-decoration: none; }
+.model-performance tbody th a:hover { color: var(--blue); text-decoration: underline; }
+.model-performance td { text-align: center; border-left: 1px solid #e8edf5; }
+.model-performance small { display: block; margin-top: .35rem; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.model-performance .matrix-measured { background: #f3f7ff; }
+.matrix-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: center; }
+.matrix-metrics > * + * { border-left: 1px solid #d4e2f8; }
+.matrix-result { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding-block: .25rem; text-decoration: none; border-radius: 6px; }
+.matrix-result:hover strong, .matrix-precision a:hover { text-decoration: underline; }
+.matrix-result strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.matrix-result small { margin-top: 0; }
+.matrix-precision a { font-weight: 650; text-decoration: none; }
+.matrix-missing { color: var(--muted); font-size: 1.15rem; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-summary { max-width: 28rem; }
+  .report-grid, .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-inner { min-height: 60px; gap: .5rem; }
+  .brand { font-size: .87rem; gap: .4rem; }
+  .brand-mark { width: 26px; height: 26px; }
+  nav { gap: .65rem; }
+  nav a { font-size: .78rem; }
+  .header-inner { flex-wrap: wrap; padding-block: .6rem; }
+  nav { flex-wrap: wrap; }
+  .model-performance thead th:first-child { width: 190px; }
+  main.wrap { padding-block: 18px 38px; }
+  .hero-summary dd { font-size: 1rem; }
+  .report-grid, .gallery, .snapshot { grid-template-columns: 1fr; }
+  .metrics dd { font-size: 1.3rem; }
+  .section-heading { align-items: start; flex-wrap: wrap; }
+  .filters span { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
+<article class="document"><h1>pro6000-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#%E6%9C%AC%E8%BD%AEgpu2-mtp-3-%E5%85%B3%E9%97%AD%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98">本轮（GPU2 · MTP-3 · 关闭前缀缓存）</a></li><li><a href="#%E4%B8%8A%E4%B8%80%E8%BD%AE2026-12-06gpu5-mtp-2-%E5%89%8D%E7%BC%80%E7%BC%93%E5%AD%98%E5%BC%80">上一轮（2026-12-06，GPU5 · MTP-2 · 前缀缓存开）</a></li><li><a href="#%E4%B8%8E-gb10-%E8%AE%B0%E5%BD%95%E7%9A%84%E5%85%B3%E7%B3%BB">与 GB10 记录的关系</a></li><li><a href="#%E6%9C%AA%E5%81%9A%E7%9A%84%E4%BA%8B">未做的事</a></li></ul></details>
+<p>Qwen3.6-35B-A3B-NVFP4 在 benchmark-node 单张 RTX PRO 6000 Blackwell
+（96 GB，PCIe 无 NVLink）上的 vLLM 0.29.0 TP1/PP1 性能测试，含基础矩阵与峰值吞吐两套。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>日期</th>
+<th>卡</th>
+<th>MTP</th>
+<th>前缀缓存</th>
+<th>目录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基准</td>
+<td>2026-12-06</td>
+<td>GPU5</td>
+<td>MTP-2</td>
+<td>开（vLLM 默认）</td>
+<td><code>full-20261206</code> / <code>peak-20261206</code></td>
+</tr>
+<tr>
+<td>本轮</td>
+<td>2026-12-07</td>
+<td>GPU2</td>
+<td><strong>MTP-3</strong></td>
+<td><strong>关闭</strong></td>
+<td><code>full-20261207-gpu2-mtp3-nopc</code> / <code>peak-20261207-gpu2-mtp3-nopc</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="本轮gpu2-mtp-3-关闭前缀缓存">本轮（GPU2 · MTP-3 · 关闭前缀缓存）</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td><code>Qwen3.6-35B-A3B-NVFP4</code>（<code>/data2/Qwen3.6-35B-A3B-NVFP4</code>，modelopt MIXED_PRECISION）</td>
+</tr>
+<tr>
+<td>引擎</td>
+<td>vLLM 0.29.0，TP1 / PP1，<strong>MTP-3</strong> 推测解码，FP8 KV cache，<strong><code>--no-enable-prefix-caching</code></strong></td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>benchmark-node <code>benchmark-host.invalid</code>，<strong>GPU2</strong>，驱动 580.178.04，PCIe 无 NVLink</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td><code>max_model_len=262144</code>，<code>max_num_batched_tokens=8192</code>，<code>gpu_memory_utilization=0.85</code></td>
+</tr>
+<tr>
+<td>槽位 / KV</td>
+<td>full：<code>max_num_seqs=64</code>、<code>max_cudagraph_capture_size=256</code>、KV 4,755,486 tokens；peak：<code>max_num_seqs=128</code>、<code>max_cudagraph_capture_size=512</code>、KV 4,732,184 tokens</td>
+</tr>
+<tr>
+<td>轮次</td>
+<td><code>full-20261207-gpu2-mtp3-nopc</code>（5 轮，decode <code>0,4k,32k,128k,256k</code> × <code>1,2,4,8,16,32</code>，冷 prefill <code>8k,32k</code>）；<code>peak-20261207-gpu2-mtp3-nopc</code>（3 轮，仅 <code>0,32k</code> × <code>1..128</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>脚本：<span class="unavailable" title="该附件未收录于静态站">full-20261207-gpu2-mtp3-nopc/bench-full.sh</span>、
+<span class="unavailable" title="该附件未收录于静态站">peak-20261207-gpu2-mtp3-nopc/bench-peak.sh</span>；
+部署参数见各目录 <code>deployment.md</code> / <code>deployment.json</code> / <code>server.log</code>。</p>
+<h3 id="基础矩阵结论full-20261207-gpu2-mtp3-nopc5-轮中位数">基础矩阵结论（<code>full-20261207-gpu2-mtp3-nopc</code>，5 轮中位数）</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">C1 合计 TPS</th>
+<th style="text-align: right;">C8 合计 TPS</th>
+<th style="text-align: right;">C32 合计 TPS</th>
+<th style="text-align: right;">C1 单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0（77 tok）</td>
+<td style="text-align: right;">327.97</td>
+<td style="text-align: right;">INVALID</td>
+<td style="text-align: right;">3459.94</td>
+<td style="text-align: right;">326.94</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">328.03</td>
+<td style="text-align: right;">1585.02</td>
+<td style="text-align: right;">3387.02</td>
+<td style="text-align: right;">330.03</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">305.11</td>
+<td style="text-align: right;">INVALID</td>
+<td style="text-align: right;">2553.19</td>
+<td style="text-align: right;">322.94</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">289.44</td>
+<td style="text-align: right;">930.90</td>
+<td style="text-align: right;">1338.20</td>
+<td style="text-align: right;">290.57</td>
+</tr>
+<tr>
+<td>256K（252928 tok）</td>
+<td style="text-align: right;">INVALID</td>
+<td style="text-align: right;">658.14</td>
+<td style="text-align: right;">INVALID</td>
+<td style="text-align: right;">INVALID</td>
+</tr>
+</tbody>
+</table></div>
+<p>冷 prefill（C1，5 轮中位数）：8K TTFT 0.284 s / 28814 tok/s；32K TTFT 1.377 s / 23798 tok/s。
+MTP-3 有效接受长度 <code>server_accept_len_effective</code> 全程 2.48–2.76 tok/step（中位 2.58）。
+完整表格见 <span class="unavailable" title="该附件未收录于静态站">full-20261207-gpu2-mtp3-nopc/results/summary.md</span>，
+逐轮指标见 <code>results/samples.csv</code>，原始 JSON 与日志同目录。</p>
+<h3 id="本轮无效格子说明">本轮无效格子说明</h3>
+<p><code>work_exit=1</code>，30 格中 26 格 <code>ok</code>，4 格 INVALID，原始数据已核对：</p>
+<ul>
+<li><strong>256K × C32 全部 5 轮缺失</strong>：计划阶段即因 KV 预算超限被跳过
+  （<code>32 × (252928 + 8192) = 8,355,840 &gt; 4,755,486</code>），记录在 <code>manifest.json</code> 的
+  <code>kv_budget_exceeded</code>。属容量受限，如实记为「受 KV 预算限制，256K 最高实测并发为 16」。</li>
+<li><strong>0 × C8（第 3 轮）<code>num_errors=8; loop_detected=True</code></strong>、<strong>32K × C8（第 5 轮）<code>num_errors=8; loop_detected=True</code></strong>：
+  服务侧过载，按流程「任一轮无效则整格 INVALID」标记，原始数值保留在 <code>samples.csv</code>。</li>
+<li><strong>32K × C2（第 3 轮）<code>underfilled=True</code></strong>、<strong>4K × C2（第 4 轮）<code>underfilled=True</code></strong>、
+  <strong>256K × C1（第 4 轮）<code>effective concurrency &lt;95% of target</code></strong>：同样按整格 INVALID 处理。</li>
+</ul>
+<h3 id="峰值吞吐与承载并发peak-20261207-gpu2-mtp3-nopc3-轮中位数">峰值吞吐与承载并发（<code>peak-20261207-gpu2-mtp3-nopc</code>，3 轮中位数）</h3>
+<h4 id="短提示context077-tok">短提示（context=0，77 tok）</h4>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">增幅</th>
+<th style="text-align: right;">单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">325.51</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">324.19</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">609.36</td>
+<td style="text-align: right;">+87.2%</td>
+<td style="text-align: right;">301.97</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1024.81</td>
+<td style="text-align: right;">+68.2%</td>
+<td style="text-align: right;">259.53</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1614.12</td>
+<td style="text-align: right;">+57.5%</td>
+<td style="text-align: right;">204.13</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2418.27</td>
+<td style="text-align: right;">+49.8%</td>
+<td style="text-align: right;">153.61</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3456.50</td>
+<td style="text-align: right;">+42.9%</td>
+<td style="text-align: right;">110.51</td>
+</tr>
+<tr>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">4087.87</td>
+<td style="text-align: right;">+18.3%</td>
+<td style="text-align: right;">87.51</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4668.41</td>
+<td style="text-align: right;">+14.2%</td>
+<td style="text-align: right;">74.72</td>
+</tr>
+<tr>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">5218.25</td>
+<td style="text-align: right;">+11.8%</td>
+<td style="text-align: right;">55.82</td>
+</tr>
+<tr>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">5742.15</td>
+<td style="text-align: right;">+10.0%</td>
+<td style="text-align: right;">46.19</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>峰值档位 C128，合计 5742.15 tok/s；承载并发 128</strong>。</li>
+<li><strong>两个终止条件在 C128 均未触发</strong>：增幅 +10.0% 仍高于 5%，单请求 TPS 46.19 仍高于 20。
+  即在本次实测范围内短提示场景<strong>尚未到达系统峰值</strong>，吞吐到 <code>max_num_seqs=128</code> 仍在增长；
+  受槽位上限约束，最高实测并发为 128。</li>
+</ul>
+<h4 id="长上下文32k32768-tok">长上下文（32K，32768 tok）</h4>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">增幅</th>
+<th style="text-align: right;">单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">304.95</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">322.87</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">532.89</td>
+<td style="text-align: right;">+74.7%</td>
+<td style="text-align: right;">272.52</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">931.73</td>
+<td style="text-align: right;">+74.8%</td>
+<td style="text-align: right;">224.99</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1364.32</td>
+<td style="text-align: right;">+46.4%</td>
+<td style="text-align: right;">154.94</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1941.77</td>
+<td style="text-align: right;">+42.3%</td>
+<td style="text-align: right;">99.94</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2565.32</td>
+<td style="text-align: right;">+32.1%</td>
+<td style="text-align: right;">56.27</td>
+</tr>
+<tr>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">2855.99</td>
+<td style="text-align: right;">+11.3%</td>
+<td style="text-align: right;">37.67</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">3107.10</td>
+<td style="text-align: right;">+8.8%</td>
+<td style="text-align: right;">28.34</td>
+</tr>
+<tr>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">INVALID</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>峰值档位 C64，合计 3107.10 tok/s；承载并发 64</strong>。</li>
+<li><strong>C96 三轮均无效，不计入峰值档位</strong>：第 1、3 轮 <code>num_errors=96; loop_detected=True</code>
+  （服务侧过载），第 2 轮 <code>capacity_limited=True; underfilled=True; warmup_timed_out=True</code>。
+  阶梯未能覆盖到拐点之后的一档有效数据，因此 <strong>32K 场景「吞吐停滞」条件未被有效验证</strong>；
+  C64 是最后一个有效档位，其单请求 TPS 28.34 仍高于 20。</li>
+<li><strong>C128 三轮全部缺失</strong>：计划阶段即因 KV 预算超限被跳过
+  （<code>128 × (32768 + 8192) = 5,242,880 &gt; 4,732,184</code>），记录在 <code>manifest.json</code> 的
+  <code>kv_budget_exceeded</code>。受 KV 预算限制，32K 最高实测并发为 96。</li>
+</ul>
+<p>单请求 TPS 全部取 <code>output_tps_per_user_avg</code>，未用 <code>aggregate_tps / C</code> 代替。</p>
+<h3 id="与-2026-12-06-基准轮gpu5-mtp-2-前缀缓存开的对照">与 2026-12-06 基准轮（GPU5 · MTP-2 · 前缀缓存开）的对照</h3>
+<p>两轮除卡号、MTP、前缀缓存外口径一致，但<strong>同时变了三个变量</strong>，不能把差异归因给单一开关；
+下表只作同口径参考，不作因果结论。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">基准 C32 合计 TPS</th>
+<th style="text-align: right;">本轮 C32 合计 TPS</th>
+<th style="text-align: right;">基准 C1 单请求 TPS</th>
+<th style="text-align: right;">本轮 C1 单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">3392.43</td>
+<td style="text-align: right;">3459.94</td>
+<td style="text-align: right;">293.99</td>
+<td style="text-align: right;">326.94</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2841.27</td>
+<td style="text-align: right;">2553.19</td>
+<td style="text-align: right;">295.58</td>
+<td style="text-align: right;">322.94</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">1861.37</td>
+<td style="text-align: right;">1338.20</td>
+<td style="text-align: right;">266.63</td>
+<td style="text-align: right;">290.57</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>单请求 TPS 三档均上升（+11%～+12%），合计 TPS 在 32K / 128K 明显下降。</li>
+<li>峰值短提示 C128：基准 6171.47 → 本轮 5742.15（-7.0%）；32K 峰值档位由 C96（3737.59）
+  变为 C64（3107.10），本轮 C96 过载无效。</li>
+</ul>
+<h2 id="上一轮2026-12-06gpu5-mtp-2-前缀缓存开">上一轮（2026-12-06，GPU5 · MTP-2 · 前缀缓存开）</h2>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td><code>Qwen3.6-35B-A3B-NVFP4</code>（<code>/data2/Qwen3.6-35B-A3B-NVFP4</code>，modelopt MIXED_PRECISION）</td>
+</tr>
+<tr>
+<td>引擎</td>
+<td>vLLM 0.29.0，TP1 / PP1，MTP-2 推测解码，FP8 KV cache</td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>benchmark-node <code>benchmark-host.invalid</code>，GPU5，驱动 580.178.04</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td><code>max_model_len=262144</code>，<code>max_num_seqs=64</code>，<code>max_num_batched_tokens=8192</code>，<code>gpu_memory_utilization=0.85</code></td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>4,747,504 tokens</td>
+</tr>
+<tr>
+<td>轮次</td>
+<td><code>full-20261206</code>，5 轮，decode <code>0,4k,32k,128k,256k</code> × <code>1,2,4,8,16,32</code>，冷 prefill <code>8k,32k</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>部署脚本：<span class="unavailable" title="该附件未收录于静态站">deployment/qwen36-35b-a3b-nvfp4-pro6000-tp1-deploy.sh</span>；
+本记录专属 bench 脚本：<span class="unavailable" title="该附件未收录于静态站">full-20261206/bench-full.sh</span>。</p>
+<h3 id="结论5-轮中位数">结论（5 轮中位数）</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">C1 合计 TPS</th>
+<th style="text-align: right;">C8 合计 TPS</th>
+<th style="text-align: right;">C32 合计 TPS</th>
+<th style="text-align: right;">C1 单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0（77 tok）</td>
+<td style="text-align: right;">292.15</td>
+<td style="text-align: right;">1595.08</td>
+<td style="text-align: right;">3392.43</td>
+<td style="text-align: right;">293.99</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">298.00</td>
+<td style="text-align: right;">1575.82</td>
+<td style="text-align: right;">3315.21</td>
+<td style="text-align: right;">298.41</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">291.05</td>
+<td style="text-align: right;">1502.46</td>
+<td style="text-align: right;">2841.27</td>
+<td style="text-align: right;">295.58</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">256.04</td>
+<td style="text-align: right;">1242.93</td>
+<td style="text-align: right;">1861.37</td>
+<td style="text-align: right;">266.63</td>
+</tr>
+<tr>
+<td>256K（252928 tok）</td>
+<td style="text-align: right;">234.38</td>
+<td style="text-align: right;">1019.48</td>
+<td style="text-align: right;">1276.45（C16）</td>
+<td style="text-align: right;">235.83</td>
+</tr>
+</tbody>
+</table></div>
+<p>冷 prefill（C1，5 轮中位数）：8K TTFT 0.308 s / 26631 tok/s；32K TTFT 1.408 s / 23276 tok/s。</p>
+<p>完整表格见 <span class="unavailable" title="该附件未收录于静态站">full-20261206/results/summary.md</span>，
+逐轮指标见 <code>results/samples.csv</code>，原始 JSON 与日志同目录。</p>
+<h3 id="无效格子说明">无效格子说明</h3>
+<p>本轮 <code>work_exit=1</code>，原因有两类，均已核对原始数据：</p>
+<ul>
+<li><strong>256K × C32 全部 5 轮缺失</strong>：计划阶段即因 KV 预算超限被跳过
+  （<code>32 × (252928 + 8192) = 8,355,840 &gt; 4,747,504</code>），记录在
+  <code>manifest.json</code> 的 <code>kv_budget_exceeded</code>。属容量受限，如实记为「受 KV 预算限制，
+  256K 最高实测并发为 16」，未降低并发或缩短输出。</li>
+<li><strong>32K × C2（第 3 轮）、128K × C2（第 3、4 轮）<code>underfilled=True</code></strong>：
+  <code>effective_concurrency=1.9</code>、<code>num_errors=0</code>、<code>loop_detected=False</code>，
+  原始数值保留在 <code>samples.csv</code>；按流程「任一轮无效则整格 INVALID」，
+  这两格在汇总中标记 INVALID。</li>
+</ul>
+<p>其余 27 格均为 <code>ok</code>。</p>
+<h3 id="峰值吞吐与承载并发peak-20261206">峰值吞吐与承载并发（<code>peak-20261206</code>）</h3>
+<p>按根 <code>README.md</code> 第 6 节单独跑的一轮：固定上下文 <code>0</code> 与 <code>32k</code>，并发阶梯
+<code>1,2,4,8,16,32,48,64,96,128</code>，3 轮取中位数。本轮为让阶梯能到 C128，
+服务改用 <code>max_num_seqs=128</code>，并把 <code>--max-cudagraph-capture-size</code> 提到
+<code>384</code>（MTP-2 下 decode_query_len=3，128 并发需 384 token 的 graph，否则高并发
+会静默退回 eager）。KV cache 仍为 4,747,504 tokens。</p>
+<p>脚本：<span class="unavailable" title="该附件未收录于静态站">peak-20261206/bench-peak.sh</span>，
+部署参数见同目录 <code>deployment.md</code> / <code>server.log</code>。</p>
+<h4 id="短提示context077-tok_1">短提示（context=0，77 tok）</h4>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">增幅</th>
+<th style="text-align: right;">单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">299.69</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">302.74</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">575.34</td>
+<td style="text-align: right;">+92.0%</td>
+<td style="text-align: right;">287.83</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1007.05</td>
+<td style="text-align: right;">+75.0%</td>
+<td style="text-align: right;">255.09</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1595.88</td>
+<td style="text-align: right;">+58.5%</td>
+<td style="text-align: right;">201.85</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2470.35</td>
+<td style="text-align: right;">+54.8%</td>
+<td style="text-align: right;">157.22</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3473.97</td>
+<td style="text-align: right;">+40.6%</td>
+<td style="text-align: right;">110.82</td>
+</tr>
+<tr>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">4250.94</td>
+<td style="text-align: right;">+22.4%</td>
+<td style="text-align: right;">90.55</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4880.87</td>
+<td style="text-align: right;">+14.8%</td>
+<td style="text-align: right;">77.88</td>
+</tr>
+<tr>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">5416.62</td>
+<td style="text-align: right;">+11.0%</td>
+<td style="text-align: right;">57.75</td>
+</tr>
+<tr>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">6171.47</td>
+<td style="text-align: right;">+13.9%</td>
+<td style="text-align: right;">49.37</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>峰值档位 C128，合计 6171.47 tok/s；承载并发 128</strong>。</li>
+<li><strong>两个终止条件在 C128 均未触发</strong>：增幅 +13.9% 仍高于 5%，单请求 TPS 49.37
+  仍高于 20。即在本次实测范围内短提示场景<strong>尚未到达系统峰值</strong>，吞吐到
+  <code>max_num_seqs=128</code> 仍在增长；受槽位上限约束，最高实测并发为 128。</li>
+</ul>
+<h4 id="长上下文32k32768-tok_1">长上下文（32K，32768 tok）</h4>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">合计 TPS</th>
+<th style="text-align: right;">增幅</th>
+<th style="text-align: right;">单请求 TPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">289.99</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">294.48</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">550.57</td>
+<td style="text-align: right;">+89.9%</td>
+<td style="text-align: right;">280.48</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">940.34</td>
+<td style="text-align: right;">+70.8%</td>
+<td style="text-align: right;">236.60</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1498.30</td>
+<td style="text-align: right;">+59.3%</td>
+<td style="text-align: right;">188.19</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2212.51</td>
+<td style="text-align: right;">+47.7%</td>
+<td style="text-align: right;">137.04</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2886.37</td>
+<td style="text-align: right;">+30.5%</td>
+<td style="text-align: right;">86.53</td>
+</tr>
+<tr>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">3227.62</td>
+<td style="text-align: right;">+11.8%</td>
+<td style="text-align: right;">62.67</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">3784.31</td>
+<td style="text-align: right;">+17.2%</td>
+<td style="text-align: right;">53.48</td>
+</tr>
+<tr>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">3737.59</td>
+<td style="text-align: right;"><strong>-1.2%</strong></td>
+<td style="text-align: right;">33.92</td>
+</tr>
+<tr>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>峰值档位 C96，合计 3737.59 tok/s；承载并发 64</strong>。</li>
+<li><strong>触发条件为吞吐停滞</strong>：C96 相对 C64 增幅 -1.2%，低于 5% 阈值。
+  单请求 TPS 33.92 仍高于 20，未触发该条件。</li>
+<li><strong>C128 三轮全部缺失</strong>：计划阶段即因 KV 预算超限被跳过
+  （<code>128 × (32768 + 8192) = 5,242,880 &gt; 4,747,504</code>），记录在
+  <code>manifest.json</code> 的 <code>kv_budget_exceeded</code>。受 KV 预算限制，32K 最高实测并发为 96。</li>
+</ul>
+<p>单请求 TPS 全部取 <code>output_tps_per_user_avg</code>，未用 <code>aggregate_tps / C</code> 代替。</p>
+<h2 id="与-gb10-记录的关系">与 GB10 记录的关系</h2>
+<p>可比对象为 <span class="unavailable" title="该附件未收录于静态站">gb10-qwen3.6-35b-a3b-vllm-tp1-pp1</span>
+（2026-11-18，单轮，GB10 统一内存，NVFP4-Fast + MTP2，262144 上下文）。
+两者 checkpoint 与量化不完全相同（GB10 为 NIM <code>NVFP4-Fast</code> 配方，本轮为
+modelopt <code>MIXED_PRECISION</code> + FP8 KV），且 GB10 仅单轮、并发到 C8，
+<strong>不能直接做同口径对比</strong>；本记录只作为同模型在 PCIe 独显上的独立实测。
+另可参考 <span class="unavailable" title="该附件未收录于静态站">gb10-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1</span>
+（spark-189a，vLLM 0.34.0，MTP-3 + 关闭前缀缓存）；该轮为 GB10 统一内存、
+<code>kv_cache_dtype=auto</code>、<code>gpu_memory_utilization=0.6</code>，与本轮硬件和 KV 口径均不同，
+同样不能直接对比。</p>
+<h2 id="未做的事">未做的事</h2>
+<ul>
+<li>未更新站点与 <code>reports/</code> 跨记录汇总。</li>
+</ul></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

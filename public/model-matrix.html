@@ -239,7 +239,7 @@ summary { cursor: pointer; }
 </div></header>
 <main class="wrap" id="main"><section class="detail-hero"><h1>模型性能矩阵</h1>
 <p>按模型名称字典排序，对照量化精度与三类 GPU 的实测输出速度。</p>
-<p class="muted">17 个模型 · 20 组精度配置 · 单位 tok/s</p></section>
+<p class="muted">18 个模型 · 23 组精度配置 · 单位 tok/s</p></section>
 <section><div class="section-heading"><div><h2>模型与 GPU 性能对照</h2>
 <p>量化格式单独列出；每个 GPU 单元格内分别标注 C1 / C8 与各自 TP，点击数值查看测试报告。</p></div></div>
 <div aria-label="模型性能矩阵，可横向滚动" class="table-scroll matrix-scroll" role="region" tabindex="0">
@@ -285,11 +285,20 @@ summary { cursor: pointer; }
 <small>C8 · TP4</small></a></div></td></tr><tr><th scope="row"><a href="evidence/test-archive/qwen3.6-35b.html">Qwen3.6-35B-A3B</a><small>s1k 并发测试</small></th>
 <td class="matrix-precision"><a href="evidence/test-archive/qwen3.6-35b.html">-<small>权重精度未注明</small></a></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td class="matrix-measured"><div class="matrix-metrics"><a aria-label="Qwen3.6-35B-A3B · Pro6000 · C1 · 148.05 TPS · TP 未记录，阅读测试报告" class="matrix-result" href="evidence/test-archive/qwen3.6-35b.html" title="s1k 并发测试 · 单轮"><strong>148.05</strong>
 <small>C1 · TP 未记录</small></a><a aria-label="Qwen3.6-35B-A3B · Pro6000 · C8 · 392.98 TPS · TP 未记录，阅读测试报告" class="matrix-result" href="evidence/test-archive/qwen3.6-35b.html" title="s1k 并发测试 · 单轮"><strong>392.98</strong>
-<small>C8 · TP 未记录</small></a></div></td></tr><tr><th scope="row"><a href="evidence/qwen36-gb10/REPORT.html">Qwen3.6-35B-A3B</a></th>
+<small>C8 · TP 未记录</small></a></div></td></tr><tr><th scope="row"><a href="evidence/qwen36-pro6000/README.html">Qwen3.6-35B-A3B</a><small>12 月 7 日 · MTP-3 · C1 取基础测试五轮，C8 取峰值阶梯三轮；基础测试 C8 无效</small></th>
+<td class="matrix-precision"><a href="evidence/qwen36-pro6000/README.html">NVFP4</a></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td class="matrix-measured"><div class="matrix-metrics"><a aria-label="Qwen3.6-35B-A3B · Pro6000 · C1 · 327.97 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen36-pro6000/README.html" title="12 月 7 日 · MTP-3 · C1 取基础测试五轮，C8 取峰值阶梯三轮；基础测试 C8 无效 · 5 轮中位数"><strong>327.97</strong>
+<small>C1 · TP1</small></a><a aria-label="Qwen3.6-35B-A3B · Pro6000 · C8 · 1614.12 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen36-pro6000/README.html" title="12 月 7 日 · MTP-3 · C1 取基础测试五轮，C8 取峰值阶梯三轮；基础测试 C8 无效 · 3 轮中位数"><strong>1,614.12</strong>
+<small>C8 · TP1</small></a></div></td></tr><tr><th scope="row"><a href="evidence/qwen36-gb10/REPORT.html">Qwen3.6-35B-A3B</a></th>
 <td class="matrix-precision"><a href="evidence/qwen36-gb10/REPORT.html">NVFP4-Fast</a></td><td class="matrix-measured"><div class="matrix-metrics"><a aria-label="Qwen3.6-35B-A3B · GB10 · C1 · 72.43 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen36-gb10/REPORT.html" title="NVFP4-Fast · MTP2 · seq16 · 单轮 · 2026-11-18"><strong>72.43</strong>
 <small>C1 · TP1</small></a><a aria-label="Qwen3.6-35B-A3B · GB10 · C8 · 302.36 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen36-gb10/REPORT.html" title="NVFP4-Fast · MTP2 · seq16 · 单轮 · 2026-11-18"><strong>302.36</strong>
 <small>C8 · TP1</small></a></div></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td></tr><tr><th scope="row">Qwen3.8-27B<small>暂无实测</small></th>
-<td class="matrix-precision"><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td></tr></tbody></table></div>
+<td class="matrix-precision"><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td></tr><tr><th scope="row"><a href="evidence/qwen4-pro6000/README.html">Qwen4-35B-A3B</a><small>12 月 8 日 · MTP-3 · C1 取峰值阶梯三轮，C8 取基础测试五轮</small></th>
+<td class="matrix-precision"><a href="evidence/qwen4-pro6000/README.html">BF16</a></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td class="matrix-measured"><div class="matrix-metrics"><a aria-label="Qwen4-35B-A3B · Pro6000 · C1 · 172.48 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen4-pro6000/README.html" title="12 月 8 日 · MTP-3 · C1 取峰值阶梯三轮，C8 取基础测试五轮 · 3 轮中位数"><strong>172.48</strong>
+<small>C1 · TP1</small></a><a aria-label="Qwen4-35B-A3B · Pro6000 · C8 · 676.71 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen4-pro6000/README.html" title="12 月 8 日 · MTP-3 · C1 取峰值阶梯三轮，C8 取基础测试五轮 · 5 轮中位数"><strong>676.71</strong>
+<small>C8 · TP1</small></a></div></td></tr><tr><th scope="row"><a href="evidence/qwen4-gb10/README.html">Qwen4-35B-A3B</a><small>12 月 7 日 · MTP-7 · 基础测试五轮，短提示最高有效并发 C8</small></th>
+<td class="matrix-precision"><a href="evidence/qwen4-gb10/README.html">FP8</a></td><td class="matrix-measured"><div class="matrix-metrics"><a aria-label="Qwen4-35B-A3B · GB10 · C1 · 22.18 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen4-gb10/README.html" title="12 月 7 日 · MTP-7 · 基础测试五轮，短提示最高有效并发 C8 · 5 轮中位数"><strong>22.18</strong>
+<small>C1 · TP1</small></a><a aria-label="Qwen4-35B-A3B · GB10 · C8 · 89.34 TPS · TP1，阅读测试报告" class="matrix-result" href="evidence/qwen4-gb10/README.html" title="12 月 7 日 · MTP-7 · 基础测试五轮，短提示最高有效并发 C8 · 5 轮中位数"><strong>89.34</strong>
+<small>C8 · TP1</small></a></div></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td><td><span aria-label="暂无实测数据" class="matrix-missing">-</span></td></tr></tbody></table></div>
 <p class="matrix-note">- 表示对应 GPU 档位缺数据或权重精度未注明。卡型缺失、其他并发档位与能力测试可点模型名查看。
 <a href="index.html#reports">全部实测报告</a></p>
 <div class="performance-method"><h3>数据口径与选取规则</h3>

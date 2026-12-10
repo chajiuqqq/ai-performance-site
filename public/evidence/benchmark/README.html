@@ -317,8 +317,8 @@ python3 benchmark/run.py benchmark/results/other-new-run \
   --kv-budget 6000000 --model-context-limit 262144 --strict-contexts
 </code></pre>
 <p>原入口通过公共流程运行，参数是新的本地结果目录。</p>
-<pre><code class="language-bash">bash logging/deepseek-v4.1-flash-vllm-tp8-pp1/bench.sh benchmark/results/legacy-new-run
-bash logging/deepseek-v4.1-flash-vllm-tp8-pp1/bench-tuned-k7.sh benchmark/results/tuned-new-run 5722954
+<pre><code class="language-bash">bash logging/pro5000-deepseek-v4.1-flash-vllm-tp8-pp1/bench.sh benchmark/results/legacy-new-run
+bash logging/pro5000-deepseek-v4.1-flash-vllm-tp8-pp1/bench-tuned-k7.sh benchmark/results/tuned-new-run 5722954
 </code></pre>
 <p><code>legacy</code> 是一组 context=0 梯度及 prefill；<code>tuned</code> 额外保留 C1/C4/C8 复测和
 C2/C16/C32 复测。新入口默认 <code>full</code>，每轮包含全部上下文与 prefill。
@@ -343,7 +343,7 @@ C2/C16/C32 复测。新入口默认 <code>full</code>，每轮包含全部上下
 <li>请求 TPOT 覆盖已观察到的生成段（含窗口就绪前的 decode），合计 TPS 只覆盖稳态窗口，两者时间口径不同。</li>
 </ul>
 <p>可单独汇总已有目录（无 manifest 时直接读取 <code>decode*.json</code>，无法验证计划缺失项）：</p>
-<pre><code class="language-bash">python3 benchmark/summarize.py logging/deepseek-v4.1-flash-vllm-tp8-pp1
+<pre><code class="language-bash">python3 benchmark/summarize.py logging/pro5000-deepseek-v4.1-flash-vllm-tp8-pp1
 python3 -m unittest discover -s benchmark -p 'test_*.py'
 </code></pre>
 <p>完整默认矩阵仅 decode 计量就有 60 分钟，加上预热、长输入 prefill、等待排空会更久。
