@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<title>DGX Station 测量明细 · AI 推理性能实测</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #17243a;
+  --muted: #506079;
+  --blue: #154ace;
+  --blue-hover: #1039a6;
+  --wash: #f0f6ff;
+  --line: #dce6f2;
+  --shadow: 0 2px 4px #17243a08, 0 8px 24px #1f45820a;
+  font-family: system-ui, -apple-system, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fcfdff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.6; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: var(--blue-hover); }
+:focus-visible { outline: 3px solid #165df7; outline-offset: 3px; }
+.skip { position: absolute; inset: .75rem auto auto .75rem; padding: .5rem; background: white; z-index: 1; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.wrap { width: min(1220px, calc(100% - 64px)); margin-inline: auto; }
+.site-header { background: white; border-bottom: 1px solid var(--line); }
+.header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font-size: .98rem; font-weight: 760; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; background: var(--blue); color: white; border-radius: 8px; width: 32px; height: 32px; }
+nav { display: flex; gap: 1.5rem; }
+nav a { text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 650; }
+main.wrap { padding-block: 32px 60px; }
+footer { background: white; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
+footer a { text-decoration: none; }
+.hero, .detail-hero {
+  padding: clamp(26px, 4.5vw, 58px);
+  border: 1px solid #d4e4ff;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #edf5ff, #f6faff 68%, white);
+  box-shadow: var(--shadow);
+}
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+.hero h1, .detail-hero h1, .poster h1 { font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.16; margin: 0; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero p { max-width: 34rem; margin: 1rem 0 1.35rem; color: var(--muted); }
+.hero-links { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button { display: inline-block; background: var(--blue); border: 1px solid var(--blue); color: white; border-radius: 9px; padding: .62rem .95rem; text-decoration: none; font-size: .9rem; font-weight: 700; }
+.button:hover { color: white; background: var(--blue-hover); }
+.button.secondary { background: white; color: var(--blue); border-color: #c9ddff; }
+.button.secondary:hover { background: #e6efff; }
+.hero-summary { display: grid; grid-template-columns: .85fr .85fr 1.65fr; margin: 0; gap: 4px; padding: 6px; background: #ffffffb8; border: 1px solid #d8e6fa; border-radius: 13px; }
+.hero-summary div { padding: .7rem clamp(.35rem, 1.1vw, 1rem); }
+.hero-summary div + div { border-left: 1px solid var(--line); }
+.hero-summary dt { font-size: .8rem; color: var(--muted); }
+.hero-summary dd { margin: .16rem 0 0; color: var(--blue); font-size: clamp(1rem, 2.2vw, 1.7rem); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+section + section { margin-top: 42px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin: 0 0 17px; }
+.section-heading h2, .section-heading h1 { margin: 0; line-height: 1.3; }
+.section-heading h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.section-heading p, .muted { color: var(--muted); font-size: .92rem; }
+.section-heading p { margin: .36rem 0 0; }
+.subtle-link { flex: none; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.subtle-link:hover { text-decoration: underline; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin: 0 0 18px; padding: 11px 15px; background: var(--wash); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: .88rem; }
+.filters label { display: flex; align-items: center; gap: .5rem; }
+.filters select { max-width: 100%; padding: .42rem .6rem; border: 1px solid #cbd9ee; border-radius: 7px; background: white; color: var(--ink); font: inherit; }
+.filters span { margin-inline-start: auto; }
+.report-grid, .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.report-card, .image-tile, .panel, .document {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.report-card { display: flex; flex-direction: column; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+.report-card:hover { border-color: #a6c5fc; box-shadow: 0 6px 22px #154ace12; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.badge { background: var(--blue); border-radius: 6px; padding: .12rem .52rem; color: white; font-weight: 750; letter-spacing: .03em; }
+.hardware { margin-top: .85rem; border-radius: 9px; border: 1px solid #d4e4ff; background: var(--wash); padding: .52rem .72rem; font-weight: 800; }
+.hardware span { color: var(--blue); margin-right: .25rem; }
+.report-card h3 { margin: .88rem 0 .15rem; line-height: 1.25; font-size: 1.07rem; overflow-wrap: anywhere; }
+.variant, .topology { margin: 0 0 .18rem; color: var(--muted); font-size: .84rem; }
+.topology { margin-bottom: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: auto 0 0; }
+.metrics div { background: var(--wash); border-radius: 8px; padding: .46rem .65rem; }
+.metrics dt { color: var(--muted); font-size: .76rem; }
+.metrics dd { color: var(--blue); margin: .08rem 0 0; font-size: clamp(.98rem, 1.65vw, 1.48rem); font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.22; }
+.units { margin: .5rem 0 .85rem; color: var(--muted); font-size: .74rem; }
+.card-link { display: flex; justify-content: space-between; color: var(--blue); text-decoration: none; padding: .46rem .7rem; border: 1px solid #d4e4ff; border-radius: 8px; font-weight: 750; font-size: .86rem; }
+.card-link:hover { background: var(--wash); }
+.notice { border: 1px solid var(--line); background: var(--wash); padding: 1rem; border-radius: 10px; }
+.gallery-heading { margin: 0 0 24px; }
+.image-tile { margin: 0; overflow: hidden; }
+.image-frame { display: block; aspect-ratio: 1.5; overflow: hidden; padding: .85rem; border-bottom: 1px solid var(--line); background: var(--wash); }
+.image-frame img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .18s; }
+.image-frame:hover img { transform: scale(1.025); }
+figcaption { padding: .65rem .9rem .85rem; }
+figcaption strong, figcaption span { display: block; }
+figcaption strong { font-size: .9rem; }
+figcaption span { color: var(--muted); font-size: .83rem; }
+.breadcrumbs { margin: 0 0 .75rem; font-size: .9rem; }
+.breadcrumbs a { text-decoration: none; font-weight: 650; }
+.detail-hero .card-meta { justify-content: start; gap: .8rem; margin-bottom: .8rem; }
+.detail-hero .detail-hardware, .poster .detail-hardware { color: var(--blue); font-weight: 750; margin: .75rem 0 0; }
+.detail-hero p, .poster p { margin: .25rem 0 .85rem; }
+.panel, .document { padding: clamp(15px, 3vw, 32px); }
+.snapshot { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: start; }
+h3 { margin: 0 0 .38rem; font-size: 1.03rem; }
+.snapshot > div { min-width: 0; }
+.snapshot p { margin: 0 0 .6rem; }
+.doc-list { margin: .45rem 0 0; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+.doc-list li { margin-block: .3rem; }
+.table-scroll { max-width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--line); margin: .45rem 0; }
+table { border-collapse: collapse; width: 100%; background: white; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #e8edf5; }
+tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+thead th { background: var(--wash); }
+.bars { padding: 0; margin: .55rem 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 2.8rem 1fr; align-items: start; padding: .21rem 0; font-size: .84rem; }
+.bar-lane { display: grid; grid-template-columns: minmax(0, 1fr) 6.7rem; align-items: center; gap: .55rem; font-variant-numeric: tabular-nums; }
+.bar-track { height: .62rem; border-radius: 5px; background: #eaf1fd; }
+.bar-fill { display: block; height: 100%; border-radius: 5px; background: #215adc; }
+.bar-fill.round-2 { background: #007c85; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .8rem; color: #174dc8; font-size: .82rem; }
+.chart-legend span + span { color: #006f76; }
+.kv-note { color: var(--muted); font-size: .88rem; }
+.document { min-width: 0; overflow-wrap: anywhere; }
+.document h1 { font-size: clamp(1.55rem, 3.5vw, 2.5rem); line-height: 1.25; margin: 0; }
+.document h2 { margin-block: 1.8rem .55rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); font-size: 1.3rem; }
+.document h3 { margin-top: 1.3rem; }
+.document table { min-width: min(100%, 32rem); }
+.document td { min-width: 4.1rem; }
+.document img { display: block; max-width: min(100%, 670px); height: auto; margin: .9rem auto; }
+.document blockquote { margin-inline: 0; border-left: 3px solid #b8d3ff; padding: .15rem .85rem; background: var(--wash); }
+.document pre { overflow: auto; padding: .7rem; border-radius: 8px; background: #f0f4fa; }
+.document code { font-family: ui-monospace, monospace; font-size: .9em; background: #f0f4fa; }
+.doc-toc { color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
+.doc-meta { font-size: .86rem; }
+.unavailable { color: var(--muted); }
+.archive-group { margin: 14px 0; }
+.archive-group:target { border-color: #7fa9f8; }
+summary { cursor: pointer; }
+.archive-group summary span { margin-left: .35rem; color: var(--muted); font-size: .85rem; }
+.poster-body { padding: clamp(10px, 4vw, 40px); background: #f0f6ff; }
+.poster { max-width: 960px; margin: 0 auto; background: linear-gradient(135deg, #f2f7ff, white); border: 1px solid #cddfff; border-radius: 20px; padding: clamp(18px, 4.3vw, 54px); }
+.poster h1 { font-size: clamp(1.45rem, 4vw, 2.8rem); }
+.poster .eyebrow { color: var(--blue); font-size: .85rem; font-weight: 750; margin-bottom: .65rem; }
+.poster-chart { margin: 1rem 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: clamp(12px, 2.6vw, 26px); }
+.poster .poster-note { margin: 0; color: var(--muted); font-size: .9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hardware-matrix { scroll-margin-top: 24px; }
+.matrix-legend, .matrix-note { color: var(--muted); font-size: .875rem; }
+.matrix-note { margin: .65rem 0 0; }
+.matrix-scroll { border-radius: 15px; box-shadow: var(--shadow); }
+.hardware-matrix { min-width: 960px; table-layout: fixed; font-size: .875rem; }
+.hardware-matrix th:first-child { width: 150px; }
+.hardware-matrix thead th { padding: .85rem; text-align: center; font-size: 1rem; }
+.hardware-matrix tbody th { padding: 1rem; background: #f8fbff; font-size: 1rem; }
+.hardware-matrix td { padding: .45rem; border-left: 1px solid #e8edf5; }
+.hardware-cell { display: flex; flex-direction: column; justify-content: center; gap: .45rem; min-height: 142px; padding: .85rem .7rem; border-radius: 10px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
+.hardware-cell strong { font-size: 1rem; }
+.hardware-cell > span:last-child { font-size: .875rem; }
+.hardware-cell.measured { color: var(--blue); background: #edf4ff; border-color: #d2e2fc; }
+.hardware-cell:hover { color: var(--blue-hover); background: #e6efff; border-color: #95b7f7; }
+.gpu-chips { display: grid; grid-template-columns: repeat(4, 17px); gap: 5px; min-height: 36px; align-content: center; }
+.gpu-chips span { width: 17px; height: 14px; border: 1px solid currentColor; border-radius: 3px; opacity: .6; box-shadow: inset 0 0 0 3px #ffffff70; }
+.measured .gpu-chips span { opacity: 1; background: #a9c8ff; }
+.hardware-performance { min-width: 1120px; font-size: .875rem; }
+.hardware-performance thead th { padding: 1rem .85rem; white-space: nowrap; }
+.hardware-performance td, .hardware-performance tbody th { padding: 1.1rem .85rem; vertical-align: top; }
+.hardware-performance tbody th { min-width: 235px; font-size: 1rem; }
+.hardware-performance tbody th a { text-decoration: none; }
+.hardware-performance tbody tr:hover { background: #f8fbff; }
+.hardware-performance small { display: block; margin-top: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted); line-height: 1.5; }
+.hardware-performance td strong { color: var(--blue); font-size: 1.25rem; white-space: nowrap; }
+.hardware-performance td time { white-space: nowrap; }
+.source-cell a { display: block; margin-bottom: .35rem; }
+.concurrency-cell { text-align: center; font-weight: 750; font-size: 1.1rem; }
+.missing-data { display: inline-block; padding: .15rem .5rem; border: 1px solid #e5d8bd; background: #fff8e9; color: #78541b; border-radius: 5px; white-space: nowrap; }
+.hardware-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
+.performance-method { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+.performance-method p { color: var(--muted); font-size: .875rem; margin: .65rem 0 0; }
+.model-performance { min-width: 1090px; table-layout: fixed; font-size: .875rem; }
+.model-performance th, .model-performance td { padding: 1rem .75rem; vertical-align: middle; }
+.model-performance thead th { text-align: center; border-right: 1px solid var(--line); }
+.model-performance thead th:first-child { position: sticky; left: 0; z-index: 2; width: 250px; text-align: left; }
+.model-performance .vendor th { background: #e8effa; color: #243f68; text-align: left; }
+.precision-chip { display: inline-block; padding: .1em .5em; border-radius: 1em; background: #dce8fa; color: #24446d; font-size: .75rem; }
+.matrix-metrics + .matrix-metrics { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .6rem; }
+.model-performance tbody th { position: sticky; left: 0; z-index: 1; background: white; font-size: 1rem; overflow-wrap: anywhere; box-shadow: 1px 0 var(--line); }
+.model-performance tbody th > a { color: var(--ink); text-decoration: none; }
+.model-performance tbody th a:hover { color: var(--blue); text-decoration: underline; }
+.model-performance td { text-align: center; border-left: 1px solid #e8edf5; }
+.model-performance small { display: block; margin-top: .35rem; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.model-performance .matrix-measured { background: #f3f7ff; }
+.matrix-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: center; }
+.matrix-metrics > * + * { border-left: 1px solid #d4e2f8; }
+.matrix-result { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding-block: .25rem; text-decoration: none; border-radius: 6px; }
+.matrix-result:hover strong, .matrix-precision a:hover { text-decoration: underline; }
+.matrix-result strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.matrix-result small { margin-top: 0; }
+.matrix-precision a { font-weight: 650; text-decoration: none; }
+.matrix-missing { color: var(--muted); font-size: 1.15rem; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-summary { max-width: 28rem; }
+  .report-grid, .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-inner { min-height: 60px; gap: .5rem; }
+  .brand { font-size: .87rem; gap: .4rem; }
+  .brand-mark { width: 26px; height: 26px; }
+  nav { gap: .65rem; }
+  nav a { font-size: .78rem; }
+  .header-inner { flex-wrap: wrap; padding-block: .6rem; }
+  nav { flex-wrap: wrap; }
+  .model-performance thead th:first-child { width: 190px; }
+  main.wrap { padding-block: 18px 38px; }
+  .hero-summary dd { font-size: 1rem; }
+  .report-grid, .gallery, .snapshot { grid-template-columns: 1fr; }
+  .metrics dd { font-size: 1.3rem; }
+  .section-heading { align-items: start; flex-wrap: wrap; }
+  .filters span { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
+<article class="document"><h1>DGX Station 测量明细</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#a0">A0</a></li><li><a href="#a2">A2</a></li><li><a href="#a4">A4</a></li><li><a href="#a6">A6</a></li><li><a href="#a3-perf">A3-perf</a></li><li><a href="#b0-perf">B0-perf</a></li><li><a href="#a3-peak">A3-peak</a></li><li><a href="#b0-peak">B0-peak</a></li><li><a href="#b1-14">B1-14</a></li><li><a href="#b2-14">B2-14</a></li><li><a href="#b3-14">B3-14</a></li><li><a href="#b2-15">B2-15</a></li><li><a href="#b3-15">B3-15</a></li><li><a href="#b4-15">B4-15</a></li><li><a href="#b6-15">B6-15</a></li><li><a href="#b64">B64</a></li><li><a href="#b256-0">B256-0</a></li><li><a href="#b256-1k">B256-1k</a></li><li><a href="#b256-4k">B256-4k</a></li><li><a href="#b256-8k">B256-8k</a></li><li><a href="#b256-32k">B256-32k</a></li><li><a href="#gb300-peak">gb300-peak</a></li><li><a href="#gb300">gb300</a></li><li><a href="#pro6000">pro6000</a></li><li><a href="#gb10">gb10</a></li><li><a href="#gb10-peak">gb10-peak</a></li><li><a href="#pro6000-peak">pro6000-peak</a></li><li><a href="#tp2">TP2</a></li><li><a href="#tp8">TP8</a></li><li><a href="#tp6">TP6</a></li></ul></details>
+<p>每格为整机 / 单路 tok/s，取各轮中位数。† 表示至少一轮未通过检查，仅留作诊断。空档用 — 表示。C 为目标并发。</p>
+<p>A 表示 DeepSeek-V4.1-Flash，B 表示 DeepSeek-V4-Flash-0731。数字通常为 MTP 长度，0 表示关闭。B64 和 B256 分别代表 MTP=3 的 64、256 槽阶梯。B 后缀 14、15 表示 12 月的测试日期。gb300、pro6000、gb10 是 Qwen3.6，gb300-peak 为三轮并发阶梯。</p>
+<h2 id="a0">A0</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">82.82 / 83.06</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">110.93 / 55.74</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">145.20 / 36.70</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">190.25 / 24.41</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">243.31 / 16.01</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">286.25 / 12.66</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">82.70 / 82.69</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">112.40 / 56.39</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">145.52 / 36.71</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">187.25 / 23.86</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">243.15 / 15.70</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">291.68 / 12.65</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">82.38 / 82.36</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">111.52 / 55.66</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">144.05 / 36.28</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">185.59 / 23.54</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">243.37 / 15.75</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">289.25 / 12.55</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">82.11 / 82.08</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">110.68 / 55.29</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">144.91 / 36.45</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">189.02 / 24.09</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">247.25 / 15.95</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">291.55 / 12.61</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">81.84 / 81.83</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">109.87 / 54.89</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">145.28 / 36.53</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">185.10 / 23.59</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">245.04 / 15.91</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">290.16 / 12.65</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a2">A2</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">93.43 / 93.55</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">192.74 / 25.11</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">307.38 / 13.84</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a4">A4</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">81.71 / 82.27</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">168.05 / 21.99</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">267.71 / 12.19</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a6">A6</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">69.98 / 70.21</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">140.73 / 19.05</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">224.96 / 10.39</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a3-perf">A3-perf</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">88.43 / 96.36</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">184.23 / 24.53</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">294.33 / 13.15</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b0-perf">B0-perf</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">176.94 / 180.17</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">962.40 / 123.57 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target, underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2086.42 / 93.05 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target, underfilled=True</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a3-peak">A3-peak</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">91.78 / 96.17</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">110.51 / 57.36</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">144.87 / 37.80</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">184.28 / 24.54</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">214.42 / 20.28</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">236.33 / 17.18</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">268.18 / 14.73</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">291.17 / 13.05</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b0-peak">B0-peak</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">176.98 / 180.17</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">318.53 / 165.66 †</td>
+<td style="text-align: right;">1 / 3</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">559.36 / 143.67</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">965.63 / 124.08 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target, underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1305.66 / 111.45 †</td>
+<td style="text-align: right;">2 / 3</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1586.79 / 101.04 †</td>
+<td style="text-align: right;">1 / 3</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1835.56 / 94.07 †</td>
+<td style="text-align: right;">2 / 3</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2079.30 / 93.86 †</td>
+<td style="text-align: right;">1 / 3</td>
+<td>underfilled=True</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b1-14">B1-14</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">245.63 / 253.57</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b2-14">B2-14</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">294.85 / 305.28 †</td>
+<td style="text-align: right;">1 / 3</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b3-14">B3-14</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">308.77 / 322.35 †</td>
+<td style="text-align: right;">1 / 3</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b2-15">B2-15</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">295.17 / 304.92</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b3-15">B3-15</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">309.92 / 322.38 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b4-15">B4-15</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">305.91 / 320.84</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b6-15">B6-15</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">291.88 / 304.55</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b64">B64</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">309.53 / 322.31 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">506.88 / 264.20</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">813.36 / 211.35 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1254.05 / 162.62 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1640.28 / 141.38 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1922.60 / 126.40</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2460.71 / 106.14</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2750.09 / 95.45 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">3645.75 / 81.96 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4235.80 / 72.31 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b256-0">B256-0</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">310.14 / 322.79 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">507.17 / 264.42</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">819.82 / 213.94</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1256.09 / 164.32 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1626.97 / 140.61 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1941.34 / 126.06 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2443.53 / 107.92</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2870.11 / 95.30 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">3678.01 / 82.40</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4479.21 / 75.85</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">5454.00 / 61.60 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">7017.75 / 58.12</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">7729.88 / 50.73</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">9244.01 / 50.84</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">10604.99 / 44.31</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b256-1k">B256-1k</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">310.53 / 336.44</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">523.94 / 273.88</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">829.01 / 217.14 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1278.59 / 167.31 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1595.12 / 139.61</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1920.46 / 126.73 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2466.30 / 109.02</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2884.80 / 96.52</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">3682.37 / 80.77</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4563.35 / 75.93</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">5649.32 / 61.52</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">6773.79 / 56.12</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">7325.36 / 47.36</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">8425.52 / 45.96</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>1K</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">10056.37 / 41.32 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b256-4k">B256-4k</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">303.83 / 326.71 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">487.95 / 257.77</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">781.80 / 207.29</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1165.73 / 154.16 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1462.79 / 129.21 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1701.04 / 113.27</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2080.42 / 92.84</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2381.90 / 78.14 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">2761.94 / 62.42 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">3282.58 / 56.63 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">3633.48 / 41.33 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">3850.20 / 33.47 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">4082.89 / 26.78 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">4417.29 / 25.36 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">4945.10 / 21.06 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b256-8k">B256-8k</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">299.17 / 337.71 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">472.63 / 265.08</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">694.68 / 190.54</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1010.50 / 135.93 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1199.96 / 108.21 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1388.91 / 95.82 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">1613.44 / 77.24 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1743.29 / 60.49 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">1902.88 / 44.80 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">2226.18 / 39.63 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">2260.71 / 27.00 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">2718.56 / 23.11 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">2721.99 / 18.03 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">2904.71 / 15.96 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True; warmup_timed_out=True</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">2894.53 / 15.77 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b256-32k">B256-32k</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">231.17 / 328.37</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">335.82 / 219.50</td>
+<td style="text-align: right;">1 / 1</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">430.17 / 137.60 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">527.14 / 81.91 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">579.06 / 54.07 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">600.60 / 44.47 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">574.59 / 28.28 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">665.68 / 24.46 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">753.61 / 17.86 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">763.17 / 15.42 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">759.52 / 15.49 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">739.01 / 15.46 †</td>
+<td style="text-align: right;">0 / 1</td>
+<td>capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gb300-peak">gb300-peak</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">621.53 / 624.72</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1107.09 / 552.31</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1899.74 / 483.69</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3181.49 / 400.52</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4907.05 / 309.67</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">7326.24 / 233.85</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">8768.44 / 185.05</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">10605.74 / 168.48</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">12260.78 / 129.93</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">13202.79 / 105.56</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">571.84 / 598.68 †</td>
+<td style="text-align: right;">2 / 3</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1007.11 / 521.32</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1693.64 / 430.22 †</td>
+<td style="text-align: right;">2 / 3</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2555.46 / 319.68 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>capacity_limited=True, capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3791.87 / 181.17 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">6319.53 / 164.62</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">7324.26 / 117.68</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">8521.13 / 96.89</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">9272.25 / 64.53</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">9933.76 / 48.93</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gb300">gb300</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">624.94 / 626.75</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1103.90 / 555.03</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1915.09 / 486.15</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3185.92 / 400.91 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>num_errors=8; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4935.12 / 310.93</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">7325.54 / 234.77 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>num_errors=32; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">622.52 / 630.23</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1109.39 / 561.36 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1870.01 / 483.56</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3080.30 / 390.65</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4619.08 / 287.67</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">7335.15 / 226.50</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">586.71 / 617.06</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">986.97 / 521.68 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1700.13 / 434.08</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2532.48 / 319.32 †</td>
+<td style="text-align: right;">1 / 5</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3779.15 / 178.89 †</td>
+<td style="text-align: right;">1 / 5</td>
+<td>capacity_limited=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">6329.81 / 164.26</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">493.99 / 541.00 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">768.67 / 425.49 †</td>
+<td style="text-align: right;">1 / 5</td>
+<td>capacity_limited=True, capacity_limited=True; underfilled=True, underfilled=True</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1062.61 / 265.56 †</td>
+<td style="text-align: right;">1 / 5</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1831.71 / 166.70 †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3303.25 / 148.42</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">4290.58 / 79.20</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">401.55 / 493.52</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">529.70 / 333.04 †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">944.98 / 203.23 †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>capacity_limited=True; underfilled=True, capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1816.45 / 164.07 †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>capacity_limited=True; underfilled=True</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2507.59 / 88.49</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3083.26 / 43.57</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pro6000">pro6000</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">327.97 / 326.94</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">614.70 / 305.24</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1030.26 / 261.11</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1603.39 / 202.59 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>num_errors=8; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2420.39 / 153.87</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3459.94 / 111.21</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">328.03 / 330.03</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">602.49 / 304.84 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1015.35 / 258.81</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1585.02 / 199.76</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2354.85 / 147.25</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3387.02 / 103.78</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">305.11 / 322.94</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">540.20 / 275.80 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>underfilled=True</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">949.27 / 228.23</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1368.68 / 155.49 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>num_errors=8; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target; observed input outside exact-target tolerance</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1937.05 / 99.66</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2553.19 / 56.07</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">289.44 / 290.57</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">472.98 / 212.50</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">702.53 / 129.93</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">930.90 / 66.28</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1161.89 / 30.46</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1338.20 / 13.43</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">256.71 / 257.29 †</td>
+<td style="text-align: right;">4 / 5</td>
+<td>effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">393.80 / 149.07</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">540.02 / 72.67</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">658.14 / 30.05</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">760.08 / 12.16</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gb10">gb10</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">105.49 / 106.94</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">164.44 / 84.29</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">243.77 / 62.38</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">351.23 / 45.23</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">490.51 / 32.06</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">658.90 / 21.93</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">99.47 / 100.70</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">162.58 / 82.05</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">229.71 / 58.06</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">319.07 / 40.01</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">400.06 / 24.28</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">442.73 / 12.60</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">65.70 / 66.01</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">109.30 / 52.42</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">138.67 / 30.42</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">178.06 / 16.70</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">153.56 / 6.21</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">108.36 / 2.36</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">31.62 / 32.18</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">53.80 / 20.77</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">58.14 / 8.39</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67.18 / 3.50</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">18.10 / 18.52</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">31.34 / 10.39</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">34.52 / 3.76</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 5</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gb10-peak">gb10-peak</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">102.71 / 106.08</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">171.28 / 86.07</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">246.70 / 62.96</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">350.12 / 45.00</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">493.76 / 32.27</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">665.07 / 22.17</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">763.47 / 17.10</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">833.09 / 14.06</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">-4.00 / 0.00 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>num_errors=32; failure_reason=ReadTimeout; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">-3.00 / 0.00 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>num_errors=128; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target, num_errors=64; failure_reason=ReadTimeout; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">62.24 / 63.95</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">110.68 / 52.36</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">138.09 / 30.47</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">175.91 / 16.72</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">153.83 / 6.21</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">107.95 / 2.32</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">-4.00 / 0.00 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>num_errors=4; failure_reason=ReadTimeout; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target; observed input outside exact-target tolerance</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pro6000-peak">pro6000-peak</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">325.51 / 324.19</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">609.36 / 301.97</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1024.81 / 259.53</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1614.12 / 204.13</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2418.27 / 153.61</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">3456.50 / 110.51</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">4087.87 / 87.51</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">4668.41 / 74.72</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">5218.25 / 55.82</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">5742.15 / 46.19</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">304.95 / 322.87</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">532.89 / 272.52</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">931.73 / 224.99</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1364.32 / 154.94</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1941.77 / 99.94</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">2565.32 / 56.27</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">2855.99 / 37.67</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">3107.10 / 28.34</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">-3.00 / 0.00 †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target, num_errors=96; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target; observed input outside exact-target tolerance</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">— / — †</td>
+<td style="text-align: right;">0 / 3</td>
+<td>missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency</td>
+</tr>
+</tbody>
+</table></div>
+<p>TP2 和 TP8 两组旧版 JSON按原报告取通过检查的样本中位数，分母包含剔除的样本。</p>
+<h2 id="tp2">TP2</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">182.12 / 181.97</td>
+<td style="text-align: right;">6 / 6</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">270.56 / 135.71</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">396.12 / 100.46</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">598.27 / 75.48</td>
+<td style="text-align: right;">4 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">191.44 / 203.70</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">269.38 / 136.16</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">408.44 / 106.65</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>8K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">606.93 / 81.03</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">184.46 / 187.11</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">268.31 / 137.73</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">402.19 / 103.03</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">591.39 / 78.19</td>
+<td style="text-align: right;">1 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">172.41 / 174.91</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">251.03 / 128.21</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>128K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">370.87 / 101.54</td>
+<td style="text-align: right;">2 / 2</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">159.01 / 167.00</td>
+<td style="text-align: right;">4 / 4</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>256K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">344.77 / 88.67</td>
+<td style="text-align: right;">2 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>512K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">164.99 / 169.29</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tp8">TP8</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">203.04 / 203.38</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">343.04 / 170.19</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">469.62 / 119.31</td>
+<td style="text-align: right;">4 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">644.93 / 81.78</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">799.09 / 51.46</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1260.11 / 40.56</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">197.73 / 199.39</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">335.40 / 170.40</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">465.42 / 116.84</td>
+<td style="text-align: right;">4 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">649.25 / 82.81</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">804.27 / 51.63</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>4K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1253.94 / 40.17</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">200.32 / 200.03</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">339.84 / 169.05</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">466.54 / 117.28</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">643.01 / 81.59</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">792.88 / 50.94</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>32K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1236.05 / 39.63</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>119K</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">201.41 / 200.14</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>119K</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">333.67 / 165.85</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>119K</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">459.30 / 116.05</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>119K</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">626.50 / 80.56</td>
+<td style="text-align: right;">4 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>119K</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">764.41 / 49.27</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>119K</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1187.20 / 38.41</td>
+<td style="text-align: right;">5 / 5</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tp6">TP6</h2>
+<p><span class="unavailable" title="该附件未收录于静态站">部署</span> · <span class="unavailable" title="该附件未收录于静态站">样本</span></p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">并发</th>
+<th style="text-align: right;">整机 / 单路</th>
+<th style="text-align: right;">有效轮 / 总轮</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">197.94 / 197.91</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">288.84 / 142.61</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">418.44 / 104.47</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">590.80 / 74.20</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">812.06 / 52.03</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1290.61 / 40.93</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">1517.73 / 32.26</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">1710.64 / 27.29</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">1857.03 / 19.62</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">1781.33 / 14.02</td>
+<td style="text-align: right;">3 / 3</td>
+<td>ok</td>
+</tr>
+</tbody>
+</table></div></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>

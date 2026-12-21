@@ -1,0 +1,3567 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>card.json</title><h1>card.json</h1><a download="card.json">下载原文件</a><pre>{
+  &quot;speedLimit&quot;: {
+    &quot;gb300&quot;: {
+      &quot;4k&quot;: 32,
+      &quot;32k&quot;: 128
+    },
+    &quot;B256-0&quot;: {
+      &quot;4k&quot;: 256,
+      &quot;32k&quot;: 32
+    },
+    &quot;A0&quot;: {
+      &quot;4k&quot;: 8,
+      &quot;32k&quot;: 8
+    }
+  },
+  &quot;sla&quot;: {
+    &quot;gb300&quot;: {
+      &quot;4k&quot;: 32,
+      &quot;32k&quot;: 128
+    },
+    &quot;B256-0&quot;: {
+      &quot;4k&quot;: 24,
+      &quot;32k&quot;: 2
+    },
+    &quot;A0&quot;: {
+      &quot;4k&quot;: 8,
+      &quot;32k&quot;: 8
+    }
+  },
+  &quot;threshold&quot;: 20,
+  &quot;theme&quot;: &quot;minimal&quot;,
+  &quot;title&quot;: &quot;DGX Station 单机推理实测&quot;,
+  &quot;date&quot;: &quot;2026.12.15&quot;,
+  &quot;runs&quot;: {
+    &quot;A0&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 82.82,
+          &quot;user&quot;: 83.06,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 110.93,
+          &quot;user&quot;: 55.74,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 145.2,
+          &quot;user&quot;: 36.7,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 190.25,
+          &quot;user&quot;: 24.41,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 243.31,
+          &quot;user&quot;: 16.01,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 286.25,
+          &quot;user&quot;: 12.66,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;4k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 82.7,
+          &quot;user&quot;: 82.69,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 112.4,
+          &quot;user&quot;: 56.39,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 145.52,
+          &quot;user&quot;: 36.71,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 187.25,
+          &quot;user&quot;: 23.86,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 243.15,
+          &quot;user&quot;: 15.7,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 291.68,
+          &quot;user&quot;: 12.65,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 82.38,
+          &quot;user&quot;: 82.36,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 111.52,
+          &quot;user&quot;: 55.66,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 144.05,
+          &quot;user&quot;: 36.28,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 185.59,
+          &quot;user&quot;: 23.54,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 243.37,
+          &quot;user&quot;: 15.75,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 289.25,
+          &quot;user&quot;: 12.55,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;128k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 82.11,
+          &quot;user&quot;: 82.08,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 110.68,
+          &quot;user&quot;: 55.29,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 144.91,
+          &quot;user&quot;: 36.45,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 189.02,
+          &quot;user&quot;: 24.09,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 247.25,
+          &quot;user&quot;: 15.95,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 291.55,
+          &quot;user&quot;: 12.61,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;256k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 81.84,
+          &quot;user&quot;: 81.83,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 109.87,
+          &quot;user&quot;: 54.89,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 145.28,
+          &quot;user&quot;: 36.53,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 185.1,
+          &quot;user&quot;: 23.59,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 245.04,
+          &quot;user&quot;: 15.91,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 290.16,
+          &quot;user&quot;: 12.65,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      }
+    },
+    &quot;A2&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 93.43,
+          &quot;user&quot;: 93.55,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 192.74,
+          &quot;user&quot;: 25.11,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 307.38,
+          &quot;user&quot;: 13.84,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      }
+    },
+    &quot;A4&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 81.71,
+          &quot;user&quot;: 82.27,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 168.05,
+          &quot;user&quot;: 21.99,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 267.71,
+          &quot;user&quot;: 12.19,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      }
+    },
+    &quot;A6&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 69.98,
+          &quot;user&quot;: 70.21,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 140.73,
+          &quot;user&quot;: 19.05,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 224.96,
+          &quot;user&quot;: 10.39,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      }
+    },
+    &quot;A3-perf&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 88.43,
+          &quot;user&quot;: 96.36,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 184.23,
+          &quot;user&quot;: 24.53,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 294.33,
+          &quot;user&quot;: 13.15,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      }
+    },
+    &quot;B0-perf&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 176.94,
+          &quot;user&quot;: 180.17,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 962.4,
+          &quot;user&quot;: 123.57,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target&quot;,
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2086.42,
+          &quot;user&quot;: 93.05,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target&quot;,
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;A3-peak&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 91.78,
+          &quot;user&quot;: 96.17,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 110.51,
+          &quot;user&quot;: 57.36,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 144.87,
+          &quot;user&quot;: 37.8,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 184.28,
+          &quot;user&quot;: 24.54,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 214.42,
+          &quot;user&quot;: 20.28,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 236.33,
+          &quot;user&quot;: 17.18,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;20&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 268.18,
+          &quot;user&quot;: 14.73,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 291.17,
+          &quot;user&quot;: 13.05,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      }
+    },
+    &quot;B0-peak&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 176.98,
+          &quot;user&quot;: 180.17,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 318.53,
+          &quot;user&quot;: 165.66,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 559.36,
+          &quot;user&quot;: 143.67,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 965.63,
+          &quot;user&quot;: 124.08,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target&quot;,
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1305.66,
+          &quot;user&quot;: 111.45,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 2
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1586.79,
+          &quot;user&quot;: 101.04,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        },
+        &quot;20&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1835.56,
+          &quot;user&quot;: 94.07,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 2
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2079.3,
+          &quot;user&quot;: 93.86,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B1-14&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 245.63,
+          &quot;user&quot;: 253.57,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      }
+    },
+    &quot;B2-14&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 294.85,
+          &quot;user&quot;: 305.28,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B3-14&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 308.77,
+          &quot;user&quot;: 322.35,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B2-15&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 295.17,
+          &quot;user&quot;: 304.92,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B3-15&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 309.92,
+          &quot;user&quot;: 322.38,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;B4-15&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 305.91,
+          &quot;user&quot;: 320.84,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B6-15&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 291.88,
+          &quot;user&quot;: 304.55,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B64&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 309.53,
+          &quot;user&quot;: 322.31,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 506.88,
+          &quot;user&quot;: 264.2,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 813.36,
+          &quot;user&quot;: 211.35,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1254.05,
+          &quot;user&quot;: 162.62,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1640.28,
+          &quot;user&quot;: 141.38,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1922.6,
+          &quot;user&quot;: 126.4,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2460.71,
+          &quot;user&quot;: 106.14,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2750.09,
+          &quot;user&quot;: 95.45,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 3645.75,
+          &quot;user&quot;: 81.96,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 4235.8,
+          &quot;user&quot;: 72.31,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;B256-0&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 310.14,
+          &quot;user&quot;: 322.79,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 507.17,
+          &quot;user&quot;: 264.42,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 819.82,
+          &quot;user&quot;: 213.94,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1256.09,
+          &quot;user&quot;: 164.32,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1626.97,
+          &quot;user&quot;: 140.61,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1941.34,
+          &quot;user&quot;: 126.06,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2443.53,
+          &quot;user&quot;: 107.92,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2870.11,
+          &quot;user&quot;: 95.3,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 3678.01,
+          &quot;user&quot;: 82.4,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 4479.21,
+          &quot;user&quot;: 75.85,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 5454.0,
+          &quot;user&quot;: 61.6,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 7017.75,
+          &quot;user&quot;: 58.12,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;160&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 7729.88,
+          &quot;user&quot;: 50.73,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;192&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 9244.01,
+          &quot;user&quot;: 50.84,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;256&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 10604.99,
+          &quot;user&quot;: 44.31,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        }
+      }
+    },
+    &quot;B256-1k&quot;: {
+      &quot;1k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 310.53,
+          &quot;user&quot;: 336.44,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 523.94,
+          &quot;user&quot;: 273.88,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 829.01,
+          &quot;user&quot;: 217.14,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 1278.59,
+          &quot;user&quot;: 167.31,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 1595.12,
+          &quot;user&quot;: 139.61,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 1920.46,
+          &quot;user&quot;: 126.73,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 2466.3,
+          &quot;user&quot;: 109.02,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 2884.8,
+          &quot;user&quot;: 96.52,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 3682.37,
+          &quot;user&quot;: 80.77,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 4563.35,
+          &quot;user&quot;: 75.93,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 5649.32,
+          &quot;user&quot;: 61.52,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 6773.79,
+          &quot;user&quot;: 56.12,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;160&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 7325.36,
+          &quot;user&quot;: 47.36,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;192&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 8425.52,
+          &quot;user&quot;: 45.96,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;256&quot;: {
+          &quot;context&quot;: 1024,
+          &quot;total&quot;: 10056.37,
+          &quot;user&quot;: 41.32,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;B256-4k&quot;: {
+      &quot;4k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 303.83,
+          &quot;user&quot;: 326.71,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 487.95,
+          &quot;user&quot;: 257.77,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 781.8,
+          &quot;user&quot;: 207.29,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1165.73,
+          &quot;user&quot;: 154.16,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1462.79,
+          &quot;user&quot;: 129.21,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1701.04,
+          &quot;user&quot;: 113.27,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 2080.42,
+          &quot;user&quot;: 92.84,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 2381.9,
+          &quot;user&quot;: 78.14,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 2761.94,
+          &quot;user&quot;: 62.42,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 3282.58,
+          &quot;user&quot;: 56.63,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 3633.48,
+          &quot;user&quot;: 41.33,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 3850.2,
+          &quot;user&quot;: 33.47,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;160&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 4082.89,
+          &quot;user&quot;: 26.78,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;192&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 4417.29,
+          &quot;user&quot;: 25.36,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;256&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 4945.1,
+          &quot;user&quot;: 21.06,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;B256-8k&quot;: {
+      &quot;8k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 299.17,
+          &quot;user&quot;: 337.71,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 472.63,
+          &quot;user&quot;: 265.08,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 694.68,
+          &quot;user&quot;: 190.54,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 1010.5,
+          &quot;user&quot;: 135.93,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 1199.96,
+          &quot;user&quot;: 108.21,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 1388.91,
+          &quot;user&quot;: 95.82,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 1613.44,
+          &quot;user&quot;: 77.24,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 1743.29,
+          &quot;user&quot;: 60.49,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 1902.88,
+          &quot;user&quot;: 44.8,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 2226.18,
+          &quot;user&quot;: 39.63,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 2260.71,
+          &quot;user&quot;: 27.0,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 2718.56,
+          &quot;user&quot;: 23.11,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;160&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 2721.99,
+          &quot;user&quot;: 18.03,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;192&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 2904.71,
+          &quot;user&quot;: 15.96,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; warmup_timed_out=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;256&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 2894.53,
+          &quot;user&quot;: 15.77,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;B256-32k&quot;: {
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 231.17,
+          &quot;user&quot;: 328.37,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 335.82,
+          &quot;user&quot;: 219.5,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 430.17,
+          &quot;user&quot;: 137.6,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 527.14,
+          &quot;user&quot;: 81.91,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;12&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 579.06,
+          &quot;user&quot;: 54.07,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 600.6,
+          &quot;user&quot;: 44.47,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;24&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 574.59,
+          &quot;user&quot;: 28.28,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 665.68,
+          &quot;user&quot;: 24.46,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 753.61,
+          &quot;user&quot;: 17.86,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 763.17,
+          &quot;user&quot;: 15.42,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 759.52,
+          &quot;user&quot;: 15.49,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 739.01,
+          &quot;user&quot;: 15.46,
+          &quot;rounds&quot;: 1,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;gb300-peak&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 621.53,
+          &quot;user&quot;: 624.72,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1107.09,
+          &quot;user&quot;: 552.31,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1899.74,
+          &quot;user&quot;: 483.69,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 3181.49,
+          &quot;user&quot;: 400.52,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 4907.05,
+          &quot;user&quot;: 309.67,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 7326.24,
+          &quot;user&quot;: 233.85,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 8768.44,
+          &quot;user&quot;: 185.05,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 10605.74,
+          &quot;user&quot;: 168.48,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 12260.78,
+          &quot;user&quot;: 129.93,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 13202.79,
+          &quot;user&quot;: 105.56,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 571.84,
+          &quot;user&quot;: 598.68,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 2
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1007.11,
+          &quot;user&quot;: 521.32,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1693.64,
+          &quot;user&quot;: 430.22,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 2
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 2555.46,
+          &quot;user&quot;: 319.68,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;,
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 3791.87,
+          &quot;user&quot;: 181.17,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 6319.53,
+          &quot;user&quot;: 164.62,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 7324.26,
+          &quot;user&quot;: 117.68,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 8521.13,
+          &quot;user&quot;: 96.89,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 9272.25,
+          &quot;user&quot;: 64.53,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 9933.76,
+          &quot;user&quot;: 48.93,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      }
+    },
+    &quot;gb300&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 624.94,
+          &quot;user&quot;: 626.75,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1103.9,
+          &quot;user&quot;: 555.03,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1915.09,
+          &quot;user&quot;: 486.15,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 3185.92,
+          &quot;user&quot;: 400.91,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;num_errors=8; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 4935.12,
+          &quot;user&quot;: 310.93,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 7325.54,
+          &quot;user&quot;: 234.77,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;num_errors=32; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 4
+        }
+      },
+      &quot;4k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 622.52,
+          &quot;user&quot;: 630.23,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1109.39,
+          &quot;user&quot;: 561.36,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1870.01,
+          &quot;user&quot;: 483.56,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 3080.3,
+          &quot;user&quot;: 390.65,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 4619.08,
+          &quot;user&quot;: 287.67,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 7335.15,
+          &quot;user&quot;: 226.5,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 586.71,
+          &quot;user&quot;: 617.06,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 986.97,
+          &quot;user&quot;: 521.68,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1700.13,
+          &quot;user&quot;: 434.08,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 2532.48,
+          &quot;user&quot;: 319.32,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 3779.15,
+          &quot;user&quot;: 178.89,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 6329.81,
+          &quot;user&quot;: 164.26,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;128k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 493.99,
+          &quot;user&quot;: 541.0,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 768.67,
+          &quot;user&quot;: 425.49,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True&quot;,
+            &quot;capacity_limited=True; underfilled=True&quot;,
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 1062.61,
+          &quot;user&quot;: 265.56,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 1
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 1831.71,
+          &quot;user&quot;: 166.7,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 3303.25,
+          &quot;user&quot;: 148.42,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 4290.58,
+          &quot;user&quot;: 79.2,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;256k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 401.55,
+          &quot;user&quot;: 493.52,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 529.7,
+          &quot;user&quot;: 333.04,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 944.98,
+          &quot;user&quot;: 203.23,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;,
+            &quot;capacity_limited=True; underfilled=True; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 1816.45,
+          &quot;user&quot;: 164.07,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 2507.59,
+          &quot;user&quot;: 88.49,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 3083.26,
+          &quot;user&quot;: 43.57,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      }
+    },
+    &quot;pro6000&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 327.97,
+          &quot;user&quot;: 326.94,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 614.7,
+          &quot;user&quot;: 305.24,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1030.26,
+          &quot;user&quot;: 261.11,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1603.39,
+          &quot;user&quot;: 202.59,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;num_errors=8; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2420.39,
+          &quot;user&quot;: 153.87,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 3459.94,
+          &quot;user&quot;: 111.21,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;4k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 328.03,
+          &quot;user&quot;: 330.03,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 602.49,
+          &quot;user&quot;: 304.84,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1015.35,
+          &quot;user&quot;: 258.81,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1585.02,
+          &quot;user&quot;: 199.76,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 2354.85,
+          &quot;user&quot;: 147.25,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 3387.02,
+          &quot;user&quot;: 103.78,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 305.11,
+          &quot;user&quot;: 322.94,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 540.2,
+          &quot;user&quot;: 275.8,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;underfilled=True&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 949.27,
+          &quot;user&quot;: 228.23,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1368.68,
+          &quot;user&quot;: 155.49,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;num_errors=8; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target; observed input outside exact-target tolerance&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1937.05,
+          &quot;user&quot;: 99.66,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 2553.19,
+          &quot;user&quot;: 56.07,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;128k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 289.44,
+          &quot;user&quot;: 290.57,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 472.98,
+          &quot;user&quot;: 212.5,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 702.53,
+          &quot;user&quot;: 129.93,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 930.9,
+          &quot;user&quot;: 66.28,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 1161.89,
+          &quot;user&quot;: 30.46,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 1338.2,
+          &quot;user&quot;: 13.43,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;256k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 256.71,
+          &quot;user&quot;: 257.29,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 4
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 393.8,
+          &quot;user&quot;: 149.07,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 540.02,
+          &quot;user&quot;: 72.67,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 658.14,
+          &quot;user&quot;: 30.05,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 760.08,
+          &quot;user&quot;: 12.16,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;gb10&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 105.49,
+          &quot;user&quot;: 106.94,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 164.44,
+          &quot;user&quot;: 84.29,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 243.77,
+          &quot;user&quot;: 62.38,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 351.23,
+          &quot;user&quot;: 45.23,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 490.51,
+          &quot;user&quot;: 32.06,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 658.9,
+          &quot;user&quot;: 21.93,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;4k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 99.47,
+          &quot;user&quot;: 100.7,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 162.58,
+          &quot;user&quot;: 82.05,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 229.71,
+          &quot;user&quot;: 58.06,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 319.07,
+          &quot;user&quot;: 40.01,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 400.06,
+          &quot;user&quot;: 24.28,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 442.73,
+          &quot;user&quot;: 12.6,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 65.7,
+          &quot;user&quot;: 66.01,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 109.3,
+          &quot;user&quot;: 52.42,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 138.67,
+          &quot;user&quot;: 30.42,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 178.06,
+          &quot;user&quot;: 16.7,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 153.56,
+          &quot;user&quot;: 6.21,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 108.36,
+          &quot;user&quot;: 2.36,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        }
+      },
+      &quot;128k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 31.62,
+          &quot;user&quot;: 32.18,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 53.8,
+          &quot;user&quot;: 20.77,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 58.14,
+          &quot;user&quot;: 8.39,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 67.18,
+          &quot;user&quot;: 3.5,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      },
+      &quot;256k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 18.1,
+          &quot;user&quot;: 18.52,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 31.34,
+          &quot;user&quot;: 10.39,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: 34.52,
+          &quot;user&quot;: 3.76,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 5
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 252928,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 5,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;gb10-peak&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 102.71,
+          &quot;user&quot;: 106.08,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 171.28,
+          &quot;user&quot;: 86.07,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 246.7,
+          &quot;user&quot;: 62.96,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 350.12,
+          &quot;user&quot;: 45.0,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 493.76,
+          &quot;user&quot;: 32.27,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 665.07,
+          &quot;user&quot;: 22.17,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 763.47,
+          &quot;user&quot;: 17.1,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 833.09,
+          &quot;user&quot;: 14.06,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: -4.0,
+          &quot;user&quot;: 0.0,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;num_errors=32; failure_reason=ReadTimeout; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: -3.0,
+          &quot;user&quot;: 0.0,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;num_errors=128; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target&quot;,
+            &quot;num_errors=64; failure_reason=ReadTimeout; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 62.24,
+          &quot;user&quot;: 63.95,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 110.68,
+          &quot;user&quot;: 52.36,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 138.09,
+          &quot;user&quot;: 30.47,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 175.91,
+          &quot;user&quot;: 16.72,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 153.83,
+          &quot;user&quot;: 6.21,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 107.95,
+          &quot;user&quot;: 2.32,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: -4.0,
+          &quot;user&quot;: 0.0,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;num_errors=4; failure_reason=ReadTimeout; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target; observed input outside exact-target tolerance&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;pro6000-peak&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 325.51,
+          &quot;user&quot;: 324.19,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 609.36,
+          &quot;user&quot;: 301.97,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1024.81,
+          &quot;user&quot;: 259.53,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1614.12,
+          &quot;user&quot;: 204.13,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 2418.27,
+          &quot;user&quot;: 153.61,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 3456.5,
+          &quot;user&quot;: 110.51,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 4087.87,
+          &quot;user&quot;: 87.51,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 4668.41,
+          &quot;user&quot;: 74.72,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 5218.25,
+          &quot;user&quot;: 55.82,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 5742.15,
+          &quot;user&quot;: 46.19,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 304.95,
+          &quot;user&quot;: 322.87,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 532.89,
+          &quot;user&quot;: 272.52,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 931.73,
+          &quot;user&quot;: 224.99,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1364.32,
+          &quot;user&quot;: 154.94,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1941.77,
+          &quot;user&quot;: 99.94,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 2565.32,
+          &quot;user&quot;: 56.27,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 2855.99,
+          &quot;user&quot;: 37.67,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 3107.1,
+          &quot;user&quot;: 28.34,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: -3.0,
+          &quot;user&quot;: 0.0,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;capacity_limited=True; underfilled=True; warmup_timed_out=True; effective concurrency &lt;95% of target&quot;,
+            &quot;num_errors=96; loop_detected=True; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency; effective concurrency &lt;95% of target; observed input outside exact-target tolerance&quot;
+          ],
+          &quot;valid&quot;: 0
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: null,
+          &quot;user&quot;: null,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [
+            &quot;missing cell; missing/nonpositive aggregate_tps; missing/nonpositive per_user_tps; missing/nonpositive tpot_avg_ms; missing/nonpositive tpot_p50_ms; missing/nonpositive tpot_p90_ms; missing/nonpositive input_tokens; missing/nonpositive effective_concurrency&quot;
+          ],
+          &quot;valid&quot;: 0
+        }
+      }
+    },
+    &quot;TP2&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 182.12,
+          &quot;user&quot;: 181.97,
+          &quot;rounds&quot;: 6,
+          &quot;valid&quot;: 6,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 270.56,
+          &quot;user&quot;: 135.71,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 396.12,
+          &quot;user&quot;: 100.46,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 598.27,
+          &quot;user&quot;: 75.48,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 4,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;8k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 191.44,
+          &quot;user&quot;: 203.7,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 269.38,
+          &quot;user&quot;: 136.16,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 408.44,
+          &quot;user&quot;: 106.65,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 8192,
+          &quot;total&quot;: 606.93,
+          &quot;user&quot;: 81.03,
+          &quot;rounds&quot;: 3,
+          &quot;valid&quot;: 3,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 184.46,
+          &quot;user&quot;: 187.11,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 268.31,
+          &quot;user&quot;: 137.73,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 402.19,
+          &quot;user&quot;: 103.03,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 591.39,
+          &quot;user&quot;: 78.19,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 1,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;128k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 172.41,
+          &quot;user&quot;: 174.91,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 251.03,
+          &quot;user&quot;: 128.21,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 131072,
+          &quot;total&quot;: 370.87,
+          &quot;user&quot;: 101.54,
+          &quot;rounds&quot;: 2,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;256k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 159.01,
+          &quot;user&quot;: 167.0,
+          &quot;rounds&quot;: 4,
+          &quot;valid&quot;: 4,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 262144,
+          &quot;total&quot;: 344.77,
+          &quot;user&quot;: 88.67,
+          &quot;rounds&quot;: 3,
+          &quot;valid&quot;: 2,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;512k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 524288,
+          &quot;total&quot;: 164.99,
+          &quot;user&quot;: 169.29,
+          &quot;rounds&quot;: 3,
+          &quot;valid&quot;: 3,
+          &quot;flags&quot;: []
+        }
+      }
+    },
+    &quot;TP8&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 203.04,
+          &quot;user&quot;: 203.38,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 343.04,
+          &quot;user&quot;: 170.19,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 469.62,
+          &quot;user&quot;: 119.31,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 4,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 644.93,
+          &quot;user&quot;: 81.78,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 799.09,
+          &quot;user&quot;: 51.46,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1260.11,
+          &quot;user&quot;: 40.56,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;4k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 197.73,
+          &quot;user&quot;: 199.39,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 335.4,
+          &quot;user&quot;: 170.4,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 465.42,
+          &quot;user&quot;: 116.84,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 4,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 649.25,
+          &quot;user&quot;: 82.81,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 804.27,
+          &quot;user&quot;: 51.63,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 4096,
+          &quot;total&quot;: 1253.94,
+          &quot;user&quot;: 40.17,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;32k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 200.32,
+          &quot;user&quot;: 200.03,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 339.84,
+          &quot;user&quot;: 169.05,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 466.54,
+          &quot;user&quot;: 117.28,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 643.01,
+          &quot;user&quot;: 81.59,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 792.88,
+          &quot;user&quot;: 50.94,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 32768,
+          &quot;total&quot;: 1236.05,
+          &quot;user&quot;: 39.63,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        }
+      },
+      &quot;119k&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 121856,
+          &quot;total&quot;: 201.41,
+          &quot;user&quot;: 200.14,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 121856,
+          &quot;total&quot;: 333.67,
+          &quot;user&quot;: 165.85,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 121856,
+          &quot;total&quot;: 459.3,
+          &quot;user&quot;: 116.05,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 121856,
+          &quot;total&quot;: 626.5,
+          &quot;user&quot;: 80.56,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 4,
+          &quot;flags&quot;: []
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 121856,
+          &quot;total&quot;: 764.41,
+          &quot;user&quot;: 49.27,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 121856,
+          &quot;total&quot;: 1187.2,
+          &quot;user&quot;: 38.41,
+          &quot;rounds&quot;: 5,
+          &quot;valid&quot;: 5,
+          &quot;flags&quot;: []
+        }
+      }
+    },
+    &quot;TP6&quot;: {
+      &quot;0&quot;: {
+        &quot;1&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 197.94,
+          &quot;user&quot;: 197.91,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;2&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 288.84,
+          &quot;user&quot;: 142.61,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;4&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 418.44,
+          &quot;user&quot;: 104.47,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;8&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 590.8,
+          &quot;user&quot;: 74.2,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;16&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 812.06,
+          &quot;user&quot;: 52.03,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;32&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1290.61,
+          &quot;user&quot;: 40.93,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;48&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1517.73,
+          &quot;user&quot;: 32.26,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;64&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1710.64,
+          &quot;user&quot;: 27.29,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;96&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1857.03,
+          &quot;user&quot;: 19.62,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        },
+        &quot;128&quot;: {
+          &quot;context&quot;: 0,
+          &quot;total&quot;: 1781.33,
+          &quot;user&quot;: 14.02,
+          &quot;rounds&quot;: 3,
+          &quot;flags&quot;: [],
+          &quot;valid&quot;: 3
+        }
+      }
+    }
+  },
+  &quot;sources&quot;: {
+    &quot;A0&quot;: [
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/full-20261205/deployment.md&quot;,
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/full-20261205/results/samples.csv&quot;
+    ],
+    &quot;A2&quot;: [
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark-20261207/deployment.md&quot;,
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark-20261207/results-mtp2/samples.csv&quot;
+    ],
+    &quot;A4&quot;: [
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark-20261207/deployment.md&quot;,
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark-20261207/results-mtp4/samples.csv&quot;
+    ],
+    &quot;A6&quot;: [
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark-20261207/deployment.md&quot;,
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark-20261207/results-mtp6/samples.csv&quot;
+    ],
+    &quot;A3-perf&quot;: [
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark3-20261214/deployment-perf.md&quot;,
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark3-20261214/results-perf/samples.csv&quot;
+    ],
+    &quot;B0-perf&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/baseline-20261214/deployment-perf.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/baseline-20261214/results-perf/samples.csv&quot;
+    ],
+    &quot;A3-peak&quot;: [
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark3-20261214/deployment-peak.md&quot;,
+      &quot;logging/deepseek-v4.1-flash-nvfp4-vllm-tp1-pp1-gb300/dspark3-20261214/results-peak/samples.csv&quot;
+    ],
+    &quot;B0-peak&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/baseline-20261214/deployment-peak.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/baseline-20261214/results-peak/samples.csv&quot;
+    ],
+    &quot;B1-14&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-20261214/deployment-mtp1.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-20261214/results-mtp1/samples.csv&quot;
+    ],
+    &quot;B2-14&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-20261214/deployment-mtp2.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-20261214/results-mtp2/samples.csv&quot;
+    ],
+    &quot;B3-14&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-20261214/deployment-mtp3.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-20261214/results-mtp3/samples.csv&quot;
+    ],
+    &quot;B2-15&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/deployment-mtp2.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/results-mtp2/samples.csv&quot;
+    ],
+    &quot;B3-15&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/deployment-mtp3.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/results-mtp3/samples.csv&quot;
+    ],
+    &quot;B4-15&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/deployment-mtp4.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/results-mtp4/samples.csv&quot;
+    ],
+    &quot;B6-15&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/deployment-mtp6.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/results-mtp6/samples.csv&quot;
+    ],
+    &quot;B64&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/deployment-peak-mtp3.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/dspark-scan-20261215/results-peak-mtp3/samples.csv&quot;
+    ],
+    &quot;B256-0&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/deployment-peak-ctx0.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/results-peak-3-ctx0/samples.csv&quot;
+    ],
+    &quot;B256-1k&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/deployment-peak-ctx1k.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/results-peak-3-ctx1k/samples.csv&quot;
+    ],
+    &quot;B256-4k&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/deployment-peak-ctx4k.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/results-peak-3-ctx4k/samples.csv&quot;
+    ],
+    &quot;B256-8k&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/deployment-peak-ctx8k.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/results-peak-3-ctx8k/samples.csv&quot;
+    ],
+    &quot;B256-32k&quot;: [
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/deployment-peak-ctx32k.md&quot;,
+      &quot;logging/gb300-deepseek-v4-flash-0731-nvfp4-vllm-tp1-pp1/ctx-scan-20261215/results-peak-3-ctx32k/samples.csv&quot;
+    ],
+    &quot;gb300-peak&quot;: [
+      &quot;logging/gb300-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/peak-20261208/deployment.md&quot;,
+      &quot;logging/gb300-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/peak-20261208/results/samples.csv&quot;
+    ],
+    &quot;gb300&quot;: [
+      &quot;logging/gb300-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/full-20261208/deployment.md&quot;,
+      &quot;logging/gb300-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/full-20261208/results/samples.csv&quot;
+    ],
+    &quot;pro6000&quot;: [
+      &quot;logging/pro6000-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/full-20261207-gpu2-mtp3-nopc/deployment.md&quot;,
+      &quot;logging/pro6000-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/full-20261207-gpu2-mtp3-nopc/results/samples.csv&quot;
+    ],
+    &quot;gb10&quot;: [
+      &quot;logging/gb10-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/full-20261206/deployment.md&quot;,
+      &quot;logging/gb10-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/full-20261206/results/samples.csv&quot;
+    ],
+    &quot;gb10-peak&quot;: [
+      &quot;logging/gb10-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/peak-20261207/deployment.md&quot;,
+      &quot;logging/gb10-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/peak-20261207/results/samples.csv&quot;
+    ],
+    &quot;pro6000-peak&quot;: [
+      &quot;logging/pro6000-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/peak-20261207-gpu2-mtp3-nopc/deployment.md&quot;,
+      &quot;logging/pro6000-qwen3.6-35b-a3b-nvfp4-vllm-tp1-pp1/peak-20261207-gpu2-mtp3-nopc/results/samples.csv&quot;
+    ],
+    &quot;TP8&quot;: [
+      &quot;logging/pro5000-deepseek-v4.1-flash-nvfp4-vllm-tp8-pp1/evidence/oneshot-off/deployment.md&quot;,
+      &quot;logging/pro5000-deepseek-v4.1-flash-nvfp4-vllm-tp8-pp1/reports/performance-oneshot-off-20261013.md&quot;
+    ],
+    &quot;TP2&quot;: [
+      &quot;logging/pro6000-deepseek-v4-flash-vllm-tp2-pp1/v10/deployment.md&quot;,
+      &quot;logging/pro6000-deepseek-v4-flash-vllm-tp2-pp1/v10/README.md&quot;
+    ],
+    &quot;TP6&quot;: [
+      &quot;logging/pro6000-deepseek-v4.1-flash-vllm-tp6-pp1/peak-20261204/deployment.md&quot;,
+      &quot;logging/pro6000-deepseek-v4.1-flash-vllm-tp6-pp1/peak-20261204/results/samples.csv&quot;
+    ]
+  },
+  &quot;tp8&quot;: [
+    203.04,
+    644.93
+  ],
+  &quot;tp2&quot;: [
+    182.1,
+    270.6,
+    396.1,
+    598.3
+  ],
+  &quot;community&quot;: {
+    &quot;autoregressive&quot;: [
+      151.2086481889866,
+      273.81701007721824,
+      500.60001479014403
+    ],
+    &quot;dspark&quot;: [
+      345.81920680502805,
+      529.7189543296394,
+      823.7530601383452
+    ],
+    &quot;v21&quot;: [
+      214.29538732031418,
+      581.4510656577447,
+      995.3514983421641
+    ]
+  },
+  &quot;spec&quot;: {
+    &quot;hbm&quot;: 252,
+    &quot;ram&quot;: 496,
+    &quot;source&quot;: &quot;https://docs.nvidia.com/dgx/dgx-station-development-guide/overview.html&quot;
+  },
+  &quot;memory&quot;: {
+    &quot;gb300&quot;: {
+      &quot;used&quot;: 241.96484375,
+      &quot;tokens&quot;: 17068925,
+      &quot;kvDtype&quot;: &quot;fp8&quot;,
+      &quot;parts&quot;: [
+        21.89,
+        200.52,
+        19.554843750000003,
+        8.7216796875
+      ],
+      &quot;host&quot;: 0,
+      &quot;uva&quot;: 0
+    },
+    &quot;B256-0&quot;: {
+      &quot;used&quot;: 232.0693359375,
+      &quot;tokens&quot;: 5191706,
+      &quot;kvDtype&quot;: &quot;fp8_ds_mla&quot;,
+      &quot;parts&quot;: [
+        164.06,
+        56.4,
+        11.6093359375,
+        18.6171875
+      ],
+      &quot;host&quot;: 0,
+      &quot;uva&quot;: 0
+    },
+    &quot;A0&quot;: {
+      &quot;used&quot;: 244.3544921875,
+      &quot;tokens&quot;: 34064260,
+      &quot;kvDtype&quot;: &quot;fp8_ds_mla&quot;,
+      &quot;parts&quot;: [
+        152.37,
+        75.15,
+        16.83449218749999,
+        6.33203125
+      ],
+      &quot;host&quot;: 97.28,
+      &quot;uva&quot;: 140
+    },
+    &quot;A2&quot;: {
+      &quot;used&quot;: 244.2880859375,
+      &quot;tokens&quot;: 31146007,
+      &quot;kvDtype&quot;: &quot;fp8_ds_mla&quot;,
+      &quot;parts&quot;: [
+        175.82808593750002,
+        68.46,
+        6.3984375
+      ],
+      &quot;host&quot;: null,
+      &quot;uva&quot;: 140
+    },
+    &quot;A3-peak&quot;: {
+      &quot;used&quot;: 240.1640625,
+      &quot;tokens&quot;: 30042453,
+      &quot;kvDtype&quot;: &quot;fp8_ds_mla&quot;,
+      &quot;parts&quot;: [
+        159.8,
+        62.27,
+        18.094062499999986,
+        10.5224609375
+      ],
+      &quot;host&quot;: 97.28,
+      &quot;uva&quot;: 140
+    }
+  },
+  &quot;capacityContexts&quot;: {
+    &quot;q&quot;: &quot;4k&quot;,
+    &quot;b&quot;: &quot;4k&quot;,
+    &quot;a&quot;: &quot;32k&quot;
+  },
+  &quot;capacityRows&quot;: {
+    &quot;q&quot;: [
+      [
+        &quot;GB300&quot;,
+        &quot;128&quot;,
+        &quot;128&quot;,
+        &quot;128&quot;,
+        &quot;32&quot;,
+        &quot;32&quot;,
+        &quot;32&quot;
+      ],
+      [
+        &quot;Polaris · PRO 6000&quot;,
+        &quot;128&quot;,
+        &quot;96&quot;,
+        &quot;32&quot;,
+        &quot;32&quot;,
+        &quot;32&quot;,
+        &quot;32&quot;
+      ],
+      [
+        &quot;Spark GB10&quot;,
+        &quot;32&quot;,
+        &quot;4&quot;,
+        &quot;1&quot;,
+        &quot;16&quot;,
+        &quot;4&quot;,
+        &quot;1&quot;
+      ]
+    ],
+    &quot;b&quot;: [
+      [
+        &quot;GB300 · MTP 3&quot;,
+        &quot;256&quot;,
+        &quot;192&quot;,
+        &quot;24&quot;,
+        &quot;256†&quot;,
+        &quot;64†&quot;,
+        &quot;16&quot;
+      ],
+      [
+        &quot;Polaris · 2 × PRO 6000&quot;,
+        &quot;8&quot;,
+        &quot;8&quot;,
+        &quot;4&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;
+      ]
+    ],
+    &quot;a&quot;: [
+      [
+        &quot;GB300 · MTP 2&quot;,
+        &quot;8&quot;,
+        &quot;1&quot;,
+        &quot;0&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;
+      ],
+      [
+        &quot;GB300 · MTP 3&quot;,
+        &quot;12&quot;,
+        &quot;2&quot;,
+        &quot;0&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;
+      ],
+      [
+        &quot;GB300 · 关闭 MTP&quot;,
+        &quot;8&quot;,
+        &quot;2&quot;,
+        &quot;0&quot;,
+        &quot;8&quot;,
+        &quot;2&quot;,
+        &quot;0&quot;
+      ],
+      [
+        &quot;社区 J-M-Recipes · v21&quot;,
+        &quot;24&quot;,
+        &quot;16&quot;,
+        &quot;2&quot;,
+        &quot;24&quot;,
+        &quot;16&quot;,
+        &quot;4&quot;
+      ],
+      [
+        &quot;Polaris · 6 × PRO 6000&quot;,
+        &quot;64&quot;,
+        &quot;16&quot;,
+        &quot;4&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;,
+        &quot;—&quot;
+      ],
+      [
+        &quot;Polaris · 8 × PRO 5000&quot;,
+        &quot;32&quot;,
+        &quot;16&quot;,
+        &quot;4&quot;,
+        &quot;32&quot;,
+        &quot;16&quot;,
+        &quot;4&quot;
+      ]
+    ]
+  }
+}
+</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>
