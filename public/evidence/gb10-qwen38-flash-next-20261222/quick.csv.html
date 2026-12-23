@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quick.csv</title><h1>quick.csv</h1><a download="quick.csv">下载原文件</a><pre>run_time,slots,pool_tokens,cache_type,draft_max,case,output_tokens,decode_tok_s,case_status,suite_status
+160243,1,8192,f16,0,prose_t0,512,32.97711,ok,failed
+160243,1,8192,f16,0,prose_t1,512,32.97346,ok,failed
+160243,1,8192,f16,0,code_t0,512,32.92222,ok,failed
+160243,1,8192,f16,0,code_t1,512,32.95,ok,failed
+160243,1,8192,f16,0,image_t0,210,33.05094,ok,failed
+160243,1,8192,f16,0,image_t1,243,32.92283,ok,failed
+162227,1,8192,f16,2,prose_t0,512,44.84497,ok,ok
+162227,1,8192,f16,2,prose_t1,512,41.55355,ok,ok
+162227,1,8192,f16,2,code_t0,512,57.2252,ok,ok
+162227,1,8192,f16,2,code_t1,512,54.31049,ok,ok
+162227,1,8192,f16,2,image_t0,213,43.23388,ok,ok
+162227,1,8192,f16,2,image_t1,265,40.57995,ok,ok
+163120,24,262144,f16,2,prose_t0,512,45.22155,ok,ok
+163120,24,262144,f16,2,prose_t1,512,41.15197,ok,ok
+163120,24,262144,f16,2,code_t0,512,57.80197,ok,ok
+163120,24,262144,f16,2,code_t1,512,55.56754,ok,ok
+163120,24,262144,f16,2,image_t0,213,43.58656,ok,ok
+163120,24,262144,f16,2,image_t1,265,40.87865,ok,ok
+164737,24,262144,q8_0,2,prose_t0,512,42.67533,ok,ok
+164737,24,262144,q8_0,2,prose_t1,512,42.33184,ok,ok
+164737,24,262144,q8_0,2,code_t0,512,58.47003,ok,ok
+164737,24,262144,q8_0,2,code_t1,512,54.8635,ok,ok
+164737,24,262144,q8_0,2,image_t0,218,43.56306,ok,ok
+164737,24,262144,q8_0,2,image_t1,255,42.57844,ok,ok
+</pre>
+<script>document.querySelector("a").href = URL.createObjectURL(new Blob([document.querySelector("pre").textContent], {type:"text/plain;charset=utf-8"}))</script></html>
