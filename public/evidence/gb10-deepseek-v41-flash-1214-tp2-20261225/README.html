@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<title>DeepSeek-V4.1-Flash-1214 双 DGX Spark 部署与推理性能实测报告 · AI 推理性能实测</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #17243a;
+  --muted: #506079;
+  --blue: #154ace;
+  --blue-hover: #1039a6;
+  --wash: #f0f6ff;
+  --line: #dce6f2;
+  --shadow: 0 2px 4px #17243a08, 0 8px 24px #1f45820a;
+  font-family: system-ui, -apple-system, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fcfdff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.6; }
+a { color: var(--blue); text-underline-offset: .2em; }
+a:hover { color: var(--blue-hover); }
+:focus-visible { outline: 3px solid #165df7; outline-offset: 3px; }
+.skip { position: absolute; inset: .75rem auto auto .75rem; padding: .5rem; background: white; z-index: 1; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.wrap { width: min(1220px, calc(100% - 64px)); margin-inline: auto; }
+.site-header { background: white; border-bottom: 1px solid var(--line); }
+.header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font-size: .98rem; font-weight: 760; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; background: var(--blue); color: white; border-radius: 8px; width: 32px; height: 32px; }
+nav { display: flex; gap: 1.5rem; }
+nav a { text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 650; }
+main.wrap { padding-block: 32px 60px; }
+footer { background: white; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
+footer a { text-decoration: none; }
+.hero, .detail-hero {
+  padding: clamp(26px, 4.5vw, 58px);
+  border: 1px solid #d4e4ff;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #edf5ff, #f6faff 68%, white);
+  box-shadow: var(--shadow);
+}
+.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; }
+.hero h1, .detail-hero h1, .poster h1 { font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.16; margin: 0; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero p { max-width: 34rem; margin: 1rem 0 1.35rem; color: var(--muted); }
+.hero-links { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button { display: inline-block; background: var(--blue); border: 1px solid var(--blue); color: white; border-radius: 9px; padding: .62rem .95rem; text-decoration: none; font-size: .9rem; font-weight: 700; }
+.button:hover { color: white; background: var(--blue-hover); }
+.button.secondary { background: white; color: var(--blue); border-color: #c9ddff; }
+.button.secondary:hover { background: #e6efff; }
+.hero-summary { display: grid; grid-template-columns: .85fr .85fr 1.65fr; margin: 0; gap: 4px; padding: 6px; background: #ffffffb8; border: 1px solid #d8e6fa; border-radius: 13px; }
+.hero-summary div { padding: .7rem clamp(.35rem, 1.1vw, 1rem); }
+.hero-summary div + div { border-left: 1px solid var(--line); }
+.hero-summary dt { font-size: .8rem; color: var(--muted); }
+.hero-summary dd { margin: .16rem 0 0; color: var(--blue); font-size: clamp(1rem, 2.2vw, 1.7rem); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+section + section { margin-top: 42px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin: 0 0 17px; }
+.section-heading h2, .section-heading h1 { margin: 0; line-height: 1.3; }
+.section-heading h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.section-heading p, .muted { color: var(--muted); font-size: .92rem; }
+.section-heading p { margin: .36rem 0 0; }
+.subtle-link { flex: none; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.subtle-link:hover { text-decoration: underline; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin: 0 0 18px; padding: 11px 15px; background: var(--wash); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: .88rem; }
+.filters label { display: flex; align-items: center; gap: .5rem; }
+.filters select { max-width: 100%; padding: .42rem .6rem; border: 1px solid #cbd9ee; border-radius: 7px; background: white; color: var(--ink); font: inherit; }
+.filters span { margin-inline-start: auto; }
+.report-grid, .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.report-card, .image-tile, .panel, .document {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.report-card { display: flex; flex-direction: column; padding: 20px; transition: border-color .15s, box-shadow .15s; }
+.report-card:hover { border-color: #a6c5fc; box-shadow: 0 6px 22px #154ace12; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.badge { background: var(--blue); border-radius: 6px; padding: .12rem .52rem; color: white; font-weight: 750; letter-spacing: .03em; }
+.hardware { margin-top: .85rem; border-radius: 9px; border: 1px solid #d4e4ff; background: var(--wash); padding: .52rem .72rem; font-weight: 800; }
+.hardware span { color: var(--blue); margin-right: .25rem; }
+.report-card h3 { margin: .88rem 0 .15rem; line-height: 1.25; font-size: 1.07rem; overflow-wrap: anywhere; }
+.variant, .topology { margin: 0 0 .18rem; color: var(--muted); font-size: .84rem; }
+.topology { margin-bottom: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: auto 0 0; }
+.metrics div { background: var(--wash); border-radius: 8px; padding: .46rem .65rem; }
+.metrics dt { color: var(--muted); font-size: .76rem; }
+.metrics dd { color: var(--blue); margin: .08rem 0 0; font-size: clamp(.98rem, 1.65vw, 1.48rem); font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.22; }
+.units { margin: .5rem 0 .85rem; color: var(--muted); font-size: .74rem; }
+.card-link { display: flex; justify-content: space-between; color: var(--blue); text-decoration: none; padding: .46rem .7rem; border: 1px solid #d4e4ff; border-radius: 8px; font-weight: 750; font-size: .86rem; }
+.card-link:hover { background: var(--wash); }
+.notice { border: 1px solid var(--line); background: var(--wash); padding: 1rem; border-radius: 10px; }
+.gallery-heading { margin: 0 0 24px; }
+.image-tile { margin: 0; overflow: hidden; }
+.image-frame { display: block; aspect-ratio: 1.5; overflow: hidden; padding: .85rem; border-bottom: 1px solid var(--line); background: var(--wash); }
+.image-frame img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .18s; }
+.image-frame:hover img { transform: scale(1.025); }
+figcaption { padding: .65rem .9rem .85rem; }
+figcaption strong, figcaption span { display: block; }
+figcaption strong { font-size: .9rem; }
+figcaption span { color: var(--muted); font-size: .83rem; }
+.breadcrumbs { margin: 0 0 .75rem; font-size: .9rem; }
+.breadcrumbs a { text-decoration: none; font-weight: 650; }
+.detail-hero .card-meta { justify-content: start; gap: .8rem; margin-bottom: .8rem; }
+.detail-hero .detail-hardware, .poster .detail-hardware { color: var(--blue); font-weight: 750; margin: .75rem 0 0; }
+.detail-hero p, .poster p { margin: .25rem 0 .85rem; }
+.panel, .document { padding: clamp(15px, 3vw, 32px); }
+.snapshot { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: start; }
+h3 { margin: 0 0 .38rem; font-size: 1.03rem; }
+.snapshot > div { min-width: 0; }
+.snapshot p { margin: 0 0 .6rem; }
+.doc-list { margin: .45rem 0 0; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+.doc-list li { margin-block: .3rem; }
+.table-scroll { max-width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--line); margin: .45rem 0; }
+table { border-collapse: collapse; width: 100%; background: white; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #e8edf5; }
+tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+thead th { background: var(--wash); }
+.bars { padding: 0; margin: .55rem 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: 2.8rem 1fr; align-items: start; padding: .21rem 0; font-size: .84rem; }
+.bar-lane { display: grid; grid-template-columns: minmax(0, 1fr) 6.7rem; align-items: center; gap: .55rem; font-variant-numeric: tabular-nums; }
+.bar-track { height: .62rem; border-radius: 5px; background: #eaf1fd; }
+.bar-fill { display: block; height: 100%; border-radius: 5px; background: #215adc; }
+.bar-fill.round-2 { background: #007c85; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .8rem; color: #174dc8; font-size: .82rem; }
+.chart-legend span + span { color: #006f76; }
+.kv-note { color: var(--muted); font-size: .88rem; }
+.document { min-width: 0; overflow-wrap: anywhere; }
+.document h1 { font-size: clamp(1.55rem, 3.5vw, 2.5rem); line-height: 1.25; margin: 0; }
+.document h2 { margin-block: 1.8rem .55rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); font-size: 1.3rem; }
+.document h3 { margin-top: 1.3rem; }
+.document table { min-width: min(100%, 32rem); }
+.document td { min-width: 4.1rem; }
+.document img { display: block; max-width: min(100%, 670px); height: auto; margin: .9rem auto; }
+.document blockquote { margin-inline: 0; border-left: 3px solid #b8d3ff; padding: .15rem .85rem; background: var(--wash); }
+.document pre { overflow: auto; padding: .7rem; border-radius: 8px; background: #f0f4fa; }
+.document code { font-family: ui-monospace, monospace; font-size: .9em; background: #f0f4fa; }
+.doc-toc { color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
+.doc-meta { font-size: .86rem; }
+.unavailable { color: var(--muted); }
+.archive-group { margin: 14px 0; }
+.archive-group:target { border-color: #7fa9f8; }
+summary { cursor: pointer; }
+.archive-group summary span { margin-left: .35rem; color: var(--muted); font-size: .85rem; }
+.poster-body { padding: clamp(10px, 4vw, 40px); background: #f0f6ff; }
+.poster { max-width: 960px; margin: 0 auto; background: linear-gradient(135deg, #f2f7ff, white); border: 1px solid #cddfff; border-radius: 20px; padding: clamp(18px, 4.3vw, 54px); }
+.poster h1 { font-size: clamp(1.45rem, 4vw, 2.8rem); }
+.poster .eyebrow { color: var(--blue); font-size: .85rem; font-weight: 750; margin-bottom: .65rem; }
+.poster-chart { margin: 1rem 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: clamp(12px, 2.6vw, 26px); }
+.poster .poster-note { margin: 0; color: var(--muted); font-size: .9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#hardware-matrix { scroll-margin-top: 24px; }
+.matrix-legend, .matrix-note { color: var(--muted); font-size: .875rem; }
+.matrix-note { margin: .65rem 0 0; }
+.matrix-scroll { border-radius: 15px; box-shadow: var(--shadow); }
+.hardware-matrix { min-width: 960px; table-layout: fixed; font-size: .875rem; }
+.hardware-matrix th:first-child { width: 150px; }
+.hardware-matrix thead th { padding: .85rem; text-align: center; font-size: 1rem; }
+.hardware-matrix tbody th { padding: 1rem; background: #f8fbff; font-size: 1rem; }
+.hardware-matrix td { padding: .45rem; border-left: 1px solid #e8edf5; }
+.hardware-cell { display: flex; flex-direction: column; justify-content: center; gap: .45rem; min-height: 142px; padding: .85rem .7rem; border-radius: 10px; border: 1px solid transparent; color: var(--muted); text-decoration: none; }
+.hardware-cell strong { font-size: 1rem; }
+.hardware-cell > span:last-child { font-size: .875rem; }
+.hardware-cell.measured { color: var(--blue); background: #edf4ff; border-color: #d2e2fc; }
+.hardware-cell:hover { color: var(--blue-hover); background: #e6efff; border-color: #95b7f7; }
+.gpu-chips { display: grid; grid-template-columns: repeat(4, 17px); gap: 5px; min-height: 36px; align-content: center; }
+.gpu-chips span { width: 17px; height: 14px; border: 1px solid currentColor; border-radius: 3px; opacity: .6; box-shadow: inset 0 0 0 3px #ffffff70; }
+.measured .gpu-chips span { opacity: 1; background: #a9c8ff; }
+.hardware-performance { min-width: 1120px; font-size: .875rem; }
+.hardware-performance thead th { padding: 1rem .85rem; white-space: nowrap; }
+.hardware-performance td, .hardware-performance tbody th { padding: 1.1rem .85rem; vertical-align: top; }
+.hardware-performance tbody th { min-width: 235px; font-size: 1rem; }
+.hardware-performance tbody th a { text-decoration: none; }
+.hardware-performance tbody tr:hover { background: #f8fbff; }
+.hardware-performance small { display: block; margin-top: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted); line-height: 1.5; }
+.hardware-performance td strong { color: var(--blue); font-size: 1.25rem; white-space: nowrap; }
+.hardware-performance td time { white-space: nowrap; }
+.source-cell a { display: block; margin-bottom: .35rem; }
+.concurrency-cell { text-align: center; font-weight: 750; font-size: 1.1rem; }
+.missing-data { display: inline-block; padding: .15rem .5rem; border: 1px solid #e5d8bd; background: #fff8e9; color: #78541b; border-radius: 5px; white-space: nowrap; }
+.hardware-empty { text-align: center; padding: 3rem 1rem !important; color: var(--muted); }
+.performance-method { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+.performance-method p { color: var(--muted); font-size: .875rem; margin: .65rem 0 0; }
+.model-performance { min-width: 1090px; table-layout: fixed; font-size: .875rem; }
+.model-performance th, .model-performance td { padding: 1rem .75rem; vertical-align: middle; }
+.model-performance thead th { text-align: center; border-right: 1px solid var(--line); }
+.model-performance thead th:first-child { position: sticky; left: 0; z-index: 2; width: 250px; text-align: left; }
+.model-performance .vendor th { background: #e8effa; color: #243f68; text-align: left; }
+.precision-chip { display: inline-block; padding: .1em .5em; border-radius: 1em; background: #dce8fa; color: #24446d; font-size: .75rem; }
+.matrix-metrics + .matrix-metrics { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .6rem; }
+.model-performance tbody th { position: sticky; left: 0; z-index: 1; background: white; font-size: 1rem; overflow-wrap: anywhere; box-shadow: 1px 0 var(--line); }
+.model-performance tbody th > a { color: var(--ink); text-decoration: none; }
+.model-performance tbody th a:hover { color: var(--blue); text-decoration: underline; }
+.model-performance td { text-align: center; border-left: 1px solid #e8edf5; }
+.model-performance small { display: block; margin-top: .35rem; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.model-performance .matrix-measured { background: #f3f7ff; }
+.matrix-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: center; }
+.matrix-metrics > * + * { border-left: 1px solid #d4e2f8; }
+.matrix-result { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding-block: .25rem; text-decoration: none; border-radius: 6px; }
+.matrix-result:hover strong, .matrix-precision a:hover { text-decoration: underline; }
+.matrix-result strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.matrix-result small { margin-top: 0; }
+.matrix-precision a { font-weight: 650; text-decoration: none; }
+.matrix-missing { color: var(--muted); font-size: 1.15rem; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-summary { max-width: 28rem; }
+  .report-grid, .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-inner { min-height: 60px; gap: .5rem; }
+  .brand { font-size: .87rem; gap: .4rem; }
+  .brand-mark { width: 26px; height: 26px; }
+  nav { gap: .65rem; }
+  nav a { font-size: .78rem; }
+  .header-inner { flex-wrap: wrap; padding-block: .6rem; }
+  nav { flex-wrap: wrap; }
+  .model-performance thead th:first-child { width: 190px; }
+  main.wrap { padding-block: 18px 38px; }
+  .hero-summary dd { font-size: 1rem; }
+  .report-grid, .gallery, .snapshot { grid-template-columns: 1fr; }
+  .metrics dd { font-size: 1.3rem; }
+  .section-heading { align-items: start; flex-wrap: wrap; }
+  .filters span { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="../../index.html"><span aria-hidden="true" class="brand-mark">▦</span>AI 推理性能实测</a>
+<nav aria-label="主导航"><a href="../../index.html#hardware-matrix">硬件矩阵</a><a href="../../model-matrix.html">模型性能矩阵</a><a href="../../profiles.html">Profile</a><a href="../../index.html#reports">实测报告</a><a href="../../gallery.html">性能图集</a></nav>
+</div></header>
+<main class="wrap" id="main"><p class="breadcrumbs"><a href="../../index.html#reports">← 实测报告</a></p>
+<article class="document"><h1>DeepSeek-V4.1-Flash-1214 双 DGX Spark 部署与推理性能实测报告</h1><details class="doc-toc"><summary>报告目录</summary><ul><li><a href="#1-%E9%83%A8%E7%BD%B2%E7%BB%93%E8%AE%BA%E4%B8%8E%E9%80%82%E7%94%A8%E8%8C%83%E5%9B%B4">1 部署结论与适用范围</a></li><li><a href="#2-%E7%A1%AC%E4%BB%B6%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%A6%82%E4%BD%95%E5%88%86%E5%B8%83">2 硬件与模型如何分布</a></li><li><a href="#3-%E9%83%A8%E7%BD%B2%E5%8F%82%E6%95%B0%E4%B8%8E%E5%86%85%E5%AD%98%E9%A2%84%E7%AE%97">3 部署参数与内存预算</a></li><li><a href="#4-%E9%95%BF%E8%BE%93%E5%85%A5%E7%9A%84%E4%B8%BB%E8%A6%81%E8%80%97%E6%97%B6%E5%9C%A8%E9%A2%84%E5%A1%AB%E9%98%B6%E6%AE%B5">4 长输入的主要耗时在预填阶段</a></li><li><a href="#5-%E7%9F%AD%E8%AF%B7%E6%B1%82%E7%9A%84%E5%90%9E%E5%90%90%E4%B8%8E%E7%AD%89%E5%BE%85%E6%97%B6%E9%97%B4">5 短请求的吞吐与等待时间</a></li><li><a href="#6-%E5%8D%95%E6%A7%BD-quick-%E4%B8%8E%E9%87%8D%E5%90%AF%E5%8F%AF%E9%9D%A0%E6%80%A7">6 单槽 Quick 与重启可靠性</a></li><li><a href="#7-%E7%89%88%E6%9C%AC%E5%A4%8D%E7%8E%B0%E4%B8%8E%E8%AF%81%E6%8D%AE%E7%B4%A2%E5%BC%95">7 版本、复现与证据索引</a></li></ul></details>
+<p>2026 年 12 月 25 日 · NVIDIA GB10 × 2 · TensorFold · EXL3 2.9 bpw · TP2 / PP1</p>
+<h2 id="1-部署结论与适用范围">1　部署结论与适用范围</h2>
+<p><strong>两台 DGX Spark 可以完成百万 token 输入的单请求推理。</strong> 在未复用提示缓存的两次百万输入测试中，首个 token 分别在 699.69 秒和 698.14 秒后返回，随后解码达到 42.96 和 41.80 tok/s。若业务需要快速响应，首先要评估近 12 分钟的输入处理时间。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>对应实测配置</th>
+<th>主要结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>百万输入，单请求</td>
+<td>1M 窗口、1 槽、KV 分片</td>
+<td>平均冷预填 1,431.5 tok/s</td>
+</tr>
+<tr>
+<td>短提示，同时生成 8 路</td>
+<td>128K 共享池、8 槽、KV 复制</td>
+<td>每路 512 tokens，合计 154.02 tok/s</td>
+</tr>
+<tr>
+<td>文本写作与代码</td>
+<td>512K 窗口、1 槽、KV 复制</td>
+<td>T=0 写作 56.06、代码 99.80 tok/s</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="如何选择配置">如何选择配置</h3>
+<p><strong>长文档处理。</strong> 若单次输入超过 512K，可使用 1M 分片配置。按本次 512 tokens 输出测试，百万输入的端到端耗时为 710.37 秒，其中首字之后的生成只占 12.23 秒。可优先通过缩短输入或复用稳定前缀减少等待，复用收益需另测。</p>
+<p><strong>交互与并发。</strong> 八槽配置适合进一步验证短请求批处理。由 4 路增至 8 路后，合计吞吐提高 22.4%，但首字延迟中位数从 0.82 秒升到 1.55 秒。需要低延迟时，应将并发和单请求时延共同纳入容量规划。</p>
+<p><strong>运行风险。</strong> 百万输入时，节点 B的可用统一内存最低采样值为 8.22 GiB，距离 8 GiB 目标仅 0.22 GiB。测试后曾连续出现启动准入失败。当前配置已恢复，自动重启的可靠性仍需验证。</p>
+<h3 id="结论边界">结论边界</h3>
+<p>本报告只覆盖本次双机文本推理。八路吞吐与百万上下文来自不同配置，不能据此推断八路百万输入能力。测试没有衡量长文检索准确率、视觉能力、工具执行正确率或持续负载下的服务等级。</p>
+<h2 id="2-硬件与模型如何分布">2　硬件与模型如何分布</h2>
+<p><strong>每台机器保存完整量化权重，推理时各加载约 99.3 GiB。</strong> 两机通过双轨 RoCE 交换张量，Engram 按 rank 从本地 NVMe 按需读取。权重文件、运行内存和外置表的容量需要分别核算。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>硬件</th>
+<th>节点 A · rank 0</th>
+<th>节点 B · rank 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>职责</td>
+<td>API 与张量并行</td>
+<td>张量并行</td>
+</tr>
+<tr>
+<td>计算平台</td>
+<td>1 × NVIDIA GB10</td>
+<td>1 × NVIDIA GB10</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>AArch64，20 线程</td>
+<td>AArch64，20 线程</td>
+</tr>
+<tr>
+<td>统一内存</td>
+<td>128 GB 标称</td>
+<td>128 GB 标称</td>
+</tr>
+<tr>
+<td>系统可见内存</td>
+<td>121.69 GiB</td>
+<td>121.69 GiB</td>
+</tr>
+<tr>
+<td>本地存储</td>
+<td>4 TB NVMe</td>
+<td>4 TB NVMe</td>
+</tr>
+<tr>
+<td>GPU 驱动</td>
+<td>580.196.07</td>
+<td>580.178.04</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="双机互联">双机互联</h3>
+<p>两机无跨机 NVLink。TensorFold 在两条 ConnectX-7 RoCEv2 路径上运行，GID 3、MTU 1500。启动日志确认两端均选中双轨，NCCL 使用 NET/IB。建链阶段以 64 KiB 消息并行执行 RDMA 写测试，两路各 92.57 Gbit/s，合计 185.14 Gbit/s。该读数描述链路能力，不能直接换算为文件同步或模型解码速度。</p>
+<h3 id="模型与存储">模型与存储</h3>
+<p>部署 Mia-AiLab 的 DeepSeek-V4.1-Flash-1214 EXL3 v3 2.9 bpw，使用 mul1 码本。文本配置包含 40 层，隐藏维度 5,120，384 个路由专家，每 token 配置选择 6 个。上下文上限为 1,048,576 tokens，输入和输出共享窗口。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th style="text-align: right;">实测容量</th>
+<th>统计范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EXL3 量化权重</td>
+<td style="text-align: right;">198.24 GiB</td>
+<td>每台各存 41 个分片</td>
+</tr>
+<tr>
+<td>运行时权重</td>
+<td style="text-align: right;">约 99.3 GiB</td>
+<td>每个 rank 的加载日志</td>
+</tr>
+<tr>
+<td>外置 Engram</td>
+<td style="text-align: right;">约 94.42 GiB</td>
+<td>每个 rank 的打包目录</td>
+</tr>
+</tbody>
+</table></div>
+<p>原版 Engram 来自第 47、48 分片。服务以 io_uring 读取，每层缓存 32,768 条记录。部署还需预留原始分片、预处理镜像、编译产物和会话文件空间。统一内存由 CPU 与 GPU 共享，不能把两者相加。</p>
+<h2 id="3-部署参数与内存预算">3　部署参数与内存预算</h2>
+<p><strong>从 512K 扩展至 1M 时启用 KV 分片。</strong> 单机每 token 的 KV 开销从 1,790 字节降至 1,060 字节，减少约 40.8%。窗口翻倍后，每机池占用从 0.87 增至 1.04 GiB。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>用途</th>
+<th style="text-align: right;">窗口及池</th>
+<th style="text-align: right;">槽位</th>
+<th>KV 布局</th>
+<th style="text-align: right;">每机池 GiB</th>
+<th style="text-align: right;">就绪秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Quick</td>
+<td style="text-align: right;">1M</td>
+<td style="text-align: right;">1</td>
+<td>分片</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">145</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Quick</td>
+<td style="text-align: right;">512K</td>
+<td style="text-align: right;">1</td>
+<td>复制</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: right;">145</td>
+</tr>
+<tr>
+<td>C</td>
+<td>并发与预填</td>
+<td style="text-align: right;">128K</td>
+<td style="text-align: right;">8</td>
+<td>复制</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">166</td>
+</tr>
+<tr>
+<td>D</td>
+<td>长输入</td>
+<td style="text-align: right;">1M</td>
+<td style="text-align: right;">1</td>
+<td>分片</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">145</td>
+</tr>
+</tbody>
+</table></div>
+<p>窗口和池按二进制计，128K、512K、1M 分别为 131,072、524,288、1,048,576 tokens。槽位共享一个池。就绪时间从启动脚本执行到双端服务与冒烟检查完成，使用已准备好的权重和内核，未计下载与首次编译。</p>
+<h3 id="软件与启动">软件与启动</h3>
+<p>每台机器运行一个 Docker 容器，使用主机网络、NVIDIA CDI 设备和本地权重只读挂载。启用 HF_HUB_OFFLINE=1，rank 0 在 8888 端口提供鉴权 API。启动顺序为先 rank 1、再 rank 0。四轮均通过模型标识校验及 17 × 23 = 391 冒烟检查。</p>
+<p>TensorFold 使用 FP8 MLA KV、DSpark 推测解码、EXPERT_TOPP=0.85、每批预填 2,048 行。服务关闭视觉。单槽和八槽还会影响草稿执行方式，不能只用槽位或 KV 布局解释跨配置差异。</p>
+<h3 id="测试期间可用统一内存">测试期间可用统一内存</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th style="text-align: right;">A 就绪</th>
+<th style="text-align: right;">A 最低</th>
+<th style="text-align: right;">B 就绪</th>
+<th style="text-align: right;">B 最低</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · 1M Quick</td>
+<td style="text-align: right;">10.48</td>
+<td style="text-align: right;">9.97</td>
+<td style="text-align: right;">9.36</td>
+<td style="text-align: right;">8.89</td>
+</tr>
+<tr>
+<td>B · 512K Quick</td>
+<td style="text-align: right;">11.09</td>
+<td style="text-align: right;">10.56</td>
+<td style="text-align: right;">9.99</td>
+<td style="text-align: right;">9.47</td>
+</tr>
+<tr>
+<td>C · 八槽</td>
+<td style="text-align: right;">11.45</td>
+<td style="text-align: right;">10.31</td>
+<td style="text-align: right;">10.34</td>
+<td style="text-align: right;">9.29</td>
+</tr>
+<tr>
+<td>D · 百万输入</td>
+<td style="text-align: right;">10.31</td>
+<td style="text-align: right;">8.81</td>
+<td style="text-align: right;">9.26</td>
+<td style="text-align: right;">8.22</td>
+</tr>
+</tbody>
+</table></div>
+<p>单位为 GiB，A、B 列指节点。GB10 的 nvidia-smi 显存字段返回 N/A，采用 Linux MemAvailable。四轮均覆盖启动前、就绪、运行中及清理后。运行期间 A 至 C 约每 4 秒采样，D 约每 10 秒采样，可能遗漏更短的低点。</p>
+<h2 id="4-长输入的主要耗时在预填阶段">4　长输入的主要耗时在预填阶段</h2>
+<p><strong>输入从 50 万增至 100 万 tokens，平均冷预填速度下降 28.3%，首字等待约为原来的 2.79 倍。</strong> 四条请求使用独立 UUID 前缀和不同随机正文，服务端与客户端均确认零缓存命中。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: right;">输入 tokens</th>
+<th style="text-align: right;">输出 tokens</th>
+<th style="text-align: right;">预填 tok/s</th>
+<th style="text-align: right;">预填秒</th>
+<th style="text-align: right;">首字秒</th>
+<th style="text-align: right;">解码 tok/s</th>
+<th style="text-align: right;">总耗时秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">500,000</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">1,997</td>
+<td style="text-align: right;">249.4</td>
+<td style="text-align: right;">250.24</td>
+<td style="text-align: right;">49.68</td>
+<td style="text-align: right;">255.38</td>
+</tr>
+<tr>
+<td style="text-align: right;">500,000</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1,996</td>
+<td style="text-align: right;">249.4</td>
+<td style="text-align: right;">250.34</td>
+<td style="text-align: right;">46.81</td>
+<td style="text-align: right;">261.26</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">1,430</td>
+<td style="text-align: right;">697.9</td>
+<td style="text-align: right;">699.69</td>
+<td style="text-align: right;">42.96</td>
+<td style="text-align: right;">705.62</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,000,000</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1,433</td>
+<td style="text-align: right;">696.4</td>
+<td style="text-align: right;">698.14</td>
+<td style="text-align: right;">41.80</td>
+<td style="text-align: right;">710.37</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="同一请求内的速度变化">同一请求内的速度变化</h3>
+<p>在百万输入、512 tokens 输出的请求中，前 30 秒的预填速度为 2,968 tok/s。已处理 495,616 tokens 时，最近 30 秒的速度为 1,500 tok/s。到 989,184 tokens 时降至 928 tok/s。用短提示的处理速度线性推算百万输入耗时会低估等待时间。</p>
+<h3 id="不同长度的测量方法">不同长度的测量方法</h3>
+<p>D 批次采用单并发、温度 0、关闭思考。四个组合各跑一次，使用公共客户端随机前缀函数及逐请求计时。输入用模型分词器校准，以实际 usage 为准。冷请求只排除提示缓存命中，操作系统页缓存仍可能保留。</p>
+<p>预填耗时与吞吐来自引擎日志。首字延迟（TTFT）从客户端发出请求计到首个输出 token，包含请求处理开销。解码速度为输出数减 1 后除以首末 token 时间差。首字后的实测耗时为 5.13 至 12.23 秒。</p>
+<h3 id="中等长度输入的补充测量">中等长度输入的补充测量</h3>
+<p>C 批次另以单请求、输出 1 token 测量零缓存首字延迟。每档三轮，实际长度与目标相差不超过 1 token。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入 tokens</th>
+<th style="text-align: right;">17,300</th>
+<th style="text-align: right;">41,300</th>
+<th style="text-align: right;">67,400</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首字中位数（秒）</td>
+<td style="text-align: right;">5.86</td>
+<td style="text-align: right;">13.91</td>
+<td style="text-align: right;">23.14</td>
+</tr>
+</tbody>
+</table></div>
+<p>C 与 D 的槽位、池容量和 KV 布局不同。中等长度结果可供估算同类配置的等待时间，不与 D 拼成同配置性能曲线。</p>
+<h2 id="5-短请求的吞吐与等待时间">5　短请求的吞吐与等待时间</h2>
+<p><strong>每路输出 512 tokens 时，八路合计解码速度为单路的 2.63 倍。</strong> 单路、四路和八路均使用 C 批次的八槽服务、38 tokens 写作提示、温度 0，关闭思考。各轮并发请求的生成区间实际重叠，且无提示缓存命中。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>并发 × 输出</th>
+<th style="text-align: right;">第 1 轮</th>
+<th style="text-align: right;">第 2 轮</th>
+<th style="text-align: right;">第 3 轮</th>
+<th style="text-align: right;">合计中位数</th>
+<th style="text-align: right;">首字秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 × 256</td>
+<td style="text-align: right;">58.17</td>
+<td style="text-align: right;">57.35</td>
+<td style="text-align: right;">59.59</td>
+<td style="text-align: right;">58.17</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr>
+<td>1 × 512</td>
+<td style="text-align: right;">57.86</td>
+<td style="text-align: right;">58.62</td>
+<td style="text-align: right;">60.04</td>
+<td style="text-align: right;">58.62</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr>
+<td>4 × 512</td>
+<td style="text-align: right;">125.83</td>
+<td style="text-align: right;">126.38</td>
+<td style="text-align: right;">120.56</td>
+<td style="text-align: right;">125.83</td>
+<td style="text-align: right;">0.82</td>
+</tr>
+<tr>
+<td>8 × 512</td>
+<td style="text-align: right;">154.13</td>
+<td style="text-align: right;">154.02</td>
+<td style="text-align: right;">153.98</td>
+<td style="text-align: right;">154.02</td>
+<td style="text-align: right;">1.55</td>
+</tr>
+<tr>
+<td>8 × 128</td>
+<td style="text-align: right;">146.80</td>
+<td style="text-align: right;">173.53</td>
+<td style="text-align: right;">166.07</td>
+<td style="text-align: right;">166.07</td>
+<td style="text-align: right;">1.46</td>
+</tr>
+</tbody>
+</table></div>
+<p>吞吐单位为 tok/s。每轮同时发起请求，以总输出数扣除每路首 token 后，除以最早首 token 到最晚末 token 的时间。首字列先取每轮各路中位数，再取三轮中位数。固定长度测试不能代表持续到达流量的稳态吞吐。</p>
+<h3 id="为什么选用-512-tokens-档">为什么选用 512 tokens 档</h3>
+<p>八路输出 128 tokens 的三轮结果跨度为 26.74 tok/s，512 tokens 档仅约 0.15 tok/s。站点矩阵选用相同提示、相同输出长度的单路与八路 512 tokens 档，避免用较短输出的高点替代常规负载。</p>
+<h3 id="专项负载">专项负载</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>单路任务</th>
+<th style="text-align: right;">输出 tokens</th>
+<th style="text-align: right;">中位速度（tok/s）</th>
+<th style="text-align: right;">首字中位数（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python LRU 缓存及测试代码</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">114.84</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr>
+<td>JSON 模式生成城市资料</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">89.08</td>
+<td style="text-align: right;">0.26</td>
+</tr>
+<tr>
+<td>印刷史长文</td>
+<td style="text-align: right;">2,400</td>
+<td style="text-align: right;">56.38</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+</tbody>
+</table></div>
+<p>三项均取三轮中位数。请求到达长度上限后停止，未验证代码执行、JSON 完整性或文章质量。任务内容和推测解码接受情况都会影响生成速度，代码速度不代表普通写作速度。</p>
+<h2 id="6-单槽-quick-与重启可靠性">6　单槽 Quick 与重启可靠性</h2>
+<p><strong>两轮配置各有 24 个有效文本及 Agent 任务组，另有 6 个图片任务被拒绝。</strong> 服务关闭视觉，图片请求返回 HTTP 400，两轮 Quick 均以退出码 1 结束。下表只对成功任务取三轮中位数，整套 Quick 未通过。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th style="text-align: right;">A · 1M 分片（tok/s）</th>
+<th style="text-align: right;">B · 512K 复制（tok/s）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写作 T=0</td>
+<td style="text-align: right;">55.27</td>
+<td style="text-align: right;">56.06</td>
+</tr>
+<tr>
+<td>写作 T=1</td>
+<td style="text-align: right;">55.05</td>
+<td style="text-align: right;">55.05</td>
+</tr>
+<tr>
+<td>代码 T=0</td>
+<td style="text-align: right;">96.93</td>
+<td style="text-align: right;">99.80</td>
+</tr>
+<tr>
+<td>代码 T=1</td>
+<td style="text-align: right;">100.27</td>
+<td style="text-align: right;">101.59</td>
+</tr>
+<tr>
+<td>Agent · 重试逻辑</td>
+<td style="text-align: right;">97.39</td>
+<td style="text-align: right;">99.13</td>
+</tr>
+<tr>
+<td>Agent · KV 分配</td>
+<td style="text-align: right;">106.22</td>
+<td style="text-align: right;">109.44</td>
+</tr>
+<tr>
+<td>Agent · SQL 迁移</td>
+<td style="text-align: right;">109.10</td>
+<td style="text-align: right;">105.84</td>
+</tr>
+<tr>
+<td>Agent · CUDA 对齐</td>
+<td style="text-align: right;">90.32</td>
+<td style="text-align: right;">93.55</td>
+</tr>
+</tbody>
+</table></div>
+<p>A、B 均启用高强度思考，每请求最多 512 tokens。Agent 按两轮有效输出与两轮解码时间计算，工具结果为模拟回填。每批 12 个场景样本均在首轮产生有效工具调用，第二轮也以工具调用结束。未验证实际问题是否解决。</p>
+<h3 id="kv-分片的影响">KV 分片的影响</h3>
+<p>两配置写作和代码各六次请求的中位数分别为 55.22 对 55.84、97.04 对 100.04 tok/s。Agent 十二组中位数为 103.88 对 102.79 tok/s。切换 KV 布局时也改变了上下文和池容量，无法单独归因于分片通信。</p>
+<h3 id="重启风险与运行建议">重启风险与运行建议</h3>
+<p>D 批次结束后，原配置连续四次未通过节点 B 的内存检查，预计可用低点为 7.72 至 7.98 GiB。服务内存波动预算从 1.50 调至 1.40 GiB 后，首次仍失败，第二次启动成功。两台机器保留 8 GiB 启动准入门槛，运行时独立的紧急保护阈值更低。系统没有为其他进程锁定 8 GiB 内存。</p>
+<p>恢复后两端均为 1M 单槽、KV 分片，模型服务健康检查与算术冒烟通过。未在 1.40 GiB 预算下复跑长请求。建议在无人值守使用前先验证重复重启和长请求混跑，若频繁触发准入失败，可回退至 512K 单槽并重新验证容量。</p>
+<h2 id="7-版本复现与证据索引">7　版本、复现与证据索引</h2>
+<p><strong>复现时应固定模型、外置表、引擎和启动参数。</strong> 四轮使用相同的本地镜像内容 ID。不同窗口或槽位需要匹配的 RoPE 表与双端 Triton AOT 内核。</p>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>版本或标识</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw">量化模型</a></td>
+<td>deadcf390b3057d7d4b359ba26dc42fb9a071635</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214">Engram 原版模型</a></td>
+<td>1589ebaad349c28fa53ee02584ff0b48c1728522</td>
+</tr>
+<tr>
+<td><a href="https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/1035d447827b390a0c5e188dbb744d1b74265940">双机部署配方</a></td>
+<td>1035d447827b390a0c5e188dbb744d1b74265940</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ashhart/TensorFold/tree/83b5b7f186570f74066f31454b43f499d54a8628">TensorFold</a></td>
+<td>83b5b7f186570f74066f31454b43f499d54a8628</td>
+</tr>
+</tbody>
+</table></div>
+<p>镜像标签为 tensorfold-dsv41:dsv41-mul1-tp2-84df67098562。本地镜像 ID 为 sha256:aff7d443c96d203407d9c43e06e8a3402edccced1f04c2df6f3feab5f8811496。</p>
+<h3 id="现场记录">现场记录</h3>
+<div aria-label="可横向滚动的实测表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>测试时段（UTC+8）</th>
+<th style="text-align: right;">测试退出码</th>
+<th style="text-align: right;">最终恢复码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>14:54:47 至 14:56:57</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>B</td>
+<td>15:33:08 至 15:35:18</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>16:35:50 至 16:43:40</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>D</td>
+<td>16:58:47 至 17:31:00</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>仅对 TensorFold 两端容器执行停启。每轮均保留部署说明、机器可读元数据、服务日志、维护日志及 GPU 与系统内存采样。复核时以最终恢复日志为准，初次清理或恢复失败的记录仍予保留。</p>
+<h3 id="公开附件">公开附件</h3>
+<p><a href="deployment.csv.html">部署批次</a> · <a href="memory.csv.html">双机采样</a> · <a href="quick.csv.html">Quick 逐项结果</a> · <a href="batch.csv.html">并发及预填逐轮结果</a> · <a href="cold.csv.html">长输入逐请求结果</a> · <a href="long-context.png.html">百万上下文长图</a></p>
+<p>公开数据使用节点编号代替主机名，时间戳保留各节点的时区。原始提示正文、内部路径、管理网地址及密钥均不随附件发布。</p></article></main>
+<footer><div class="wrap footer-inner"><span>AI 推理性能实测</span><a href="https://gitlab.pintechs.com/cgllm/ai-inference-performance-site">GitLab 源码 ↗</a></div></footer>
+</body>
+</html>
